@@ -1,0 +1,1011 @@
+<!doctype html>
+
+<html lang="en-NZ" data-theme="light">
+  <head>
+    <meta charset="utf-8" /><meta name="color-scheme" content="light" />
+    <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport" />
+    <title>Daily Bread — Auckland bakery &amp; deli</title>
+
+    <link rel="stylesheet" href="bakery.css" /><link rel="icon" href="croissant.png"
+  /></head>
+  <body>
+    <div class="bar"
+      ><a class="plain-link" href="#delivery"
+        >Free local delivery over $120* · Free nationwide over
+        $150</a
+      ><a class="holiday-banner-link" href="/holiday-hours">Holiday hours</a></div
+    >
+    <header>
+      <a aria-label="Daily Bread" class="logo" href="#home"
+        ><img alt="Daily Bread" src="wordmark.jpg"
+      /></a>
+      <nav id="nav"
+        ><details class="shop-nav"
+          ><summary>Shop</summary
+          ><div
+            ><a href="#shop">Shop all</a><a href="#shop-bread">Bread</a
+            ><a href="#shop-sourdough">Sourdough</a><a href="#shop-pastry">Pastry</a
+            ><a href="#shop-boxes">Boxes &amp; gifts</a></div
+          ></details
+        ><a href="#menu">In-store menus</a><a href="#catering">Catering</a
+        ><a href="#wholesale">Wholesale</a><a href="#locations">Locations</a
+        ><a href="/holiday-hours">Holiday hours</a><a href="#about">About</a></nav
+      >
+      <div class="hr"
+        ><div id="lookup"
+          ><button
+            type="button"
+            id="lookup-toggle"
+            aria-label="Search products"
+            aria-expanded="false"
+            aria-controls="lookup-panel"
+            >Search</button
+          ><div id="lookup-panel"
+            ><input
+              aria-label="Search products"
+              id="q"
+              autocomplete="off"
+              placeholder="Search products"
+              type="search" /><div id="suggestions" hidden></div></div></div
+        ><button type="button" class="cartbtn">Cart (<span id="n">0</span>)</button></div
+      >
+      <button
+        type="button"
+        id="site-menu"
+        class="menu-toggle"
+        aria-expanded="false"
+        aria-controls="nav"
+        >Menu</button
+      ></header
+    >
+    <main>
+      <div class="view" id="v-home">
+  <section class="front"
+    ><div class="front-copy"
+      ><h1>A bakery,<span class="hero-line"> a deli.</span></h1
+      ><p>Long-fermented sourdough, buttery pastries and Supreme coffee across Auckland.</p
+      ><p class="earliest"></p
+      ><div class="actions"
+        ><a href="#shop">Shop online</a><a href="#locations">Find a bakery</a></div
+      ></div
+    ><img
+      class="oven"
+      src="bakehouse.jpg"
+      alt="A baker beside shelves of freshly baked loaves"
+      fetchpriority="high"
+  /></section>
+  <section class="counter"
+    ><div class="counter-head"><h2>Christmas mince tarts</h2></div
+    ><!-- [html-validate-disable-next prefer-native-element -- The carousel uses the existing div layout.] --><div
+      class="seasonal-carousel"
+      role="region"
+      aria-label="Seasonal mince tarts"
+    >
+      <div class="seasonal-track" id="seasonal-track" tabindex="0" aria-label="Tart flavours">
+        <article class="seasonal-preview"
+          ><img
+            src="photo-d86f44a26593.jpg"
+            alt="Pineapple, burnt butter &amp; rum mince tarts"
+            loading="lazy"
+            width="900"
+            height="600"
+          />
+          <div
+            ><small>Seasonal bake</small><h3>Pineapple, burnt butter &amp; rum mince tarts</h3
+            ><p>$25.99</p
+            ><a class="btn" href="#p-16">Shop pineapple, burnt butter &amp; rum mince tarts</a></div
+          ></article
+        >
+        <article class="seasonal-preview"
+          ><img
+            src="photo-150f8b6aff66.jpg"
+            alt="Traditional strawberry mince tarts"
+            loading="lazy"
+            width="900"
+            height="600"
+          />
+          <div
+            ><small>Seasonal bake</small><h3>Traditional strawberry mince tarts</h3><p>$25.99</p
+            ><a class="btn" href="#p-15">Shop traditional strawberry mince tarts</a></div
+          ></article
+        >
+        <article class="seasonal-preview"
+          ><img
+            src="photo-945c071a7567.jpg"
+            alt="Plum &amp; rhubarb mince tarts"
+            loading="lazy"
+            width="900"
+            height="600"
+          />
+          <div
+            ><small>Seasonal bake</small><h3>Plum &amp; rhubarb mince tarts</h3><p>$25.99</p
+            ><a class="btn" href="#p-17">Shop plum &amp; rhubarb mince tarts</a></div
+          ></article
+        >
+      </div>
+      <div class="seasonal-controls"
+        ><button type="button" data-seasonal-playback aria-controls="seasonal-track"
+          >Pause slideshow</button
+        ><button type="button" data-slide="-1" aria-controls="seasonal-track"
+          >Previous flavour</button
+        ><button type="button" data-slide="1" aria-controls="seasonal-track"
+          >Next flavour</button
+        ></div
+      >
+    </div>
+    <div class="counter-head"><h2>Bakery favourites</h2><a href="#shop">Shop all products</a></div
+    ><div class="grid" id="feat"></div
+  ></section>
+  <section class="section-divider">
+    <div class="eyebrow">Our founders</div><h2>Josh, Patrick &amp; Tom.</h2
+    ><figure class="founder-photo"
+      ><img
+        src="founders-group.jpg"
+        width="1420"
+        height="800"
+        alt="Daily Bread co-founders Josh Helm, Tom Hishon and Patrick Welzenbach together in the bakery"
+        loading="lazy"
+      /><figcaption>Tom Hishon, Josh Helm &amp; Patrick Welzenbach</figcaption></figure
+    >
+    <p class="lead"
+      >Founded in 2018 by Josh Helm, master baker Patrick Welzenbach and chef Tom Hishon. Josh and
+      Tom co-founded Orphans Kitchen and kingi, and Patrick brought his family’s 600-year-old
+      sourdough starter.</p
+    >
+    <div class="cols space-top-40">
+      <div
+        ><div class="eyebrow">Josh Helm</div
+        ><p class="lead">Co-founder who looks after the business and day-to-day operations.</p></div
+      >
+      <div
+        ><div class="eyebrow">Patrick Welzenbach</div
+        ><p class="lead"
+          >Master baker from a German family with 22 generations of baking heritage.</p
+        ></div
+      >
+      <div
+        ><div class="eyebrow">Tom Hishon</div
+        ><p class="lead"
+          >Chef and Daily Bread co-founder. He also co-founded kingi with Josh.</p
+        ></div
+      >
+    </div>
+    <a class="btn ghost" href="#about">Read our story</a>
+  </section>
+  <section class="press-proof">
+    <h2 id="awards">A little recognition</h2>
+    <div class="press-grid">
+      <a
+        href="https://indd.adobe.com/view/141ba661-c06d-4777-af51-eb867fbedfea"
+        target="_blank"
+        rel="noopener"
+        ><span>Baking New Zealand · 2025</span><strong>Best artisan bread: Rēwena</strong
+        ><small>First place · Read the award story</small></a
+      >
+      <a
+        href="https://bakingnz.co.nz/wp-content/uploads/Slice_Magazine_Issue60_online-1.pdf"
+        target="_blank"
+        rel="noopener"
+        ><span>Baking New Zealand · 2022, 2023 &amp; 2024</span
+        ><strong>Best hot cross buns three years in a row</strong
+        ><small>Read the award story</small></a
+      >
+      <a href="https://bakingnz.co.nz/christmas-competition-winners/" target="_blank" rel="noopener"
+        ><span>Baking New Zealand · 2022</span><strong>Best croissant</strong
+        ><small>Christmas Competition results</small></a
+      >
+      <a
+        href="https://bakingnz.co.nz/wp-content/uploads/Slice-Spring-2023.pdf#page=20"
+        target="_blank"
+        rel="noopener"
+        ><span>Fine Food NZ / Baking New Zealand · 2023</span
+        ><strong>Second place for doughnuts and custard squares</strong
+        ><small>Read the competition results</small></a
+      >
+    </div>
+  </section>
+</div>
+      <div class="view" id="v-shop"
+  ><section>
+    <h2>Shop the bakery</h2>
+    <p
+      >Preview catalogue · prices in NZD. Preorder by noon, three days ahead.
+      <a href="#delivery">Pickup and delivery details</a> ·
+      <a href="mailto:orders@dailybread.co.nz">Large orders</a></p
+    >
+    <p class="earliest"></p><div class="filters" id="filters"></div>
+    <div class="grid" id="products"></div> </section
+></div>
+      <div class="view" id="v-menu"
+  ><section>
+    <div class="eyebrow">In-store menus</div><h2>Eat in at the bakery.</h2>
+    <h3>Choose your bakery</h3
+    ><p
+      >Menus are listed here for Britomart, New Lynn, Botany and Stonefields. For the other six
+      bakeries, ask in store about today’s selection.</p
+    ><div class="filters" id="mtabs"></div><p class="lead" id="mkt"></p>
+    <div class="space-top-40" id="mbody"></div> </section
+></div>
+      <div class="view" id="v-catering"
+  ><section class="cat-page">
+    <div class="cat-intro"
+      ><div
+        ><h1>Everyday catering.</h1
+        ><p class="lead">Breakfast for the office, lunch for the team, or pastries to share.</p
+        ><button class="btn" type="button" data-browse-catering>Browse catering menu</button>
+        <a class="btn ghost" href="https://daily-bread-catering.deliverectdirect.com" target="_blank" rel="noopener"
+          >Order catering</a
+        ></div
+      ><img
+        class="cph"
+        src="catering-sandwich-trays.jpg"
+        width="1600"
+        height="1067"
+        alt="Daily Bread sandwich platters packed for a team lunch"
+    /></div>
+    <dl class="cat-facts"
+      ><div><dt>Notice</dt><dd>At least 72 hours · 2pm cut-off</dd></div
+      ><div><dt>Collection</dt><dd>Britomart · 13 Galway Street</dd></div
+      ><div><dt>Delivery</dt><dd>Central Auckland</dd></div></dl
+    >
+    <h2>Catering menu</h2
+    ><p class="cat-note"
+      >Prices in NZD. Choose a category to see portions and prices. Availability is confirmed when
+      ordering.</p
+    >
+    <label class="dish-search"
+      >Find a catering item<input
+        type="search"
+        id="dish-query"
+        placeholder="Try sandwiches or croissants" /></label
+    ><p id="dish-count" aria-live="polite"></p
+    ><details class="cat-group" open
+      ><summary>Breakfast <small>2 items</small></summary
+      ><ul
+        ><li
+          ><div class="dish-heading"
+            ><strong>Chia pots with seasonal fruit - MOQ 10</strong><span>$10.00</span></div
+          ><!-- prettier-ignore --><p>A nice light and nutritious breakfast option. Rice milk-soaked chia seeds, with coconut yoghurt, seasonal fruit, and a seedy granola topping.
+
+Minimum order of 10.
+Can be made vegan on request.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Breakfast sandwich box – Small (feeds 5-10)</strong><span>$90.00</span></div
+          ><!-- prettier-ignore --><p>Breakfast sandwich box – a mix of egg mayo; and egg, bacon &amp; chilli jam sandwiches, served on our white tin loaf. An elevated egg sammie, perfect for breakfast meetings or morning tea.</p></li
+        ></ul
+      ></details
+    ><details class="cat-group"
+      ><summary>Pastries <small>20 items</small></summary
+      ><ul
+        ><li
+          ><div class="dish-heading"><strong>Croissant – Box of 6</strong><span>$39.00</span></div
+          ><!-- prettier-ignore --><p>Carefully laminated layers of butter and flake; exactly how we like our croissants. Perfect for breakfast and morning tea.</p></li
+        ><li
+          ><div class="dish-heading"><strong>Croissant – Box of 12</strong><span>$78.00</span></div
+          ><!-- prettier-ignore --><p>Carefully laminated layers of butter and flake; exactly how we like our croissants.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mixed pastries – Box of 6</strong><span>$42.00</span></div
+          ><!-- prettier-ignore --><p>Grab a box of our most popular sweet pastries. Available in packs of 6 or 12.
+
+Pastries included may vary from the ones pictured.
+
+Send us an email on hello@dailybread.co.nz if you have any particular requests before placing your order.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mixed pastries – Box of 12</strong><span>$84.00</span></div
+          ><!-- prettier-ignore --><p>Grab a box of our most popular pastries. Available in packs of 6 or 12.
+
+Pastries included may vary from the ones pictured.
+
+Send us an email on hello@dailybread.co.nz if you have any particular requests before placing your order.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mixed doughnuts – Box of 6</strong><span>$45.00</span></div
+          ><!-- prettier-ignore --><p>A selection of some of our best-selling doughnuts. The boxes come in either 6 or 12, including a mix of;
+
+Seasonal jam &amp; cream
+Brown butter &amp; cinnamon
+Custard</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mixed doughnuts – Box of 12</strong><span>$85.00</span></div
+          ><!-- prettier-ignore --><p>A selection of some of our best-selling doughnuts. The boxes come in either 6 or 12, including a mix of:
+Seasonal jam &amp; cream –– Brown butter &amp; cinnamon –– Custard</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Ham &amp; cheese croissant – Box of 10</strong><span>$95.00</span></div
+          ><!-- prettier-ignore --><p>Our classic cult-favourite croissant, stuffed full of free-range NZ ham and melted cheese. Perfect morning tea to feed a crowd.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Hazelnut croissant &amp; pain au chocolat – Box of 6</strong
+            ><span>$54.00</span></div
+          ><!-- prettier-ignore --><p></p>></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Hazelnut croissant &amp; pain au chocolat – Box of 12</strong
+            ><span>$108.00</span></div
+          ><!-- prettier-ignore --><p>A mixed box of our two signature pastries.
+Daily Bread&#x27;s alt-nut version of the almond croissant.
+Our classic croissant and pain au chocolat have been liberally coated in hazelnut crumble and filling.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mini croissant – Box of 20</strong><span>$65.00</span></div
+          ><!-- prettier-ignore --><p>Our classic buttery, flaky croissant – in miniature size, perfect for morning teas. Choose from 20 or 40, or custom amounts.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mini croissant – Box of 40</strong><span>$130.00</span></div
+          ><!-- prettier-ignore --><p>Our classic buttery, flaky croissant – in miniature size, perfect for morning teas. Choose from 20 or 40, or custom amounts.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mini pain au chocolat – Box of 20</strong><span>$75.00</span></div
+          ><!-- prettier-ignore --><p>Buttery, flaky croissant featuring sticks of melted valrhona chocolate furled around layers of pastry – in mini size.
+
+Order in quantities of 20 or 40, or a custom amount.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mini pain au chocolat – Box of 40</strong><span>$150.00</span></div
+          ><!-- prettier-ignore --><p>Buttery, flaky croissant featuring sticks of melted valrhona chocolate furled around layers of pastry – in mini size.
+
+Order in quantities of 20 or 40, or a custom amount.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mini peach danish – Box of 20</strong><span>$75.00</span></div
+          ><!-- prettier-ignore --><p>Danish pocket pastry dressed with milky vanilla custard and topped with peach crumble – in mini size.
+
+Order in quantities of 20 or 40, or a custom amount.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mini peach danish – Box of 40</strong><span>$150.00</span></div
+          ><!-- prettier-ignore --><p>Danish pocket pastry dressed with milky vanilla custard and topped with peach crumble – in mini size.
+
+Order in quantities of 20 or 40, or a custom amount.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Pain au chocolat – Box of 6</strong><span>$45.00</span></div
+          ><!-- prettier-ignore --><p>Buttery, flaky croissant featuring sticks of melted valrhona chocolate furled around layers of pastry.
+
+Order in quantities of 6 or 12, or a custom amount.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Pain au chocolat – Box of 12</strong><span>$85.00</span></div
+          ><!-- prettier-ignore --><p>Buttery, flaky croissant featuring sticks of melted valrhona chocolate furled around layers of pastry.
+
+Order in quantities of 6 or 12, or a custom amount.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Pain aux raisin – Box of 6</strong><span>$45.00</span></div
+          ><!-- prettier-ignore --><p>Laminated, rolled in raisins with a sprinkle of shaved almonds. This traditional pastry has never tasted better.
+
+Order in quantities of 6, 12, or a custom amount.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Pain aux raisin – Box of 12</strong><span>$90.00</span></div
+          ><!-- prettier-ignore --><p>Laminated, rolled in raisins with a sprinkle of shaved almonds. This traditional pastry has never tasted better.
+
+Order in quantities of 6, 12, or a custom amount.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Cardamom morning bun – box of 10</strong><span>$75.00</span></div
+          ><!-- prettier-ignore --><p>A knot-shaped laminated sweet bun that&#x27;s been laced with green cardamom. Pairs well with a cup of coffee or earl grey tea for a lovely morning tea.</p></li
+        ></ul
+      ></details
+    ><details class="cat-group"
+      ><summary>Sandwiches &amp; salads <small>8 items</small></summary
+      ><ul
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mixed salad box – Small (feeds 5-10)</strong><span>$50.00</span></div
+          ><!-- prettier-ignore --><p>Everything is prepared fresh from our Britomart store for you to pick up at the time and date requested. Note that the salads are seasonal and subject to change from the images.
+
+
+SMALL SALAD BOX
+1 salad flavour, feeds around 5 - 10 as a side
+
+MEDIUM SALAD BOX
+2 salad flavours, feeds around 10 - 15 as a side
+
+LARGE SALAD BOX
+3 salad flavours, feeds around 15 - 20 as a side
+
+If you have a preference for which salads you would like, please make a note at the checkout</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mixed salad box – Medium (feeds 10-15)</strong><span>$90.00</span></div
+          ><!-- prettier-ignore --><p>Everything is prepared fresh from our Britomart store for you to pick up at the time and date requested. Note that the salads are seasonal and subject to change from the images.
+
+SMALL SALAD BOX
+1 salad flavour, feeds around 5 - 10 as a side
+
+MEDIUM SALAD BOX
+2 salad flavours, feeds around 10 - 15 as a side
+
+LARGE SALAD BOX
+3 salad flavours, feeds around 15 - 20 as a side
+
+If you have a preference for which salads you would like, please make a note at the checkout</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mixed salad box – Large (feeds 15-20)</strong><span>$130.00</span></div
+          ><!-- prettier-ignore --><p>Everything is prepared fresh from our Britomart store for you to pick up at the time and date requested. Note that the salads are seasonal and subject to change from the images.
+
+
+SMALL SALAD BOX
+1 salad flavour, feeds around 5 - 10 as a side
+
+MEDIUM SALAD BOX
+2 salad flavours, feeds around 10 - 15 as a side
+
+LARGE SALAD BOX
+3 salad flavours, feeds around 15 - 20 as a side
+
+If you have a preference for which salads you would like, please make a note at the checkout</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mixed sandwich box – Small (feeds 5-10)</strong><span>$130.00</span></div
+          ><!-- prettier-ignore --><p>Each pack contains a range of sandwiches;
+Chicken mayo, egg &amp; pickle, ham &amp; cheese, vegan falafel
+
+
+For any special requests, dietaries or allergies, please email us first on hello@dailybread.co.nz</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mixed sandwich box – Medium (feeds 10-15)</strong><span>$200.00</span></div
+          ><!-- prettier-ignore --><p>Each pack contains a range of sandwiches;
+Chicken mayo, egg &amp; pickle, ham &amp; cheese, vegan falafel
+
+
+For any special requests, dietaries or allergies, please email us first on hello@dailybread.co.nz</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mixed sandwich box – Large (feeds 15-20)</strong><span>$260.00</span></div
+          ><!-- prettier-ignore --><p>Each pack contains a range of sandwiches;
+Chicken mayo, egg &amp; pickle, ham &amp; cheese, vegan falafel
+
+
+For any special requests, dietaries or allergies, please email us first on hello@dailybread.co.nz</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mixed sourdough sandwich box – Small (feeds 5-10)</strong
+            ><span>$90.00</span></div
+          ><!-- prettier-ignore --><p>Our classic sandwich combinations served on our freshly baked, signature sourdough loaves. Our sandwiches are generously sized, and are cut in half each serving 1-2 people. Enjoy a mixed selection, or choose your preferences by leaving a comment in the notes.
+
+Sandwich fillings include:
+ Herby chicken mayo – Vegan Middle Eastern falafel – Roast beef
+
+*Option to have our ‘made without gluten’ Sprouted quinoa loaf, however it&#x27;s important to note that this is made in the same bakery as our regular gluten loaves.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Mixed sourdough sandwiches – Large (feeds 10-20)</strong
+            ><span>$180.00</span></div
+          ><!-- prettier-ignore --><p>Our classic sandwich combinations served on our freshly baked, signature sourdough loaves. Our sandwiches are generously sized, and are cut in half each serving 1-2 people. Enjoy a mixed selection, or choose your preferences by leaving a comment in the notes.
+
+Sandwich fillings include:
+ Herby chicken mayo – Vegan Middle Eastern falafel – Roast beef
+
+*Option to have our ‘made without gluten’ Sprouted quinoa loaf, however it&#x27;s important to note that this is made in the same bakery as our regular gluten loaves.</p></li
+        ></ul
+      ></details
+    ><details class="cat-group"
+      ><summary>Sweets &amp; slices <small>6 items</small></summary
+      ><ul
+        ><li
+          ><div class="dish-heading"
+            ><strong>Salted toffee &amp; chocolate cookie</strong><span>$4.00</span></div
+          ><!-- prettier-ignore --><p>Chewy salted toffee &amp; molten pieces of dark chocolate. A total crowd-pleaser.</p></li
+        ><li
+          ><div class="dish-heading"><strong>ANZAC biscuit</strong><span>$4.00</span></div
+          ><!-- prettier-ignore --><p>Our spin on the traditional memorial biscuit. Oaty, buttery, chewy and the perfect morning or afternoon tea.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Dark chocolate brownie – Half</strong><span>$35.00</span></div
+          ><!-- prettier-ignore --><p>5 slices of our rich chocolate brownie. Crispy on the outside with a soft, gooey centre. Each generous slice can be cut in half to serve 2.
+
+Made using gluten-free flour and dark chocolate.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Dark chocolate brownie – Whole</strong><span>$70.00</span></div
+          ><!-- prettier-ignore --><p>10 slices of our rich chocolate brownie. Crispy on the outside with a soft, gooey centre. Each generous slice can be cut in half to serve 2.
+
+Made using gluten-free flour and dark chocolate.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Orange &amp; almond loaf – Half</strong><span>$28.00</span></div
+          ><!-- prettier-ignore --><p>A moist syrup cake infused with orange and almond essentials. Available by the half or whole loaf cake – half is 4 slices, and a whole is 8.
+
+Made without gluten or dairy, but it is important to note that it is made in the same bakery as our gluten-containing items.</p></li
+        ><li
+          ><div class="dish-heading"
+            ><strong>Orange &amp; almond loaf – Whole</strong><span>$56.00</span></div
+          ><!-- prettier-ignore --><p>A moist syrup cake infused with orange and almond essentials. Available by the half or whole loaf cake – half is 4 slices, and a whole is 8.
+
+Made without gluten or dairy, but it is important to note that it is made in the same bakery as our gluten-containing items.</p></li
+        ></ul
+      ></details
+    ><details class="cat-group"
+      ><summary>Drinks <small>4 items</small></summary
+      ><ul
+        ><li
+          ><div class="dish-heading"><strong>Iced cold brew - 250ml</strong><span>$6.00</span></div
+          ><!-- prettier-ignore --><p></p>></li
+        ><li
+          ><div class="dish-heading"><strong>Iced cold brew - 1L</strong><span>$15.00</span></div
+          ><!-- prettier-ignore --><p></p>></li
+        ><li
+          ><div class="dish-heading"><strong>Iced oat latte –250ml</strong><span>$8.00</span></div
+          ><!-- prettier-ignore --><p>Our housemade &#x27;iced&#x27; oat latte. A little sweet &amp; a little strong.
+
+Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
+        ><li
+          ><div class="dish-heading"><strong>Iced oat latte – 1L</strong><span>$18.00</span></div
+          ><!-- prettier-ignore --><p>Our housemade &#x27;iced&#x27; oat latte. A little sweet &amp; a little strong.
+
+Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
+        ></ul
+      ></details
+    >
+    <div class="cat-contact"
+      ><div
+        ><h2>Planning an event?</h2
+        ><p
+          >For venue hire or a bespoke catering menu, email
+          <a href="mailto:hello@dailybread.co.nz">hello@dailybread.co.nz</a>.</p
+        ><button class="btn" type="button" data-browse-catering>Browse catering menu</button></div
+      ><img
+        class="cph"
+        src="catering-pastry-picnic.jpg"
+        alt="Daily Bread pastries in a picnic box"
+        loading="lazy"
+        width="480"
+        height="480" /><img
+        class="cph"
+        src="catering-bagged-orders.jpg"
+        alt="Labelled Daily Bread catering orders ready for collection"
+        loading="lazy"
+        width="1600"
+        height="1600"
+    /></div> </section
+></div>
+      <div class="view" id="v-product"
+  ><section id="pd"></section
+  ><section class="related"><h2>You might like</h2><div class="grid" id="related"></div></section
+></div>
+      <div class="view" id="v-delivery"
+  ><section>
+    <div class="eyebrow">Delivery &amp; pick-up</div>
+    <h2>Handmade over 48–72 hours.</h2>
+    <p class="lead"
+      >Our sourdough and pastries are a slow, handmade process from start to finish, so we ask for
+      three days’ notice. Need something in a pinch? Our stores are well stocked and we’re on Uber
+      Eats.</p
+    >
+    <div class="cols space-top-56">
+      <div
+        ><div class="eyebrow">Pick-up</div
+        ><p class="lead text-foreground"
+          >Place orders before 12pm, three days in advance, for in-store pick-up from any of our
+          stores on your chosen date. Pick-up is from 8am.</p
+        ></div
+      >
+      <div
+        ><div class="eyebrow">Local delivery</div
+        ><p class="lead text-foreground"
+          >Place orders before 12pm, three days in advance. Minimum spend of $25
+          for delivery orders. Free Neighbouring, Central and West delivery when you spend over
+          $120.</p
+        ></div
+      >
+    </div>
+    <div class="eyebrow space-top-56">Delivery zones</div>
+    <div class="mi"
+      ><div
+        ><strong>Neighbouring</strong><br /><span
+          >Postcodes 1011, 1021, 1022, 1024, 1025, 1026, 0622</span
+        ></div
+      ><span>$7</span></div
+    >
+    <div class="mi"
+      ><div
+        ><strong>Central</strong><br /><span
+          >Postcodes 1010, 1023, 1042, 1041, 1050, 1052, 1071, 1051, 1060, 1061, 1072, 0600, 0602, 0610, 0612, 0620, 0629, 0626, 0627, 0624</span
+        ></div
+      ><span>$12</span></div
+    >
+    <div class="mi"
+      ><div
+        ><strong>West</strong><br /><span
+          >Postcodes 0604, 0616, 0618, 0814</span
+        ></div
+      ><span>$17</span></div
+    >
+    <div class="eyebrow space-top-56">Nationwide shipping (overnight)</div>
+    <div class="mi"
+      ><div><strong>North Island</strong></div
+      ><span>$20</span></div
+    >
+    <div class="mi"
+      ><div><strong>South Island</strong></div
+      ><span>$25</span></div
+    >
+    <p class="lead space-top-24"
+      >Free nationwide shipping when you spend over $150. Select
+      “Nationwide shipping” at checkout. The date you choose is the shipping date, not the delivery
+      date. We don’t recommend sending pastries overnight – next-day croissants are never quite as
+      good. Rural deliveries can take 1–2 days longer.</p
+    >
+    <p class="lead copy-small"
+      >Our customer service and ordering inboxes are monitored Monday–Friday, 8am to 3:30pm.</p
+    >
+  </section></div
+>
+      <div class="view" id="v-wholesale"
+  ><section class="cat-page"
+    ><div class="cat-intro"
+      ><div
+        ><h1>Wholesale</h1
+        ><p class="lead"
+          >Stock Daily Bread loaves and pastries at your café, restaurant or shop. Ask Oscar, our
+          wholesale manager, for the current range.</p
+        ><a class="btn" href="mailto:oscar@dailybread.co.nz?subject=Wholesale%20enquiry"
+          >Email Oscar</a
+        ><p>oscar@dailybread.co.nz</p></div
+      ><img
+        class="cph"
+        src="bakehouse.jpg"
+        alt="Freshly baked loaves in the Daily Bread bakehouse" /></div></section
+></div>
+      <div class="view" id="v-faq"
+  ><section>
+    <div class="eyebrow">FAQ</div><h2>Frequently asked questions.</h2>
+    <div class="space-top-40" id="faqb"></div>
+    <p class="lead"
+      >Still have a question? Email <a href="mailto:hello@dailybread.co.nz">hello@dailybread.co.nz</a></p
+    >
+  </section></div
+>
+      <div class="view" id="v-about"
+  ><section>
+    <div class="eyebrow">Our story</div>
+    <p class="pull">Honest bread, no shortcuts.</p>
+    <div class="cols">
+      <p class="lead"
+        >Our sourdough is made from a 600-year-old starter, with high hydration and long
+        fermentation. That patience gives Daily Bread its signature flavour.</p
+      >
+      <p class="lead"
+        >Add buttery pastries and a deli counter, all handmade and baked fresh every day, and you
+        have the bakery Aucklanders have come to rely on.</p
+      >
+    </div>
+    <div
+      class="strip space-top-56"
+      id="strip2"
+      tabindex="0"
+      role="group"
+      aria-label="Bread photographs"
+    ></div>
+    <div class="eyebrow space-top-96">Our founders</div>
+    <h2>Three people, one starter.</h2>
+    <p class="lead"
+      >Daily Bread was founded in 2018 by Josh Helm, master baker Patrick Welzenbach and chef Tom
+      Hishon. Josh and Tom co-founded Orphans Kitchen and kingi.</p
+    >
+    <figure class="founder-photo about-founder-photo"
+      ><img
+        src="founders-group.jpg"
+        width="1420"
+        height="800"
+        alt="Daily Bread founders Josh Helm, Tom Hishon and Patrick Welzenbach in their bakery"
+        loading="lazy"
+      /><figcaption>The founders in the bakery</figcaption></figure
+    >
+    <div class="fgrid founder-bios">
+      <div class="fc"
+        ><h3>Josh Helm</h3><div class="role">Business · Co-founder</div>
+        <p
+          >Josh landed in London after working a vintage in South Africa, and met Tom at a mutual
+          friend’s birthday. They became flatmates and talked about opening something together at
+          home.</p
+        >
+        <p
+          >At Orphans Kitchen he ran the floor and curated the wine list. At Daily Bread he looks
+          after the business side and day-to-day operations. Raised in Newmarket, he was thrilled
+          when the bakery found a home there, inside the Città design store.</p
+        ></div
+      >
+      <div class="fc"
+        ><h3>Patrick Welzenbach</h3><div class="role">Master baker · Co-founder</div>
+        <p
+          >Patrick comes from a family of German bakers, 22 generations of them. He learned the
+          trade from his grandfather, Karl, as his great-grandfather Max had before. His family has
+          tended the same sourdough starter for more than 600 years, running the village oven in his
+          hometown since the 1400s.</p
+        >
+        <p
+          >He came to Auckland in the mid-2010s, working at Bread and Butter bakery before teaming
+          up with Tom and Josh. He was named New Zealand’s best bread baker in 2017 and leads the
+          baking at Daily Bread today.</p
+        ></div
+      >
+      <div class="fc"
+        ><h3>Tom Hishon</h3><div class="role">Chef · Co-founder</div>
+        <p
+          >A New Zealand chef who trained at cooking school, moved to Auckland in his twenties, then
+          headed overseas to work in some of London’s top kitchens. After hours, in the flat he
+          shared with Josh, he cooked for friends from home passing through.</p
+        >
+        <p
+          >Back in Auckland the two opened Orphans Kitchen, built around organic, local producers
+          and as little waste as possible. Tom was baking his own sourdough long before Daily Bread,
+          and picking Patrick’s brain while he did.</p
+        ></div
+      >
+    </div>
+    <div class="eyebrow space-top-96">Our history</div>
+    <h2>From a flat in London to ten bakeries.</h2>
+    <div class="space-top-40">
+      <div class="tl"
+        ><b>Before 2013</b
+        ><p
+          >Tom and Josh meet at a mutual friend’s birthday in London, both on their OEs. They share
+          a flat, cook for homesick friends, and keep saying they’ll open something when they get
+          home.</p
+        ></div
+      >
+      <div class="tl"
+        ><b>2013</b
+        ><p
+          >They open Orphans Kitchen in a narrow Victorian villa on Ponsonby Road, with bees on the
+          roof and a focus on organic, local produce.</p
+        ></div
+      >
+      <div class="tl"
+        ><b>2015</b
+        ><p
+          >They meet Patrick Welzenbach, a 22nd-generation German baker who has brought his family’s
+          600-year-old sourdough starter with him to Auckland.</p
+        ></div
+      >
+      <div class="tl"
+        ><b>2017</b
+        ><p
+          >Patrick is named New Zealand’s best bread baker. Tom calls him with a pitch to open a
+          bakery together, and two months later they find the site: an old bank building in Point
+          Chevalier.</p
+        ></div
+      >
+      <div class="tl"
+        ><b>2018</b
+        ><p
+          >Daily Bread opens in Point Chevalier, making traditional long-fermented sourdough and
+          buttery rustic pastries.</p
+        ></div
+      >
+      <div class="tl"
+        ><b>2019</b
+        ><p
+          >Online ordering and delivery launch over summer, and prove to be a lifesaver when
+          lockdowns arrive.</p
+        ></div
+      >
+      <div class="tl"
+        ><b>2020</b
+        ><p
+          >A huge year. Four new Daily Bread sites open, including a pastry production hub in
+          Belmont, while Tom and Josh open kingi (short for kingfish) at The Hotel Britomart, a
+          sustainable-seafood restaurant they describe as a reflection of New Zealand’s food
+          identity.</p
+        ></div
+      >
+      <div class="tl"
+        ><b>2021</b><p>Daily Bread opens in Newmarket and begins delivering nationwide.</p></div
+      >
+      <div class="tl"
+        ><b>Today</b
+        ><p>Ten locations across Auckland, including a large heritage space in Britomart.</p></div
+      >
+    </div>
+    <p class="lead space-top-40"
+      >Over 300 people make up the rest of our team, from bakers to front of house to distribution.
+      <a href="#careers">See our careers page</a></p
+    >
+    <p><a href="#careers">Careers at Daily Bread</a></p></section
+  ></div
+>
+      <div class="view" id="v-locations"
+  ><section>
+    <div class="eyebrow">Locations</div><h2>10 stores across Auckland.</h2>
+    <p class="lead">Where the coffee is Supreme. <a href="#contact">Contact the team</a></p>
+    <p>Walk-in opening hours · <a href="/holiday-hours">Check holiday hours</a></p
+    ><div class="space-top-40" id="locs"></div> </section
+></div>
+      <div class="view" id="v-contact"
+  ><section>
+    <div class="eyebrow">Contact</div><h2>Say hello.</h2>
+    <div class="cols contact-options"
+      ><div
+        ><div class="eyebrow">Orders &amp; customer care</div
+        ><p class="lead"
+          >Questions about an order, ingredients or store hours? Email the team and include your
+          order number if you have one.</p
+        ><a class="btn" href="mailto:orders@dailybread.co.nz">Email the orders team</a></div
+      >
+      <div
+        ><div class="eyebrow">Wholesale, catering &amp; general</div
+        ><p class="lead"
+          >For catering, wholesale, venue hire and other enquiries, get in touch directly.</p
+        ><a class="btn ghost" href="mailto:hello@dailybread.co.nz">Email Daily Bread</a></div
+      ></div
+    >
+  </section></div
+>
+      <div class="view" id="v-account"
+  ><section class="account-page">
+    <h1>Sign in</h1>
+    <p>Use your email to see your orders.</p>
+    <p class="account-note">Try the demo with the sample email below.</p>
+    <label for="account-email">Email address</label>
+    <input id="account-email" type="email" value="customer@example.com" readonly />
+    <details class="account-preview"
+      ><summary class="btn">Preview sign-in</summary>
+      <p><strong>Check your email</strong></p>
+      <p
+        >In the connected shop, Shopify will send a six-digit code to your inbox. This preview uses
+        a sample address and sends no email.</p
+      >
+    </details>
+    <a href="#shop">Continue shopping as a guest</a>
+  </section></div
+>
+      <div class="view" id="v-careers"
+  ><section>
+    <div class="eyebrow">Careers</div>
+    <h2>We are always looking for people to join our tight-knit whānau.</h2>
+    <p class="lead"
+      >From pâtisserie &amp; bakery to heading the front of house, we have a spot for everyone!</p
+    >
+    <p class="lead"
+      >We offer a competitive salary package, opportunities for growth and development, and a
+      supportive and friendly work environment.</p
+    >
+    <div class="eyebrow space-top-72">Available positions</div>
+    <div class="job space-top-16">
+      <h3>Driver / Packer – New Lynn</h3>
+      <p class="role">Full time · 2:30am starts</p>
+      <ul>
+        <li>Assist packers with packing of all orders for your run</li>
+        <li>Attention to detail with packing slips</li>
+        <li>Clean drivers license</li>
+        <li>Be okay with early starts</li>
+        <li>Able to work in a fast paced environment</li>
+        <li>Able and willing to lift heavy crates up to 20kg</li>
+        <li>Weekend availability is ideal</li>
+      </ul>
+      <p
+        >If this sounds like you, please get in touch via
+        <a href="mailto:APPLY@DAILYBREAD.CO.NZ">APPLY@DAILYBREAD.CO.NZ</a></p
+      >
+      <a class="btn" href="mailto:APPLY@DAILYBREAD.CO.NZ">Apply by email</a>
+    </div>
+    <img
+      alt="Daily Bread deliveries"
+      class="cph space-top-56 careers-photo"
+      id="crimg"
+      src="catering-bagged-orders.jpg"
+    /> </section
+></div>
+      <div class="view" id="v-cart"
+  ><section class="cart-sheet">
+    <a id="cart-return" class="back" hidden></a
+    ><div class="sheet-head"><h1>Your cart</h1><span>Quantity</span><span>Total</span></div
+    ><p id="cart-catalogue-update" class="preview-label" role="status" hidden
+      >The NZ$25 gift card is no longer listed.
+      <a href="#p-39">Choose a current gift card value.</a></p
+    ><div id="items"></div>
+    <div id="cart-options"
+      ><fieldset class="methods"
+        ><legend>Delivery method</legend>
+        <label><input type="radio" name="method" value="pickup" checked />Store pickup</label
+        ><label><input type="radio" name="method" value="local" />Local delivery</label
+        ><label
+          ><input type="radio" name="method" value="shipping" />Nationwide shipping</label
+        ></fieldset
+      >
+      <p id="cart-pickup-restriction" class="pickup-message" hidden
+        >Panettone classico is pickup only. Choose an available bakery and date for the whole
+        cart.</p
+      >
+      <div data-method="local" hidden
+        ><form id="postcode-form"
+          ><label
+            >Delivery postcode
+            <input
+              type="text"
+              required
+              pattern="[0-9]{4}"
+              inputmode="numeric"
+              maxlength="4"
+              placeholder="Enter your postcode" /></label
+          ><button type="submit">Check</button></form
+        ><small id="postcode-result" role="status"></small
+        ><button type="button" id="postcode-pickup" hidden>Choose pickup</button><p id="fd"></p
+      ></div>
+      <div data-method="pickup"
+        ><div class="pickup-fields"
+          ><label
+            >Pickup bakery<select id="bakery"
+              ><option value="">Choose a bakery</option></select
+            ></label
+          ><label
+            >Pickup date<select id="pickup-day" disabled
+              ><option value="">Choose a bakery first</option></select
+            ></label
+          ></div
+        ><small
+          >Place pickup orders before noon, three days ahead (Auckland time).
+          <a href="/holiday-hours">Check holiday availability</a>.</small
+        ></div
+      >
+      <div data-method="shipping" hidden>Shipping is calculated at checkout.</div>
+      <div class="sheet-foot"
+        ><details class="cart-notes"
+          ><summary><span id="notes-label">Order notes</span> (optional)</summary
+          ><textarea
+            rows="2"
+            aria-labelledby="notes-label"
+            placeholder="Add delivery instructions"
+          ></textarea></details
+        ><div
+          ><div class="sheet-sub"
+            ><strong id="subtotal-label">Subtotal</strong><strong id="tot"></strong></div
+          ><div id="delivery-cost"></div><small id="tax-note">Tax included.</small
+          ><p class="preview-label">Demo checkout · no payment or order</p
+          ><button type="button" id="demo-check" class="pill">Review order · demo</button></div
+        ></div
+      ></div
+    ></section
+  ></div
+>
+    </main>
+    <aside id="added" hidden
+      ><span role="status"></span> <a href="#cart">View cart</a>
+      <button type="button" aria-label="Dismiss notification">×</button></aside
+    ><footer class="site-footer">
+      <div class="footer-brand"
+        ><strong>DAILY BREAD</strong><p>A bakery, a deli.</p
+        ><a href="mailto:hello@dailybread.co.nz">hello@dailybread.co.nz</a
+        ><div class="footer-social"
+          ><a href="https://www.instagram.com/dailybreadnz/" rel="noopener" target="_blank">Instagram</a
+          ><a href="https://www.facebook.com/dailybreadnz/" rel="noopener" target="_blank">Facebook</a></div
+        ></div
+      >
+      <div class="footer-links"
+        ><strong>Explore</strong><a href="#shop">Shop online</a><a href="#menu">In-store menus</a
+        ><a href="#catering">Catering</a><a href="#wholesale">Wholesale</a
+        ><a href="#delivery">Delivery &amp; pick-up</a><a href="/holiday-hours">Holiday hours</a
+        ><a href="#faq">FAQ</a><a href="#careers">Careers</a></div
+      >
+      <div class="footer-store-list"
+        ><strong>Our Auckland bakeries</strong><div id="footer-locations"></div
+        ><a class="footer-all-locations" href="#locations">View all 10 locations</a></div
+      >
+      <div class="footer-legal"
+        ><a href="https://dailybread.co.nz/policies/terms-of-service" rel="noopener" target="_blank"
+          >Terms of service</a
+        ><a href="https://dailybread.co.nz/policies/refund-policy" rel="noopener" target="_blank"
+          >Refund policy</a
+        ><span>© 2026 Daily Bread</span></div
+      >
+      <a href="#account">Sign in</a></footer
+    >
+
+    <dialog id="review" aria-labelledby="review-title"
+      ><h2 id="review-title">Order preview</h2><ul class="review-items"></ul><p class="summary"></p
+      ><p class="fulfilment"></p><p class="review-notes" hidden></p
+      ><p>This is a demo. No payment is taken or order placed.</p
+      ><form method="dialog"><button type="submit" class="btn">Back to cart</button></form></dialog
+    >
+    <script type="module" src="storefront.js"></script
+  ></body>
+</html>

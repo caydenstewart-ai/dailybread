@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en-NZ" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="robots" content="noindex" />
+    <title>Holiday hours | Daily Bread</title>
+    <link rel="stylesheet" href="/bakery.css" />
+    <link rel="icon" href="/croissant.png" />
+    <script type="module" src="/holiday-hours.js"></script>
+  </head>
+  <body>
+    <div class="bar"
+      ><a class="plain-link" href="/#delivery"
+        >Free local delivery over $120* · Free nationwide over
+        $150</a
+      ><a class="holiday-banner-link" href="/holiday-hours" aria-current="page"
+        >Holiday hours</a
+      ></div
+    >
+    <header>
+      <a class="logo" href="/" aria-label="Daily Bread"
+        ><img src="/wordmark.jpg" alt="Daily Bread"
+      /></a>
+      <nav id="nav">
+        <details class="shop-nav"
+          ><summary>Shop</summary
+          ><div
+            ><a href="/#shop">Shop all</a><a href="/#shop-bread">Bread</a
+            ><a href="/#shop-sourdough">Sourdough</a><a href="/#shop-pastry">Pastry</a
+            ><a href="/#shop-boxes">Boxes &amp; gifts</a></div
+          ></details
+        >
+        <a href="/#menu">In-store menus</a><a href="/#catering">Catering</a
+        ><a href="/#wholesale">Wholesale</a><a href="/#locations">Locations</a
+        ><a href="/holiday-hours" aria-current="page">Holiday hours</a><a href="/#about">About</a>
+      </nav>
+      <div class="hr"><a class="cartbtn" href="/#cart">Cart</a></div>
+      <button
+        type="button"
+        id="holiday-menu"
+        class="menu-toggle"
+        aria-expanded="false"
+        aria-controls="nav"
+        >Menu</button
+      >
+    </header>
+    <main>
+      <section class="cat-page holiday-page">
+        <h1>Holiday hours</h1>
+        <p class="lead" id="holiday-season"></p>
+        <p
+          >Walk-in hours and online pickup are listed separately. Pickup is paused on unconfirmed
+          dates.</p
+        >
+        <p id="holiday-cutoff"></p>
+        <a class="btn ghost" href="/#locations">See regular bakery hours</a>
+        <label class="holiday-jump"
+          >Jump to a bakery
+          <select id="holiday-jump"
+            ><option value="">Choose a bakery</option></select
+          ></label
+        >
+        <div class="holiday-grid" id="holiday-grid"></div>
+        <noscript
+          ><p
+            >Turn on JavaScript to see each bakery’s schedule, or see the
+            <a href="https://dailybread.co.nz/pages/christmas-hours">published holiday notice</a>.</p
+          ></noscript
+        >
+        <p class="holiday-source"
+          ><a id="holiday-source" href="https://dailybread.co.nz/pages/christmas-hours"
+            >Daily Bread’s published holiday notice</a
+          ></p
+        >
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="footer-brand"
+        ><strong>DAILY BREAD</strong><p>A bakery, a deli.</p
+        ><a href="mailto:hello@dailybread.co.nz">hello@dailybread.co.nz</a></div
+      >
+      <div class="footer-links"
+        ><strong>Explore</strong><a href="/#shop">Shop online</a><a href="/#catering">Catering</a
+        ><a href="/#delivery">Delivery &amp; pick-up</a
+        ><a href="/holiday-hours" aria-current="page">Holiday hours</a></div
+      >
+      <div class="footer-links"
+        ><strong>Our Auckland bakeries</strong><a href="/#locations">View all 10 locations</a></div
+      >
+      <div class="footer-legal"><span>© 2026 Daily Bread</span></div>
+    </footer>
+  </body>
+</html>

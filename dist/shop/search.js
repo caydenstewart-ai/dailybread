@@ -1,0 +1,97 @@
+import { products } from "../catalogue.js";
+import { productUrl } from "../ui.js";
+import { matchesSearch, normalizeSearch, searchRank } from "./products.js";
+
+export function initSearch() {
+  const lookup = document.getElementById("lookup"),
+    query = document.getElementById("q"),
+    suggestions = document.getElementById("suggestions"),
+    lookupToggle = document.getElementById("lookup-toggle");
+  function suggest() {
+    const term = normalizeSearch(query.value);
+    suggestions.replaceChildren();
+    suggestions.hidden = !term;
+    if (!term) return;
+    const matches = products
+      .filter((product) => matchesSearch(product, term))
+      .sort((left, right) => searchRank(left, term) - searchRank(right, term))
+      .slice(0, 6);
+    for (const match of matches) {
+      const link = document.createElement("a");
+      link.href = productUrl(match.id);
+      const source = match.images?.[0];
+      if (source) {
+        const photo = document.createElement("img");
+        photo.src = source;
+        photo.alt = "";
+        photo.width = 48;
+        photo.height = 48;
+        link.append(photo);
+      }
+      link.append(document.createTextNode(match.name));
+      suggestions.append(link);
+    }
+    const all = document.createElement("a");
+    all.href = "#search?" + new URLSearchParams({ q: query.value.trim() });
+    all.textContent = "See all results for “" + query.value.trim() + "”";
+    suggestions.append(all);
+    if (!matches.length) {
+      const message = document.createElement("p");
+      message.textContent = "No matching products.";
+      message.setAttribute("role", "status");
+      suggestions.append(message);
+    }
+  }
+  function closeLookup() {
+    suggestions.hidden = true;
+    lookup.classList.remove("open");
+    lookupToggle.setAttribute("aria-expanded", "false");
+  }
+  lookupToggle.onclick = () => {
+    if (lookup.classList.contains("open")) return closeLookup();
+    lookup.classList.add("open");
+    lookupToggle.setAttribute("aria-expanded", "true");
+    query.focus();
+    suggest();
+  };
+  query.oninput = suggest;
+  query.onfocus = suggest;
+  lookup.addEventListener("keydown", (e) => {
+    const links = [...suggestions.querySelectorAll("a")],
+      index = links.indexOf(document.activeElement);
+    if (e.key === "Escape") {
+      const mobile = lookup.classList.contains("open");
+      (mobile ? lookupToggle : query).focus();
+      closeLookup();
+      return;
+    }
+    if (suggestions.hidden || !links.length) return;
+    if (e.key === "Enter" && e.target === query) {
+      e.preventDefault();
+      links[links.length - 1].click();
+    }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const next =
+        e.key === "ArrowDown"
+          ? (index + 1) % links.length
+          : index <= 0
+            ? links.length - 1
+            : index - 1;
+      links[next].focus();
+    }
+  });
+  suggestions.addEventListener("click", (e) => {
+    if (e.target.closest("a")) {
+      query.value = "";
+      closeLookup();
+    }
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (!lookup.contains(e.target)) closeLookup();
+  });
+  lookup.addEventListener("focusout", (e) => {
+    if (!lookup.contains(e.relatedTarget)) closeLookup();
+  });
+  window.addEventListener("hashchange", closeLookup);
+}
