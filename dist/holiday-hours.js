@@ -1,6 +1,7 @@
 import { bakeryCalendar } from "./bakery-calendar.js";
 
-const { schedule, holidayRows, walkInLabel, pickupLabel, formatDate, formatTime } = bakeryCalendar;
+const { schedule, holidayRows, walkInLabel, pickupLabel, formatDate, pickupDeadlineLabels } =
+  bakeryCalendar;
 const menuToggle = document.querySelector("#holiday-menu");
 const holidayNav = document.querySelector("#nav");
 menuToggle.onclick = () => {
@@ -16,20 +17,7 @@ document.addEventListener("keydown", (event) => {
 });
 document.querySelector("#holiday-season").textContent = schedule.season;
 document.querySelector("#holiday-source").href = schedule.source;
-const deadlineText = Object.entries(schedule.retailPickup.deadlines).map(
-  ([pickupDate, deadline]) => {
-    const [day, time] = deadline.split("T");
-    return (
-      "Published order cutoff for " +
-      formatDate(pickupDate) +
-      " pickup is " +
-      formatTime(time) +
-      " on " +
-      formatDate(day) +
-      " (Auckland time), where pickup is confirmed."
-    );
-  },
-);
+const deadlineText = pickupDeadlineLabels();
 const cutoff = document.querySelector("#holiday-cutoff");
 cutoff.textContent = deadlineText.join(" ");
 cutoff.hidden = !deadlineText.length;

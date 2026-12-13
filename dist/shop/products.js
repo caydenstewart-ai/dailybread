@@ -1,6 +1,6 @@
 import { bakeryCalendar } from "../bakery-calendar.js";
 import { collections, products, productsById } from "../catalogue.js";
-import { contact, gallery, links } from "../data/business.js";
+import { contact, gallery } from "../data/business.js";
 import { escapeHtml, money, productUrl, query } from "../ui.js";
 import { addLine, variantFor } from "./cart-model.js";
 import { renderCart } from "./cart-view.js";
@@ -240,7 +240,7 @@ function productCopy(product) {
     (product.ingredients ? `<p class="ing">${product.ingredients}</p>` : "") +
     (product.notes || []).map((note) => `<p>${note}</p>`).join("") +
     (product.showDeliveryLink
-      ? `<p>Check your delivery eligibility <a href="${links.delivery}" target="_blank" rel="noopener">HERE</a> before you check out.</p>`
+      ? `<p>Check the <a href="#delivery">delivery areas and fees</a> before you check out.</p>`
       : "")
   );
 }

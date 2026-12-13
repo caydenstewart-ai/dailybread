@@ -32,75 +32,147 @@ export function initCatering() {
 }
 
 export function initSeasonalCarousel() {
-  const seasonalTrack = document.querySelector("#seasonal-track");
-  if (seasonalTrack) {
-    const slides = [...seasonalTrack.children];
-    const controls = document.querySelector(".seasonal-controls");
-    const playback = controls.querySelector("[data-seasonal-playback]");
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    let playing = !motion.matches;
-    let inView = false;
-    let pointerOverTrack = false;
-    let timer;
+  const track = document.querySelector("#seasonal-track");
+  if (!track) return;
 
-    function moveSlide(step) {
-      const width = seasonalTrack.clientWidth;
-      if (!width) return;
-      const current = Math.round(seasonalTrack.scrollLeft / width);
-      const next = (current + step + slides.length) % slides.length;
-      seasonalTrack.scrollTo({
-        left: slides[next].offsetLeft,
-        behavior: motion.matches ? "instant" : "smooth",
-      });
-    }
+  const slides = [...track.children];
+  const controls = document.querySelector(".seasonal-controls");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let manuallyMoved = false;
+  let inView = false;
+  let pointerOverTrack = false;
+  let timer;
+  let drag = null;
+  let suppressClick = false;
 
-    function updatePlayback() {
-      playback.textContent = playing ? "Pause slideshow" : "Play slideshow";
-      clearInterval(timer);
-      if (
-        playing &&
-        inView &&
-        !document.hidden &&
-        !pointerOverTrack &&
-        !seasonalTrack.matches(":focus-within")
-      ) {
-        timer = setInterval(() => moveSlide(1), 5000);
-      }
-    }
+  function currentSlide() {
+    return Math.round(track.scrollLeft / track.clientWidth);
+  }
 
-    controls.addEventListener("click", (event) => {
-      const button = event.target.closest("button");
-      if (!button) return;
-      if (button === playback) {
-        playing = !playing;
-      } else if (button.hasAttribute("data-slide")) {
-        moveSlide(Number(button.dataset.slide));
-      }
-      updatePlayback();
+  function showSlide(index) {
+    track.scrollTo({
+      left: slides[index].offsetLeft,
+      behavior: motion.matches ? "instant" : "smooth",
     });
-    seasonalTrack.addEventListener("pointerenter", (event) => {
-      if (event.pointerType === "touch") return;
-      pointerOverTrack = true;
-      updatePlayback();
-    });
-    seasonalTrack.addEventListener("pointerleave", () => {
-      pointerOverTrack = false;
-      updatePlayback();
-    });
-    seasonalTrack.addEventListener("focusin", updatePlayback);
-    seasonalTrack.addEventListener("focusout", () => queueMicrotask(updatePlayback));
-    document.addEventListener("visibilitychange", updatePlayback);
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(
-        ([entry]) => {
-          inView = entry.isIntersecting;
-          updatePlayback();
-        },
-        { threshold: 0.15 },
-      ).observe(seasonalTrack);
-    } else {
-      inView = true;
+  }
+
+  function moveSlide(step) {
+    if (track.clientWidth) showSlide((currentSlide() + step + slides.length) % slides.length);
+  }
+
+  function updatePlayback() {
+    clearInterval(timer);
+    if (
+      !manuallyMoved &&
+      !motion.matches &&
+      inView &&
+      !document.hidden &&
+      !pointerOverTrack &&
+      !track.matches(":focus-within")
+    ) {
+      timer = setInterval(() => moveSlide(1), 5000);
     }
+  }
+
+  function stopPlayback() {
+    manuallyMoved = true;
     updatePlayback();
   }
+
+  controls.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-slide]");
+    if (!button) return;
+    stopPlayback();
+    moveSlide(Number(button.dataset.slide));
+  });
+  track.addEventListener("keydown", (event) => {
+    if (event.target !== track || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    stopPlayback();
+    moveSlide(event.key === "ArrowLeft" ? -1 : 1);
+  });
+
+  // Touch and trackpad scrolling use the browser's native scroll snapping.
+  track.addEventListener(
+    "wheel",
+    (event) => {
+      if (event.deltaX || (event.shiftKey && event.deltaY)) stopPlayback();
+    },
+    { passive: true },
+  );
+  track.addEventListener("pointerdown", (event) => {
+    suppressClick = false;
+    if (event.pointerType === "touch") {
+      stopPlayback();
+      return;
+    }
+    if (event.pointerType !== "mouse" || event.button !== 0 || !track.clientWidth) return;
+    drag = { id: event.pointerId, x: event.clientX, left: track.scrollLeft, index: currentSlide() };
+  });
+  track.addEventListener("pointermove", (event) => {
+    if (drag?.id !== event.pointerId) return;
+    const delta = event.clientX - drag.x;
+    if (!track.classList.contains("is-dragging")) {
+      if (Math.abs(delta) < 6) return;
+      stopPlayback();
+      track.classList.add("is-dragging");
+      track.setPointerCapture(event.pointerId);
+    }
+    event.preventDefault();
+    track.scrollLeft = drag.left - delta;
+  });
+  track.addEventListener(
+    "click",
+    (event) => {
+      if (!suppressClick || event.detail === 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      suppressClick = false;
+    },
+    true,
+  );
+  track.addEventListener("dragstart", (event) => event.preventDefault());
+
+  function finishDrag(event) {
+    if (drag?.id !== event.pointerId) return;
+    if (track.classList.contains("is-dragging")) {
+      const delta = event.clientX - drag.x;
+      const step = event.type === "pointerup" && Math.abs(delta) >= 40 ? -Math.sign(delta) : 0;
+      suppressClick = event.type === "pointerup";
+      track.classList.remove("is-dragging");
+      showSlide(Math.max(0, Math.min(slides.length - 1, drag.index + step)));
+    }
+    drag = null;
+  }
+  track.addEventListener("pointerup", finishDrag);
+  track.addEventListener("pointercancel", finishDrag);
+  track.addEventListener("lostpointercapture", finishDrag);
+
+  track.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "touch") return;
+    pointerOverTrack = true;
+    updatePlayback();
+  });
+  track.addEventListener("pointerleave", (event) => {
+    if (!track.hasPointerCapture(event.pointerId)) finishDrag(event);
+    if (event.pointerType === "touch") return;
+    pointerOverTrack = false;
+    updatePlayback();
+  });
+  track.addEventListener("focusin", updatePlayback);
+  track.addEventListener("focusout", () => queueMicrotask(updatePlayback));
+  motion.addEventListener("change", updatePlayback);
+  document.addEventListener("visibilitychange", updatePlayback);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        updatePlayback();
+      },
+      { threshold: 0.15 },
+    ).observe(track);
+  } else {
+    inView = true;
+  }
+  updatePlayback();
 }

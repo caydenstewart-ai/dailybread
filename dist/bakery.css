@@ -3377,6 +3377,16 @@ nav a:hover,
   scroll-snap-type: x mandatory;
   overscroll-behavior-inline: contain;
 }
+@media (pointer: fine) {
+  .seasonal-track {
+    cursor: grab;
+  }
+}
+.seasonal-track.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
 .seasonal-track .seasonal-preview {
   margin: 0;
   min-width: 0;

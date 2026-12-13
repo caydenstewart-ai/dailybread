@@ -17,6 +17,13 @@ function showMenu() {
     )
     .join("");
   query("#mkt").textContent = kitchenHours;
+  query("#menu-addresses").innerHTML = Object.entries(schedule.locations)
+    .filter(([, location]) => location.menu === menuKey)
+    .map(
+      ([name, { address }]) =>
+        `<li><strong>${escapeHtml(name)}</strong> · ${escapeHtml(address)} · <a href="${directionsUrl(address)}" target="_blank" rel="noopener" aria-label="Directions to ${escapeHtml(name)}">Directions</a></li>`,
+    )
+    .join("");
   query("#mbody").innerHTML =
     '<div class="cols">' +
     sections
@@ -79,6 +86,10 @@ export function initContent() {
       return `<img src="${escapeHtml(images[photo])}" alt="${escapeHtml(name)}">`;
     })
     .join("");
+  const holidayPickup = query("#delivery-holiday-pickup");
+  const deadlines = bakeryCalendar.pickupDeadlineLabels(bakeryCalendar.aucklandNow().date);
+  holidayPickup.hidden = deadlines.length === 0;
+  holidayPickup.querySelector("p").textContent = deadlines.join(" ");
   renderLocations();
   showMenu();
   document.addEventListener("click", (event) => {

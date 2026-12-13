@@ -234,3 +234,39 @@ test("product labels distinguish earliest availability from a saved pickup", () 
     await page.locator("#product-pickup summary").click();
     assert.equal((await datesOf(page.locator("#product-pickup-day")))[0], "2026-12-17");
   }));
+
+test("product pickup dates refresh at Auckland noon without rescheduling the cart", () =>
+  journey(viewports[1], async (page, origin) => {
+    await page.clock.setFixedTime(new Date("2026-12-13T22:59:00Z"));
+    await addRewena(page, origin);
+    await pickupBakery(page).selectOption("New Lynn");
+    await pickupDate(page).selectOption("2026-12-19");
+    await page.goto(origin + "/#p-3");
+    await page.locator("#product-pickup summary").click();
+    const productDate = page.locator("#product-pickup-day");
+    await productDate.selectOption("2026-12-17");
+    await page.clock.setFixedTime(new Date("2026-12-13T23:00:00Z"));
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    assert.equal(await productDate.inputValue(), "");
+    assert.equal((await datesOf(productDate))[0], "2026-12-18");
+    await cart(page).click();
+    await page.getByText(/Pickup at New Lynn · Sat, 19 December/).waitFor();
+  }));
+
+test("seasonal slideshow responds to mouse drags and keyboard arrows", () =>
+  journey(viewports[1], async (page, origin) => {
+    await page.goto(origin);
+    const track = page.locator("#seasonal-track");
+    await track.scrollIntoViewIfNeeded();
+    assert.equal(await page.getByRole("button", { name: "Pause slideshow" }).count(), 0);
+    const box = await track.boundingBox();
+    const x = box.x + box.width / 2;
+    const y = box.y + Math.min(70, box.height / 2);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 100, y, { steps: 6 });
+    await page.mouse.up();
+    assert.ok(Math.abs((await track.evaluate((el) => el.scrollLeft)) - box.width) <= 1);
+    await track.press("ArrowLeft");
+    assert.equal(await track.evaluate((el) => el.scrollLeft), 0);
+  }));

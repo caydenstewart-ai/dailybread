@@ -264,6 +264,17 @@ export function createBakeryCalendar(schedule) {
       .flat()
       .sort((a, b) => a.dates[0].localeCompare(b.dates[0]));
   }
+  function pickupDeadlineLabels(fromDate = "") {
+    return Object.entries(schedule.retailPickup.deadlines)
+      .filter(([date]) => date >= fromDate)
+      .map(([pickupDate, deadline]) => {
+        const [day, time] = deadline.split("T");
+        const pickupLabel = dateLabel.format(dateOnly(pickupDate));
+        const orderDay = dateLabel.format(dateOnly(day));
+        return `For pickup on ${pickupLabel}, order before ${formatTime(time)} on ${orderDay} (Auckland time), where pickup is confirmed.`;
+      });
+  }
+
   return {
     schedule,
     validateSchedule,
@@ -275,6 +286,7 @@ export function createBakeryCalendar(schedule) {
     pickupLabel,
     pickupIssue,
     pickupDates,
+    pickupDeadlineLabels,
     holidayRows,
     formatTime,
     validDate,

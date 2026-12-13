@@ -84,6 +84,7 @@
       <div class="seasonal-track" id="seasonal-track" tabindex="0" aria-label="Tart flavours">
         <article class="seasonal-preview"
           ><img
+            draggable="false"
             src="photo-d86f44a26593.jpg"
             alt="Pineapple, burnt butter &amp; rum mince tarts"
             loading="lazy"
@@ -98,6 +99,7 @@
         >
         <article class="seasonal-preview"
           ><img
+            draggable="false"
             src="photo-150f8b6aff66.jpg"
             alt="Traditional strawberry mince tarts"
             loading="lazy"
@@ -111,6 +113,7 @@
         >
         <article class="seasonal-preview"
           ><img
+            draggable="false"
             src="photo-945c071a7567.jpg"
             alt="Plum &amp; rhubarb mince tarts"
             loading="lazy"
@@ -124,8 +127,6 @@
         >
       </div>
       <div class="seasonal-controls"
-        ><button type="button" data-seasonal-playback aria-controls="seasonal-track"
-          >Pause slideshow</button
         ><button type="button" data-slide="-1" aria-controls="seasonal-track"
           >Previous flavour</button
         ><button type="button" data-slide="1" aria-controls="seasonal-track"
@@ -224,6 +225,7 @@
       >Menus are listed here for Britomart, New Lynn, Botany and Stonefields. For the other six
       bakeries, ask in store about today’s selection.</p
     ><div class="filters" id="mtabs"></div><p class="lead" id="mkt"></p>
+    <ul id="menu-addresses" aria-label="Bakery addresses"></ul>
     <div class="space-top-40" id="mbody"></div> </section
 ></div>
       <div class="view" id="v-catering"
@@ -596,6 +598,11 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
           $120.</p
         ></div
       >
+    </div>
+    <div class="space-top-24" id="delivery-holiday-pickup" hidden>
+      <h3>Holiday pickup</h3>
+      <p class="lead"></p>
+      <a href="/holiday-hours">Check holiday pickup at your bakery</a>
     </div>
     <div class="eyebrow space-top-56">Delivery zones</div>
     <div class="mi"
