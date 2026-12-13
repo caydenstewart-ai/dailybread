@@ -3129,7 +3129,7 @@ nav a:hover,
 @media (max-width: 760px) {
   .front-photo {
     min-height: 0;
-    height: clamp(260px, 74vw, 390px);
+    height: clamp(280px, 87vw, 440px);
   }
 }
 main:has(> .view):not(:has(> .view.on)) {
@@ -3210,6 +3210,20 @@ main:has(> .view):not(:has(> .view.on)) {
 .founder-photo img {
   height: auto;
   aspect-ratio: 1420 / 800;
+}
+@media (min-width: 1100px) {
+  #v-home > .front {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  #v-home .front h1 {
+    font-size: clamp(64px, 7.4vw, 116px);
+  }
+  #v-home .front-photo {
+    min-height: clamp(520px, 48vw, 760px);
+  }
+  #v-home .founder-photo {
+    max-width: 1120px;
+  }
 }
 
 .earliest label {
