@@ -1,0 +1,117 @@
+<!doctype html>
+
+<html lang="en-NZ" data-theme="light">
+  <head>
+    <meta charset="utf-8" /><meta name="color-scheme" content="light" />
+    <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport" />
+    <title>Daily Bread — Auckland bakery &amp; deli</title>
+
+    <link rel="stylesheet" href="bakery.css" /><link rel="icon" href="croissant.png"
+  /></head>
+  <body>
+    <div class="bar"
+      ><a class="plain-link" href="#delivery"
+        >Free local delivery over ${{delivery.freeAbove}}* · Free nationwide over
+        ${{delivery.nationwideFreeAbove}}</a
+      ><a class="holiday-banner-link" href="/holiday-hours">Holiday hours</a></div
+    >
+    <header>
+      <a aria-label="Daily Bread" class="logo" href="#home"
+        ><img alt="Daily Bread" src="wordmark.jpg"
+      /></a>
+      <nav id="nav"
+        ><details class="shop-nav"
+          ><summary>Shop</summary
+          ><div
+            ><a href="#shop">Shop all</a><a href="#shop-bread">Bread</a
+            ><a href="#shop-sourdough">Sourdough</a><a href="#shop-pastry">Pastry</a
+            ><a href="#shop-boxes">Boxes &amp; gifts</a></div
+          ></details
+        ><a href="#menu">In-store menus</a><a href="#catering">Catering</a
+        ><a href="#wholesale">Wholesale</a><a href="#locations">Locations</a
+        ><a href="/holiday-hours">Holiday hours</a><a href="#about">About</a></nav
+      >
+      <div class="hr"
+        ><div id="lookup"
+          ><button
+            type="button"
+            id="lookup-toggle"
+            aria-label="Search products"
+            aria-expanded="false"
+            aria-controls="lookup-panel"
+            >Search</button
+          ><div id="lookup-panel"
+            ><input
+              aria-label="Search products"
+              id="q"
+              autocomplete="off"
+              placeholder="Search products"
+              type="search" /><div id="suggestions" hidden></div></div></div
+        ><button type="button" class="cartbtn">Cart (<span id="n">0</span>)</button></div
+      >
+      <button
+        type="button"
+        id="site-menu"
+        class="menu-toggle"
+        aria-expanded="false"
+        aria-controls="nav"
+        >Menu</button
+      ></header
+    >
+    <main>
+      <!-- include:views/home.html -->
+      <!-- include:views/shop.html -->
+      <!-- include:views/menu.html -->
+      <!-- include:views/catering.html -->
+      <!-- include:views/product.html -->
+      <!-- include:views/delivery.html -->
+      <!-- include:views/wholesale.html -->
+      <!-- include:views/faq.html -->
+      <!-- include:views/about.html -->
+      <!-- include:views/locations.html -->
+      <!-- include:views/contact.html -->
+      <!-- include:views/account.html -->
+      <!-- include:views/careers.html -->
+      <!-- include:views/cart.html -->
+    </main>
+    <aside id="added" hidden
+      ><span role="status"></span> <a href="#cart">View cart</a>
+      <button type="button" aria-label="Dismiss notification">×</button></aside
+    ><footer class="site-footer">
+      <div class="footer-brand"
+        ><strong>DAILY BREAD</strong><p>A bakery, a deli.</p
+        ><a href="mailto:{{contact.general}}">{{contact.general}}</a
+        ><div class="footer-social"
+          ><a href="{{links.instagram}}" rel="noopener" target="_blank">Instagram</a
+          ><a href="{{links.facebook}}" rel="noopener" target="_blank">Facebook</a></div
+        ></div
+      >
+      <div class="footer-links"
+        ><strong>Explore</strong><a href="#shop">Shop online</a><a href="#menu">In-store menus</a
+        ><a href="#catering">Catering</a><a href="#wholesale">Wholesale</a
+        ><a href="#delivery">Delivery &amp; pick-up</a><a href="/holiday-hours">Holiday hours</a
+        ><a href="#faq">FAQ</a><a href="#careers">Careers</a></div
+      >
+      <div class="footer-store-list"
+        ><strong>Our Auckland bakeries</strong><div id="footer-locations"></div
+        ><a class="footer-all-locations" href="#locations">View all 10 locations</a></div
+      >
+      <div class="footer-legal"
+        ><a href="https://dailybread.co.nz/policies/terms-of-service" rel="noopener" target="_blank"
+          >Terms of service</a
+        ><a href="https://dailybread.co.nz/policies/refund-policy" rel="noopener" target="_blank"
+          >Refund policy</a
+        ><span>© 2026 Daily Bread</span></div
+      >
+      <a href="#account">Sign in</a></footer
+    >
+
+    <dialog id="review" aria-labelledby="review-title"
+      ><h2 id="review-title">Order preview</h2><ul class="review-items"></ul><p class="summary"></p
+      ><p class="fulfilment"></p><p class="review-notes" hidden></p
+      ><p>This is a demo. No payment is taken or order placed.</p
+      ><form method="dialog"><button type="submit" class="btn">Back to cart</button></form></dialog
+    >
+    <script type="module" src="storefront.js"></script
+  ></body>
+</html>

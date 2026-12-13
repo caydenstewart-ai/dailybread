@@ -1,0 +1,68 @@
+<div class="view" id="v-delivery"
+  ><section>
+    <div class="eyebrow">Delivery &amp; pick-up</div>
+    <h2>Handmade over 48–72 hours.</h2>
+    <p class="lead"
+      >Our sourdough and pastries are a slow, handmade process from start to finish, so we ask for
+      three days’ notice. Need something in a pinch? Our stores are well stocked and we’re on Uber
+      Eats.</p
+    >
+    <div class="cols space-top-56">
+      <div
+        ><div class="eyebrow">Pick-up</div
+        ><p class="lead text-foreground"
+          >Place orders before 12pm, three days in advance, for in-store pick-up from any of our
+          stores on your chosen date. Pick-up is from 8am.</p
+        ></div
+      >
+      <div
+        ><div class="eyebrow">Local delivery</div
+        ><p class="lead text-foreground"
+          >Place orders before 12pm, three days in advance. Minimum spend of ${{delivery.minimum}}
+          for delivery orders. Free Neighbouring, Central and West delivery when you spend over
+          ${{delivery.freeAbove}}.</p
+        ></div
+      >
+    </div>
+    <div class="eyebrow space-top-56">Delivery zones</div>
+    <div class="mi"
+      ><div
+        ><strong>{{delivery.zones.0.name}}</strong><br /><span
+          >Postcodes {{delivery.zones.0.postcodesLabel}}</span
+        ></div
+      ><span>${{delivery.zones.0.fee}}</span></div
+    >
+    <div class="mi"
+      ><div
+        ><strong>{{delivery.zones.1.name}}</strong><br /><span
+          >Postcodes {{delivery.zones.1.postcodesLabel}}</span
+        ></div
+      ><span>${{delivery.zones.1.fee}}</span></div
+    >
+    <div class="mi"
+      ><div
+        ><strong>{{delivery.zones.2.name}}</strong><br /><span
+          >Postcodes {{delivery.zones.2.postcodesLabel}}</span
+        ></div
+      ><span>${{delivery.zones.2.fee}}</span></div
+    >
+    <div class="eyebrow space-top-56">Nationwide shipping (overnight)</div>
+    <div class="mi"
+      ><div><strong>North Island</strong></div
+      ><span>$20</span></div
+    >
+    <div class="mi"
+      ><div><strong>South Island</strong></div
+      ><span>$25</span></div
+    >
+    <p class="lead space-top-24"
+      >Free nationwide shipping when you spend over ${{delivery.nationwideFreeAbove}}. Select
+      “Nationwide shipping” at checkout. The date you choose is the shipping date, not the delivery
+      date. We don’t recommend sending pastries overnight – next-day croissants are never quite as
+      good. Rural deliveries can take 1–2 days longer.</p
+    >
+    <p class="lead copy-small"
+      >Our customer service and ordering inboxes are monitored Monday–Friday, 8am to 3:30pm.</p
+    >
+  </section></div
+>

@@ -1,0 +1,35 @@
+{
+  "name": "daily-bread-bakehouse",
+  "private": true,
+  "engines": {
+    "node": "^22.22.0 || >=24.8.0"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "eslint": "10.17.0",
+    "html-validate": "11.28.0",
+    "pixelmatch": "8.0.0",
+    "playwright": "1.66.0",
+    "pngjs": "7.0.0",
+    "prettier": "3.10.2"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "format": "prettier --write templates dist scripts tests eslint.config.mjs",
+    "format:check": "prettier --check templates dist scripts tests eslint.config.mjs",
+    "lint": "eslint dist scripts tests",
+    "validate:html": "html-validate dist/*.html",
+    "check:links": "node scripts/check-links.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node --test tests/browser.test.mjs",
+    "test:a11y": "node scripts/accessibility.mjs",
+    "audit:deps": "pnpm audit",
+    "check": "pnpm check:build && pnpm format:check && pnpm lint && pnpm validate:html && pnpm check:links && pnpm check:secrets && pnpm test && pnpm test:a11y",
+    "check:build": "node scripts/build.mjs --check",
+    "test:unit": "node --test tests/bakery-calendar.test.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs"
+  }
+}

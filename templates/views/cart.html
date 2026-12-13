@@ -1,0 +1,72 @@
+<div class="view" id="v-cart"
+  ><section class="cart-sheet">
+    <a id="cart-return" class="back" hidden></a
+    ><div class="sheet-head"><h1>Your cart</h1><span>Quantity</span><span>Total</span></div
+    ><p id="cart-catalogue-update" class="preview-label" role="status" hidden
+      >The NZ$25 gift card is no longer listed.
+      <a href="#p-39">Choose a current gift card value.</a></p
+    ><div id="items"></div>
+    <div id="cart-options"
+      ><fieldset class="methods"
+        ><legend>Delivery method</legend>
+        <label><input type="radio" name="method" value="pickup" checked />Store pickup</label
+        ><label><input type="radio" name="method" value="local" />Local delivery</label
+        ><label
+          ><input type="radio" name="method" value="shipping" />Nationwide shipping</label
+        ></fieldset
+      >
+      <p id="cart-pickup-restriction" class="pickup-message" hidden
+        >Panettone classico is pickup only. Choose an available bakery and date for the whole
+        cart.</p
+      >
+      <div data-method="local" hidden
+        ><form id="postcode-form"
+          ><label
+            >Delivery postcode
+            <input
+              type="text"
+              required
+              pattern="[0-9]{4}"
+              inputmode="numeric"
+              maxlength="4"
+              placeholder="Enter your postcode" /></label
+          ><button type="submit">Check</button></form
+        ><small id="postcode-result" role="status"></small
+        ><button type="button" id="postcode-pickup" hidden>Choose pickup</button><p id="fd"></p
+      ></div>
+      <div data-method="pickup"
+        ><div class="pickup-fields"
+          ><label
+            >Pickup bakery<select id="bakery"
+              ><option value="">Choose a bakery</option></select
+            ></label
+          ><label
+            >Pickup date<select id="pickup-day" disabled
+              ><option value="">Choose a bakery first</option></select
+            ></label
+          ></div
+        ><small
+          >Place pickup orders before noon, three days ahead (Auckland time).
+          <a href="/holiday-hours">Check holiday availability</a>.</small
+        ></div
+      >
+      <div data-method="shipping" hidden>Shipping is calculated at checkout.</div>
+      <div class="sheet-foot"
+        ><details class="cart-notes"
+          ><summary><span id="notes-label">Order notes</span> (optional)</summary
+          ><textarea
+            rows="2"
+            aria-labelledby="notes-label"
+            placeholder="Add delivery instructions"
+          ></textarea></details
+        ><div
+          ><div class="sheet-sub"
+            ><strong id="subtotal-label">Subtotal</strong><strong id="tot"></strong></div
+          ><div id="delivery-cost"></div><small id="tax-note">Tax included.</small
+          ><p class="preview-label">Demo checkout · no payment or order</p
+          ><button type="button" id="demo-check" class="pill">Review order · demo</button></div
+        ></div
+      ></div
+    ></section
+  ></div
+>
