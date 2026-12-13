@@ -15,7 +15,7 @@ const pickup = initPickup();
 connectPickup(pickup);
 updateEstimate();
 initReview(pickup);
-initProducts(pickup.mountPickup);
+initProducts(pickup);
 initSearch();
 initNavigation(pickup);
 initCatering();

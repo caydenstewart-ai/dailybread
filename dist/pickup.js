@@ -1,7 +1,7 @@
 import { bakeryCalendar } from "./bakery-calendar.js";
 import { schedule } from "./bakery-schedule.js";
 import { directionsUrl } from "./ui.js";
-import { cartPickupDates } from "./shop/cart-model.js";
+import { cartLines, cartPickupDates } from "./shop/cart-model.js";
 import { updateEstimate } from "./shop/cart-view.js";
 import { deliveryDates } from "./shop/delivery.js";
 import { closePickupReview } from "./shop/review.js";
@@ -22,24 +22,23 @@ export function initPickup() {
   function dateText(key) {
     return shortDate.format(new Date(key + "T00:00:00Z"));
   }
-  function cartAvailablePickupDates(name, now) {
-    const allowed = cartPickupDates();
+  function availablePickupDates(name, now, allowed = cartPickupDates()) {
     const available = bakeryCalendar.pickupDates(name, now);
     return allowed ? available.filter((date) => allowed.includes(date)) : available;
   }
-  function populateDates(selected, now) {
-    const dates = bakery.value ? cartAvailablePickupDates(bakery.value, now) : [];
-    const prompt = bakery.value
+  function populateDates(field, name, selected, now) {
+    const dates = name ? availablePickupDates(name, now) : [];
+    const prompt = name
       ? dates.length
         ? "Choose a date"
         : "No pickup dates available"
       : "Choose a bakery first";
-    pickupDay.replaceChildren(
+    field.replaceChildren(
       new Option(prompt, ""),
       ...dates.map((key) => new Option(dateText(key), key)),
     );
-    pickupDay.disabled = !dates.length;
-    if (dates.includes(selected)) pickupDay.value = selected;
+    field.disabled = !dates.length;
+    if (dates.includes(selected)) field.value = selected;
   }
 
   // Delivery and nationwide dispatch do not depend on any bakery's walk-in schedule.
@@ -64,6 +63,14 @@ export function initPickup() {
   details.innerHTML =
     '<summary><span>Store pickup</span><small id="product-pickup-date" aria-live="polite"></small></summary>';
   const productPickupDate = details.querySelector("#product-pickup-date");
+  const productEditor = editor.cloneNode(true);
+  const [productBakery, productDay] = productEditor.querySelectorAll("select");
+  productBakery.id = "product-bakery";
+  productDay.id = "product-pickup-day";
+  details.append(productEditor, note.cloneNode(true));
+  let productRoute = "";
+  let productPickupChanged = false;
+
   const savedPickup = document.createElement("p");
   const message = document.createElement("p");
   message.className = "pickup-message";
@@ -85,7 +92,9 @@ export function initPickup() {
   cancelPickup.textContent = "Cancel";
   const controls = document.createElement("div");
   controls.className = "pickup-controls";
-  controls.append(savePickup, cancelPickup);
+  const editScope = document.createElement("small");
+  editScope.textContent = "Saving changes pickup for all items in your cart.";
+  controls.append(savePickup, cancelPickup, editScope);
 
   let draft = null;
   let invalidated = "";
@@ -144,7 +153,7 @@ export function initPickup() {
     savedPickup.hidden = Boolean(draft) || !complete;
     controls.hidden = !draft;
     editPickup.hidden = !complete || Boolean(draft);
-    editor.hidden = complete && !draft && pickupPanel.contains(editor);
+    editor.hidden = complete && !draft;
     message.textContent = invalidated;
     message.hidden = !invalidated;
   }
@@ -162,16 +171,26 @@ export function initPickup() {
     return { date, select };
   });
 
+  function updateProductPickup(now = bakeryCalendar.aucklandNow()) {
+    if (!productRoute) return;
+    const name = productBakery.value;
+    const selected = productDay.value;
+    populateDates(productDay, name, selected, now);
+    const earliest = availablePickupDates(name, now)[0];
+    productPickupDate.textContent = productDay.value
+      ? (productPickupChanged ? "Selected pickup" : "Saved pickup") +
+        " · " +
+        name +
+        " · " +
+        dateText(productDay.value)
+      : earliest
+        ? (name ? name + " · Earliest: " : "Earliest pickup: ") + dateText(earliest)
+        : "No pickup dates available";
+  }
+
   function updatePickupHints(now = bakeryCalendar.aucklandNow()) {
-    const earliest = cartAvailablePickupDates(bakery.value, now)[0];
-    productPickupDate.textContent =
-      invalidated ||
-      (pickupDay.value
-        ? bakery.value + " · " + dateText(pickupDay.value)
-        : earliest
-          ? (bakery.value ? bakery.value + " · Earliest: " : "Earliest pickup: ") +
-            dateText(earliest)
-          : "No pickup dates available");
+    const earliest = availablePickupDates(bakery.value, now)[0];
+    updateProductPickup(now);
     for (const { date, select } of pickupHints) {
       select.value = bakery.value;
       date.textContent = earliest
@@ -210,7 +229,7 @@ export function initPickup() {
       draft.date = "";
       storePickup(draft);
     }
-    populateDates(stale ? "" : requestedDate, now);
+    populateDates(pickupDay, bakery.value, stale ? "" : requestedDate, now);
     if (stale && !draft) storePickup();
     for (const select of Object.values(fulfilmentDates)) {
       const value = select.value;
@@ -235,8 +254,6 @@ export function initPickup() {
     invalidated = "";
     refreshDates("");
     if (!draft) storePickup();
-    if (details.contains(editor) && name)
-      document.querySelector("[name=method][value=pickup]").click();
   }
 
   editPickup.onclick = () => {
@@ -272,15 +289,60 @@ export function initPickup() {
     if (!draft) storePickup();
   });
 
+  productBakery.addEventListener("change", () => {
+    productPickupChanged = true;
+    productDay.value = "";
+    updateProductPickup();
+  });
+  productDay.addEventListener("change", () => {
+    productPickupChanged = true;
+    updateProductPickup();
+  });
+
   function mountPickup() {
     const slot = document.querySelector("#product-pickup");
-    if (/^#p-\d+$/.test(location.hash) && slot) {
-      slot.append(details);
-      details.append(editor, message, note);
-    } else {
-      pickupPanel.append(editor, message, controls, note);
+    if (!/^#p-\d+$/.test(location.hash) || !slot) {
+      productRoute = "";
+      return;
     }
-    showPickupSummary();
+    if (productRoute !== location.hash) {
+      productRoute = location.hash;
+      productPickupChanged = false;
+      details.open = false;
+      productBakery.value = bakery.value;
+      populateDates(productDay, productBakery.value, pickupDay.value, bakeryCalendar.aucklandNow());
+    }
+    slot.append(details);
+    updateProductPickup();
+  }
+
+  function preparePickupForAdd(product, fromProductPage) {
+    const now = refreshDates();
+    const entries = cartLines();
+    const savedDate = pickupDay.value;
+    if (product.pickupDates) {
+      const allowed = cartPickupDates([...entries, { product }]);
+      if (!availablePickupDates("", now, allowed).length) {
+        return "This preorder has no pickup dates in common with your cart. Remove an incompatible preorder before adding it.";
+      }
+      if (savedDate && !allowed.includes(savedDate)) {
+        return "This preorder is unavailable on your saved pickup date. Choose a date in the preorder’s collection window using Edit pickup in your cart, then add it again.";
+      }
+    }
+
+    if (!fromProductPage || !productRoute || !productPickupChanged || !productDay.value) return "";
+    const selected = { bakery: productBakery.value, date: productDay.value };
+    if (savedDate && (selected.bakery !== bakery.value || selected.date !== savedDate)) {
+      return "This selection differs from your saved pickup. Use Edit pickup in your cart to change it for all items, then add the loaf again.";
+    }
+    if (!savedDate) {
+      bakery.value = selected.bakery;
+      invalidated = "";
+      refreshDates(selected.date);
+      storePickup();
+    }
+    document.querySelector('[name="method"][value="pickup"]').click();
+    return "";
   }
 
   function onRouteChange() {
@@ -288,6 +350,7 @@ export function initPickup() {
     mountPickup();
     refreshDates();
   }
+  pickupPanel.append(message, controls, note);
   const restored = restorePickup();
   bakery.value = restored.bakery;
   mountPickup();
@@ -328,6 +391,7 @@ export function initPickup() {
     getBakeryName,
     refreshCartPickup,
     mountPickup,
+    preparePickupForAdd,
     onRouteChange,
     refreshDates,
     validate,

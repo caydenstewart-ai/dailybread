@@ -12,6 +12,7 @@ let collection = "All";
 let search = "";
 let selection;
 let afterProductRender = () => {};
+let checkPickupForAdd = () => "";
 
 export function normalizeSearch(value) {
   return value
@@ -127,11 +128,32 @@ function preorderOpen(dates) {
   return bakeryCalendar.pickupDates().some((date) => dates.includes(date));
 }
 
-function add(product, variant = 0, quantity = 1) {
+function add(product, variant = 0, quantity = 1, addButton) {
   if (product.pickupDates && !preorderOpen(product.pickupDates)) {
     showToast("The preorder has no available pickup dates.");
     return;
   }
+  const conflict = checkPickupForAdd(product, Boolean(addButton));
+  if (conflict) {
+    if (!addButton) {
+      showToast(conflict);
+      return;
+    }
+    let message = query("#product-pickup-conflict");
+    if (!message) {
+      message = document.createElement("p");
+      message.id = "product-pickup-conflict";
+      message.className = "pickup-message";
+      message.setAttribute("role", "status");
+      addButton.after(message);
+    }
+    const cartLink = document.createElement("a");
+    cartLink.href = "#cart";
+    cartLink.textContent = "View cart";
+    message.replaceChildren(conflict + " ", cartLink);
+    return;
+  }
+  query("#product-pickup-conflict")?.remove();
   addLine(product.id, variant, quantity);
   renderCart();
   const { label } = variantFor(product, variant);
@@ -267,8 +289,9 @@ export function showProduct(product) {
   renderSelection();
 }
 
-export function initProducts(mountPickup) {
+export function initProducts({ mountPickup, preparePickupForAdd }) {
   afterProductRender = mountPickup;
+  checkPickupForAdd = preparePickupForAdd;
   query("#feat").innerHTML = gallery.featured.map((id) => renderCard(productsById[id])).join("");
   document.addEventListener("click", (event) => {
     const card = event.target.closest("[data-add-product]");
@@ -285,7 +308,7 @@ export function initProducts(mountPickup) {
     const action = event.target.closest("[data-photo], [data-quantity], [data-add-selection]");
     if (!action) return;
     if (action.hasAttribute("data-add-selection")) {
-      add(selection.product, selection.variant, selection.quantity);
+      add(selection.product, selection.variant, selection.quantity, action);
       return;
     }
     if (action.hasAttribute("data-photo")) selection.photo = Number(action.dataset.photo);

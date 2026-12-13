@@ -149,3 +149,88 @@ for (const width of [320, 390, 768, 1440]) {
       }
     }));
 }
+
+test("browsing a product pickup date preserves both variants and the saved cart date", () =>
+  journey(viewports[1], async (page, origin) => {
+    await page.goto(origin + "/#p-3");
+    const slicing = page.getByLabel("Slicing");
+    const add = page.getByRole("button", { name: "Add to cart", exact: true });
+    for (const label of ["Toast slice · $13.00", "Sandwich slice · $13.00"]) {
+      await slicing.selectOption({ label });
+      await add.click();
+    }
+    await cart(page).click();
+    await pickupBakery(page).selectOption("New Lynn");
+    await pickupDate(page).selectOption("2026-12-19");
+    await page.goto(origin + "/#p-3");
+    await page.locator("#product-pickup summary").click();
+    await page.locator("#product-pickup").getByLabel("Pickup date").selectOption("2026-12-18");
+    await cart(page).click();
+    await page.getByText(/Pickup at New Lynn · Sat, 19 December/).waitFor();
+    await page.reload();
+    await page.getByText(/Pickup at New Lynn · Sat, 19 December/).waitFor();
+    assert.equal(await page.locator("#tot").innerText(), "$26.00");
+    assert.match(await page.locator("#items").innerText(), /Toast slice/);
+    assert.match(await page.locator("#items").innerText(), /Sandwich slice/);
+    await review(page).click();
+    assert.match(await page.locator(".fulfilment").innerText(), /Sat, 19 December/);
+  }));
+
+test("pickup edits require Save and keep the previous pickup on Cancel", () =>
+  journey(viewports[0], async (page, origin) => {
+    await addRewena(page, origin);
+    await pickupBakery(page).selectOption("New Lynn");
+    await pickupDate(page).selectOption("2026-12-19");
+    const edit = page.getByRole("button", { name: "Edit pickup" });
+    await edit.click();
+    await pickupBakery(page).selectOption("Federal St");
+    assert.equal(await pickupDate(page).inputValue(), "");
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await page.getByText(/Pickup at New Lynn · Sat, 19 December/).waitFor();
+    await edit.click();
+    await pickupDate(page).selectOption("2026-12-18");
+    await page.getByText("Saving changes pickup for all items in your cart.").waitFor();
+    await page.getByRole("button", { name: "Save pickup" }).click();
+    await page.reload();
+    await page.getByText(/Pickup at New Lynn · Fri, 18 December/).waitFor();
+  }));
+
+test("an incompatible preorder asks for a pickup change before adding anything", () =>
+  journey(viewports[1], async (page, origin) => {
+    await addRewena(page, origin);
+    await pickupBakery(page).selectOption("New Lynn");
+    await pickupDate(page).selectOption("2026-12-19");
+    await page.goto(origin + "/#p-46");
+    await page.getByRole("button", { name: "Add preorder to cart" }).click();
+    const conflict = page.locator("#product-pickup-conflict");
+    assert.match(await conflict.innerText(), /unavailable on your saved pickup date/);
+    await conflict.getByRole("link", { name: "View cart" }).click();
+    await page.getByText(/Pickup at New Lynn · Sat, 19 December/).waitFor();
+    assert.equal(await page.locator("[data-cart-line]").count(), 1);
+    await page.getByRole("button", { name: "Edit pickup" }).click();
+    await pickupDate(page).selectOption("2026-12-18");
+    await page.getByRole("button", { name: "Save pickup" }).click();
+    await page.goto(origin + "/#p-46");
+    await page.getByRole("button", { name: "Add preorder to cart" }).click();
+    await cart(page).click();
+    await page.getByText(/Pickup at New Lynn · Fri, 18 December/).waitFor();
+    assert.equal(await page.locator("[data-cart-line]").count(), 2);
+  }));
+
+test("product labels distinguish earliest availability from a saved pickup", () =>
+  journey(viewports[1], async (page, origin) => {
+    await page.clock.setFixedTime(new Date("2026-12-13T22:00:00Z"));
+    await page.goto(origin + "/#p-3");
+    const summary = page.locator("#product-pickup-date");
+    assert.match(await summary.innerText(), /Earliest pickup: Thu, 17 December/);
+    await page.locator("#product-pickup summary").click();
+    await page.locator("#product-bakery").selectOption("New Lynn");
+    await page.locator("#product-pickup-day").selectOption("2026-12-19");
+    await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+    await cart(page).click();
+    await page.getByText(/Pickup at New Lynn · Sat, 19 December/).waitFor();
+    await page.goto(origin + "/#p-3");
+    assert.match(await summary.innerText(), /Saved pickup · New Lynn · Sat, 19 December/);
+    await page.locator("#product-pickup summary").click();
+    assert.equal((await datesOf(page.locator("#product-pickup-day")))[0], "2026-12-17");
+  }));
