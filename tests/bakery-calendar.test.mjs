@@ -88,3 +88,23 @@ test("one edit changes holiday labels, location status and available pickup date
       .some((row) => row.dates.includes("2026-12-17") && row.status.walkIn === "closed"),
   );
 });
+
+test("an expired date stays invalid at and after the Auckland midday cutoff", () => {
+  const date = "2026-12-17";
+  const selected = (utc) =>
+    calendar.pickupIssue("New Lynn", date, calendar.aucklandNow(new Date(utc)));
+  assert.equal(selected("2026-12-13T22:59:59Z"), "");
+  for (const utc of ["2026-12-13T23:00:00Z", "2026-12-13T23:00:01Z"]) {
+    assert.match(selected(utc), /cutoff/);
+  }
+  assert.ok(selected("2026-12-17T11:00:00Z"));
+});
+
+test("Auckland midnight does not make a previously unavailable pickup date bookable", () => {
+  const before = calendar.aucklandNow(new Date("2026-12-13T10:59:59Z"));
+  const after = calendar.aucklandNow(new Date("2026-12-13T11:00:00Z"));
+  assert.equal(before.date, "2026-12-13");
+  assert.equal(after.date, "2026-12-14");
+  assert.equal(calendar.pickupDates("New Lynn", before)[0], "2026-12-17");
+  assert.equal(calendar.pickupDates("New Lynn", after)[0], "2026-12-17");
+});

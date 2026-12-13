@@ -6,9 +6,14 @@
     <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport" />
     <title>Daily Bread — Auckland bakery &amp; deli</title>
 
-    <link rel="stylesheet" href="bakery.css" /><link rel="icon" href="croissant.png"
+    <link rel="stylesheet" href="bakery.css" /><link
+      rel="modulepreload"
+      href="storefront.js" /><link rel="modulepreload" href="catalogue.js" /><link
+      rel="icon"
+      href="croissant.png"
   /></head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="bar"
       ><a class="plain-link" href="#delivery"
         >Free local delivery over $120* · Free nationwide over
@@ -58,22 +63,37 @@
         >Menu</button
       ></header
     >
-    <main>
+    <main id="main-content" tabindex="-1">
       <div class="view" id="v-home">
   <section class="front"
     ><div class="front-copy"
       ><h1>A bakery,<span class="hero-line"> a deli.</span></h1
-      ><p>Long-fermented sourdough, buttery pastries and Supreme coffee across Auckland.</p
+      ><p>Long-fermented sourdough, buttery pastries and Supreme coffee across&nbsp;Auckland.</p
       ><p class="earliest"></p
       ><div class="actions"
         ><a href="#shop">Shop online</a><a href="#locations">Find a bakery</a></div
       ></div
-    ><img
-      class="oven"
-      src="bakehouse.jpg"
-      alt="A baker beside shelves of freshly baked loaves"
-      fetchpriority="high"
-  /></section>
+    ><picture class="front-photo">
+      <source
+        type="image/webp"
+        srcset="
+          bakehouse-480.webp   480w,
+          bakehouse-800.webp   800w,
+          bakehouse-1200.webp 1200w,
+          bakehouse-1570.webp 1570w
+        "
+        sizes="(max-width: 760px) 100vw, (max-width: 980px) 50vw, 54vw"
+      />
+      <img
+        class="oven"
+        src="bakehouse.jpg"
+        alt="A baker beside shelves of freshly baked loaves"
+        width="1570"
+        height="1068"
+        fetchpriority="high"
+      />
+    </picture>
+  </section>
   <section class="counter"
     ><div class="counter-head"><h2>Christmas mince tarts</h2></div
     ><!-- [html-validate-disable-next prefer-native-element -- The carousel uses the existing div layout.] --><div
@@ -127,6 +147,13 @@
         >
       </div>
       <div class="seasonal-controls"
+        ><button
+          type="button"
+          data-seasonal-playback
+          aria-label="Pause slideshow"
+          aria-pressed="false"
+          aria-controls="seasonal-track"
+        ></button
         ><button type="button" data-slide="-1" aria-controls="seasonal-track"
           >Previous flavour</button
         ><button type="button" data-slide="1" aria-controls="seasonal-track"
@@ -239,6 +266,7 @@
           >Order catering</a
         ></div
       ><img
+        loading="lazy"
         class="cph"
         src="catering-sandwich-trays.jpg"
         width="1600"
@@ -600,11 +628,25 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
       >
     </div>
     <div class="space-top-24" id="delivery-holiday-pickup" hidden>
-      <h3>Holiday pickup</h3>
-      <p class="lead"></p>
+      <h3>Holiday orders</h3>
+      <ul class="lead"></ul>
       <a href="/holiday-hours">Check holiday pickup at your bakery</a>
     </div>
     <div class="eyebrow space-top-56">Delivery zones</div>
+    <form id="delivery-postcode-form" class="space-top-24">
+      <label for="delivery-postcode">Check your local delivery postcode</label>
+      <input
+        id="delivery-postcode"
+        type="text"
+        inputmode="numeric"
+        pattern="[0-9]{4}"
+        maxlength="4"
+        required
+      />
+      <button type="submit" class="btn">Check postcode</button>
+    </form>
+    <p id="delivery-postcode-result" class="lead" role="status"></p>
+    <a href="#locations" id="delivery-pickup-alternative" hidden>Find a bakery for pickup</a>
     <div class="mi"
       ><div
         ><strong>Neighbouring</strong><br /><span
@@ -658,6 +700,7 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
           >Email Oscar</a
         ><p>oscar@dailybread.co.nz</p></div
       ><img
+        loading="lazy"
         class="cph"
         src="bakehouse.jpg"
         alt="Freshly baked loaves in the Daily Bread bakehouse" /></div></section
@@ -896,6 +939,7 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
       <a class="btn" href="mailto:APPLY@DAILYBREAD.CO.NZ">Apply by email</a>
     </div>
     <img
+      loading="lazy"
       alt="Daily Bread deliveries"
       class="cph space-top-56 careers-photo"
       id="crimg"
@@ -919,10 +963,12 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
           ><input type="radio" name="method" value="shipping" />Nationwide shipping</label
         ></fieldset
       >
-      <p id="cart-pickup-restriction" class="pickup-message" hidden
-        >Panettone classico is pickup only. Choose an available bakery and date for the whole
-        cart.</p
-      >
+      <div id="cart-pickup-restriction" class="pickup-message" hidden>
+        <p id="cart-pickup-explanation"></p>
+        <button type="button" id="remove-pickup-only" class="edit-pickup"
+          >Remove pickup-only items</button
+        >
+      </div>
       <div data-method="local" hidden
         ><form id="postcode-form"
           ><label

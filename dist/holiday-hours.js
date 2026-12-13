@@ -1,20 +1,9 @@
 import { bakeryCalendar } from "./bakery-calendar.js";
+import { initHeader } from "./header.js";
 
 const { schedule, holidayRows, walkInLabel, pickupLabel, formatDate, pickupDeadlineLabels } =
   bakeryCalendar;
-const menuToggle = document.querySelector("#holiday-menu");
-const holidayNav = document.querySelector("#nav");
-menuToggle.onclick = () => {
-  const open = holidayNav.classList.toggle("mobile-open");
-  menuToggle.setAttribute("aria-expanded", String(open));
-  menuToggle.textContent = open ? "Close" : "Menu";
-};
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && holidayNav.classList.contains("mobile-open")) {
-    menuToggle.click();
-    menuToggle.focus();
-  }
-});
+initHeader();
 document.querySelector("#holiday-season").textContent = schedule.season;
 document.querySelector("#holiday-source").href = schedule.source;
 const deadlineText = pickupDeadlineLabels();

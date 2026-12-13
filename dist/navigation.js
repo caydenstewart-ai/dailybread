@@ -1,5 +1,6 @@
 import { collections, productsById } from "./catalogue.js";
 import { renderLocations } from "./content.js";
+import { initHeader } from "./header.js";
 import { dismissNotice } from "./shop/notices.js";
 import { renderShop, showProduct } from "./shop/products.js";
 import { productUrl, query } from "./ui.js";
@@ -7,14 +8,17 @@ import { productUrl, query } from "./ui.js";
 export function initNavigation(pickup) {
   let lastShopVisit = null;
   const nav = query("#nav");
-  const toggle = query("#site-menu");
-  const shopMenu = nav.querySelector("details");
+  const closeMenu = initHeader();
 
-  function closeMenu() {
-    shopMenu.open = false;
-    nav.classList.remove("mobile-open");
-    toggle.setAttribute("aria-expanded", "false");
-    toggle.textContent = "Menu";
+  function focusPage(page, restore) {
+    const restored = restore
+      ? [...page.querySelectorAll(".card-link")].find((link) => link.hash === lastShopVisit.product)
+      : null;
+    const heading = page.querySelector("h1, h2");
+    const target = restored || heading || page;
+    if (!restored) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    return target;
   }
 
   function currentView() {
@@ -44,15 +48,20 @@ export function initNavigation(pickup) {
     return document.getElementById("v-" + hash) ? hash : "home";
   }
 
-  function route() {
+  function route({ focus = false } = {}) {
     const view = currentView();
     if (!view) return;
     for (const page of document.querySelectorAll(".view"))
       page.classList.toggle("on", page.id === "v-" + view);
-    for (const link of nav.querySelectorAll("a"))
-      link.classList.toggle("on", link.hash === "#" + view);
+    for (const link of nav.querySelectorAll('a[href^="#"]')) {
+      const current = link.hash === location.hash;
+      link.classList.toggle("on", current);
+      if (current) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
     const restore = view === "shop" && lastShopVisit?.hash === location.hash;
     scrollTo({ top: restore ? lastShopVisit.top : 0, behavior: "instant" });
+    if (focus) focusPage(document.getElementById("v-" + view), restore);
     if (view !== "product") lastShopVisit = null;
     if (view === "locations") renderLocations();
   }
@@ -60,43 +69,36 @@ export function initNavigation(pickup) {
   query("#v-shop").addEventListener(
     "click",
     (event) => {
-      if (event.target.closest('a[href^="#p-"]'))
-        lastShopVisit = { hash: location.hash, top: window.scrollY };
+      const productLink = event.target.closest('a[href^="#p-"]');
+      if (productLink)
+        lastShopVisit = { hash: location.hash, top: window.scrollY, product: productLink.hash };
     },
     true,
   );
   query(".cartbtn").addEventListener("click", () => {
-    location.hash = "cart";
+    if (location.hash === "#cart") focusPage(query("#v-cart"), false);
+    else location.hash = "cart";
   });
-  toggle.addEventListener("click", () => {
-    const opened = nav.classList.toggle("mobile-open");
-    toggle.setAttribute("aria-expanded", String(opened));
-    toggle.textContent = opened ? "Close" : "Menu";
+  query(".skip-link").addEventListener("click", (event) => {
+    const page = query(".view.on");
+    if (!page) return;
+    event.preventDefault();
+    focusPage(page, false).scrollIntoView({ block: "start", behavior: "instant" });
+    closeMenu();
   });
   document.addEventListener("click", (event) => {
-    if (!event.target.closest(".shop-nav")) shopMenu.open = false;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented)
       return;
     const link = event.target.closest('a[href^="#"]');
-    if (!link || link.hash.length < 2) return;
-    if (nav.contains(link)) closeMenu();
-    if (link.hash === location.hash) {
-      event.preventDefault();
-      if (!/^#p-\d+$/.test(link.hash)) route();
-      closeMenu();
-    }
+    if (!link || link.hash !== location.hash || /^#p-\d+$/.test(link.hash)) return;
+    event.preventDefault();
+    route({ focus: true });
   });
   window.addEventListener("hashchange", () => {
-    route();
     closeMenu();
+    route({ focus: true });
     dismissNotice();
     pickup.onRouteChange();
-  });
-  window.addEventListener("resize", () => {
-    if (innerWidth > 760) closeMenu();
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeMenu();
   });
   route();
   pickup.mountPickup();

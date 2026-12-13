@@ -11,12 +11,13 @@ export function launchBrowser(options = {}) {
 }
 
 export async function openPage(browser, { width, height, hasTouch }) {
-  const page = await browser.newPage({
+  const context = await browser.newContext({
     viewport: { width, height },
     hasTouch,
     reducedMotion: "reduce",
     timezoneId: "Pacific/Auckland",
   });
+  const page = await context.newPage();
   page.setDefaultTimeout(5000);
 
   await page.clock.setFixedTime(new Date("2026-12-12T22:00:00Z"));

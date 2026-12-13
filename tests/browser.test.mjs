@@ -5,9 +5,10 @@ import { serve } from "../scripts/serve.mjs";
 
 let server;
 let browser;
+const isolatedBrowser = process.env.BAKEHOUSE_BROWSER_PER_TEST === "1";
 before(async () => {
   server = await serve(process.env.BAKEHOUSE_DIST || "dist");
-  browser = await launchBrowser();
+  if (!isolatedBrowser) browser = await launchBrowser();
 });
 after(async () => {
   await browser?.close();
@@ -15,14 +16,16 @@ after(async () => {
 });
 
 async function journey(viewport, run) {
-  const page = await openPage(browser, viewport);
+  const instance = browser ?? (await launchBrowser());
+  const page = await openPage(instance, viewport);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   try {
     await run(page, server.origin);
     assert.deepEqual(errors, []);
   } finally {
-    await page.close();
+    await page.context().close();
+    if (isolatedBrowser) await instance.close();
   }
 }
 
@@ -52,6 +55,7 @@ for (const viewport of viewports) {
       await page.locator(".bar").getByRole("link", { name: "Holiday hours" }).click();
       assert.equal(page.url(), origin + "/holiday-hours");
       await page.getByRole("heading", { name: "Holiday hours", exact: true }).waitFor();
+      await page.locator(".holiday-bakery").first().waitFor();
       assert.equal(await page.locator(".holiday-bakery").count(), 10);
       await addRewena(page, origin);
       await pickupBakery(page).selectOption("New Lynn");
@@ -137,9 +141,15 @@ test("search, category controls, galleries and location menus still work", () =>
     );
   }));
 
-for (const width of [320, 390, 768, 1440]) {
-  test(`key pages fit the ${width}px layout`, () =>
-    journey({ width, height: 844, hasTouch: width < 768 }, async (page, origin) => {
+const layoutSizes = [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]
+  .map((width) => [width, 844])
+  .concat([
+    [812, 375],
+    [844, 390],
+  ]);
+for (const [width, height] of layoutSizes) {
+  test(`key pages fit the ${width}×${height} layout`, () =>
+    journey({ width, height, hasTouch: width < 768 || height < 450 }, async (page, origin) => {
       for (const route of ["/", "/#shop", "/#p-3", "/?preview=cart#cart", "/holiday-hours"]) {
         await page.goto(origin + route);
         assert.ok(
@@ -258,7 +268,9 @@ test("seasonal slideshow responds to mouse drags and keyboard arrows", () =>
     await page.goto(origin);
     const track = page.locator("#seasonal-track");
     await track.scrollIntoViewIfNeeded();
-    assert.equal(await page.getByRole("button", { name: "Pause slideshow" }).count(), 0);
+    const playback = page.getByRole("button", { name: "Pause slideshow" });
+    assert.equal(await playback.innerText(), "");
+    assert.equal(await playback.isDisabled(), true);
     const box = await track.boundingBox();
     const x = box.x + box.width / 2;
     const y = box.y + Math.min(70, box.height / 2);
@@ -269,4 +281,128 @@ test("seasonal slideshow responds to mouse drags and keyboard arrows", () =>
     assert.ok(Math.abs((await track.evaluate((el) => el.scrollLeft)) - box.width) <= 1);
     await track.press("ArrowLeft");
     assert.equal(await track.evaluate((el) => el.scrollLeft), 0);
+  }));
+
+test("removing pickup-only items restores delivery and keeps both slicing variants", () =>
+  journey(viewports[0], async (page, origin) => {
+    await addRewena(page, origin);
+    await page.goto(origin + "/#p-3");
+    await page.getByLabel("Slicing").selectOption({ label: "Sandwich slice · $13.00" });
+    await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+    await page.goto(origin + "/#p-46");
+    await page.getByRole("button", { name: "Add preorder to cart" }).click();
+    await cart(page).click();
+    const local = page.getByRole("radio", { name: "Local delivery" });
+    assert.equal(await local.isDisabled(), true);
+    assert.match(
+      await page.locator("#cart-pickup-explanation").innerText(),
+      /Panettone classico is pickup only/,
+    );
+    await page.getByRole("button", { name: "Remove pickup-only items" }).click();
+    await local.check();
+    await page.getByLabel("Delivery postcode", { exact: true }).fill("0600");
+    await review(page).click();
+    assert.match(await page.locator(".fulfilment").innerText(), /Local delivery to 0600/);
+    const items = await page.locator(".review-items").innerText();
+    assert.match(items, /Toast slice/);
+    assert.match(items, /Sandwich slice/);
+    assert.doesNotMatch(items, /Panettone/);
+  }));
+
+test("the Delivery page checks the same postcode zones as the cart", () =>
+  journey(viewports[0], async (page, origin) => {
+    await addRewena(page, origin, 2);
+    await page.goto(origin + "/#p-3");
+    await page.getByRole("link", { name: "delivery areas and fees" }).click();
+    await page.getByRole("heading", { name: "Holiday orders" }).waitFor();
+    const postcode = page.getByLabel("Check your local delivery postcode");
+    const check = page.getByRole("button", { name: "Check postcode" });
+    await postcode.fill("0600");
+    await check.click();
+    assert.match(await page.locator("#delivery-postcode-result").innerText(), /Central.*\$12.00/);
+    await postcode.fill("9999");
+    await check.click();
+    assert.match(await page.locator("#delivery-postcode-result").innerText(), /outside/);
+    await page.getByRole("link", { name: "Find a bakery for pickup" }).click();
+    await cart(page).click();
+    assert.equal(await page.locator("#tot").innerText(), "$26.00");
+  }));
+
+test("a second tab receives saved pickup changes and updated cart lines", () =>
+  journey(viewports[1], async (page, origin) => {
+    await addRewena(page, origin);
+    await pickupBakery(page).selectOption("New Lynn");
+    await pickupDate(page).selectOption("2026-12-19");
+    const other = await page.context().newPage();
+    await other.clock.setFixedTime(new Date("2026-12-12T22:00:00Z"));
+    await other.goto(origin + "/#cart");
+    await other.getByText(/Pickup at New Lynn · Sat, 19 December/).waitFor();
+    await page.getByRole("button", { name: "Edit pickup" }).click();
+    await pickupDate(page).selectOption("2026-12-18");
+    await page.getByRole("button", { name: "Save pickup" }).click();
+    await other.getByText(/Pickup at New Lynn · Fri, 18 December/).waitFor();
+    await page.getByRole("button", { name: "Increase quantity" }).click();
+    await other.getByText("$26.00", { exact: true }).first().waitFor();
+    assert.equal(await other.locator("#tot").innerText(), "$26.00");
+    await other.close();
+  }));
+
+test("a preorder cannot silently turn an existing delivery cart into pickup", () =>
+  journey(viewports[0], async (page, origin) => {
+    await addRewena(page, origin, 2);
+    await page.getByRole("radio", { name: "Local delivery" }).check();
+    await page.goto(origin + "/#p-46");
+    await page.getByRole("button", { name: "Add preorder to cart" }).click();
+    const conflict = page.locator("#product-pickup-conflict");
+    assert.match(await conflict.innerText(), /This preorder is pickup only/);
+    await conflict.getByRole("link", { name: "View cart" }).click();
+    assert.equal(await page.getByRole("radio", { name: "Local delivery" }).isChecked(), true);
+    assert.equal(await page.locator("#tot").innerText(), "$26.00");
+  }));
+
+test("keyboard users can reach the main content and review a pickup order", () =>
+  journey(viewports[1], async (page, origin) => {
+    await page.goto(origin + "/#p-3");
+    await page.keyboard.press("Tab");
+    assert.equal(
+      await page.evaluate(() => document.activeElement.textContent.trim()),
+      "Skip to content",
+    );
+    await page.keyboard.press("Enter");
+    assert.equal(
+      await page.evaluate(() => document.activeElement.textContent.trim()),
+      "Rēwena sourdough",
+    );
+    await page.getByLabel("Slicing").selectOption({ label: "Toast slice · $13.00" });
+    await page.getByRole("button", { name: "Add to cart", exact: true }).press("Enter");
+    await cart(page).press("Enter");
+    await page.getByRole("heading", { name: "Your cart" }).waitFor();
+    await pickupBakery(page).focus();
+    await page.keyboard.press("n");
+    await page.keyboard.press("Enter");
+    assert.equal(await pickupBakery(page).inputValue(), "New Lynn");
+    await pickupDate(page).press("w");
+    assert.equal(await pickupDate(page).inputValue(), "2026-12-16");
+    await review(page).press("Enter");
+    await page.getByRole("dialog").waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog").waitFor({ state: "hidden" });
+  }));
+
+test("responsive homepage photography stays in the original desktop grid and mobile flow", () =>
+  journey(viewports[1], async (page, origin) => {
+    await page.goto(origin);
+    const photo = page.locator(".front-photo img");
+    const copy = page.locator(".front-copy");
+    await photo.waitFor();
+    const desktopPhoto = await photo.boundingBox();
+    const desktopCopy = await copy.boundingBox();
+    assert.ok(desktopPhoto.x >= desktopCopy.x + desktopCopy.width - 1);
+    assert.ok(desktopPhoto.y <= desktopCopy.y + 1);
+    assert.match(await photo.evaluate((img) => img.currentSrc), /\.webp$/);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobilePhoto = await photo.boundingBox();
+    const mobileCopy = await copy.boundingBox();
+    assert.ok(mobilePhoto.y >= mobileCopy.y + mobileCopy.height - 1);
+    assert.equal(Math.round(mobilePhoto.width), 390);
   }));

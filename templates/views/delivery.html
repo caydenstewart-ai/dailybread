@@ -25,11 +25,25 @@
       >
     </div>
     <div class="space-top-24" id="delivery-holiday-pickup" hidden>
-      <h3>Holiday pickup</h3>
-      <p class="lead"></p>
+      <h3>Holiday orders</h3>
+      <ul class="lead"></ul>
       <a href="/holiday-hours">Check holiday pickup at your bakery</a>
     </div>
     <div class="eyebrow space-top-56">Delivery zones</div>
+    <form id="delivery-postcode-form" class="space-top-24">
+      <label for="delivery-postcode">Check your local delivery postcode</label>
+      <input
+        id="delivery-postcode"
+        type="text"
+        inputmode="numeric"
+        pattern="[0-9]{4}"
+        maxlength="4"
+        required
+      />
+      <button type="submit" class="btn">Check postcode</button>
+    </form>
+    <p id="delivery-postcode-result" class="lead" role="status"></p>
+    <a href="#locations" id="delivery-pickup-alternative" hidden>Find a bakery for pickup</a>
     <div class="mi"
       ><div
         ><strong>{{delivery.zones.0.name}}</strong><br /><span

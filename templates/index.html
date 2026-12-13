@@ -6,9 +6,14 @@
     <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport" />
     <title>Daily Bread — Auckland bakery &amp; deli</title>
 
-    <link rel="stylesheet" href="bakery.css" /><link rel="icon" href="croissant.png"
+    <link rel="stylesheet" href="bakery.css" /><link
+      rel="modulepreload"
+      href="storefront.js" /><link rel="modulepreload" href="catalogue.js" /><link
+      rel="icon"
+      href="croissant.png"
   /></head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="bar"
       ><a class="plain-link" href="#delivery"
         >Free local delivery over ${{delivery.freeAbove}}* · Free nationwide over
@@ -58,7 +63,7 @@
         >Menu</button
       ></header
     >
-    <main>
+    <main id="main-content" tabindex="-1">
       <!-- include:views/home.html -->
       <!-- include:views/shop.html -->
       <!-- include:views/menu.html -->

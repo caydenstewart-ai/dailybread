@@ -2,17 +2,32 @@
   <section class="front"
     ><div class="front-copy"
       ><h1>A bakery,<span class="hero-line"> a deli.</span></h1
-      ><p>Long-fermented sourdough, buttery pastries and Supreme coffee across Auckland.</p
+      ><p>Long-fermented sourdough, buttery pastries and Supreme coffee across&nbsp;Auckland.</p
       ><p class="earliest"></p
       ><div class="actions"
         ><a href="#shop">Shop online</a><a href="#locations">Find a bakery</a></div
       ></div
-    ><img
-      class="oven"
-      src="{{gallery.hero}}"
-      alt="A baker beside shelves of freshly baked loaves"
-      fetchpriority="high"
-  /></section>
+    ><picture class="front-photo">
+      <source
+        type="image/webp"
+        srcset="
+          bakehouse-480.webp   480w,
+          bakehouse-800.webp   800w,
+          bakehouse-1200.webp 1200w,
+          bakehouse-1570.webp 1570w
+        "
+        sizes="(max-width: 760px) 100vw, (max-width: 980px) 50vw, 54vw"
+      />
+      <img
+        class="oven"
+        src="{{gallery.hero}}"
+        alt="A baker beside shelves of freshly baked loaves"
+        width="1570"
+        height="1068"
+        fetchpriority="high"
+      />
+    </picture>
+  </section>
   <section class="counter"
     ><div class="counter-head"><h2>Christmas mince tarts</h2></div
     ><!-- [html-validate-disable-next prefer-native-element -- The carousel uses the existing div layout.] --><div
@@ -66,6 +81,13 @@
         >
       </div>
       <div class="seasonal-controls"
+        ><button
+          type="button"
+          data-seasonal-playback
+          aria-label="Pause slideshow"
+          aria-pressed="false"
+          aria-controls="seasonal-track"
+        ></button
         ><button type="button" data-slide="-1" aria-controls="seasonal-track"
           >Previous flavour</button
         ><button type="button" data-slide="1" aria-controls="seasonal-track"

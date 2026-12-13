@@ -3,12 +3,20 @@ import { products, productsById } from "../catalogue.js";
 const storageKey = "dailybread-demo-cart-v2";
 const legacyKey = "dailybread-demo-cart";
 const sampleProduct = products.find((product) => product.name === "Cheese bun");
-const lines = {};
+let lines = {};
 const sampleCart = new URLSearchParams(globalThis.location?.search).get("preview") === "cart";
 
 export function variantFor(product, index = 0) {
   const option = product.options?.[index];
   return option ? { label: option[0], price: option[1] } : { label: "", price: product.price };
+}
+
+export function isCartStorageEvent(event) {
+  return (
+    !sampleCart &&
+    event.storageArea === globalThis.localStorage &&
+    (event.key === storageKey || event.key === legacyKey || event.key === null)
+  );
 }
 
 export function loadCart(storage) {
@@ -20,6 +28,7 @@ export function loadCart(storage) {
   try {
     const active = storage.getItem(storageKey);
     const saved = JSON.parse(active ?? storage.getItem(legacyKey) ?? "{}");
+    const nextLines = {};
     for (const [key, quantity] of Object.entries(saved || {})) {
       if (!/^\d+_\d+$/.test(key) || !Number.isInteger(quantity) || quantity < 1) continue;
       const [id, index] = key.split("_").map(Number);
@@ -30,8 +39,9 @@ export function loadCart(storage) {
         continue;
       }
       if (product.options ? product.options[index]?.[1] == null : index !== 0) continue;
-      lines[key] = Math.min(99, quantity);
+      nextLines[key] = Math.min(99, quantity);
     }
+    lines = nextLines;
   } catch {
     // Storage may be unavailable or contain data from an older preview.
   }

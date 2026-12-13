@@ -59,7 +59,7 @@ async function capture(root, output) {
           fullPage: true,
           animations: "disabled",
         });
-        await page.close();
+        await page.context().close();
       }
     }
   } finally {

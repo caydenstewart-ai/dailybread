@@ -33,6 +33,14 @@ export const delivery = {
   ],
 };
 
+// Daily Bread's holiday hours apply these dates during the 2026–27 season.
+export const holidayDelivery = {
+  christmasEve: "2026-12-24",
+  nationwideLastDispatch: "2026-12-22",
+  ruralLastDispatch: "2026-12-21",
+  localClosures: ["2026-12-25", "2026-12-26", "2027-01-01", "2027-01-02"],
+};
+
 export const gallery = {
   hero: "bakehouse.jpg",
   founders: "founders-group.jpg",

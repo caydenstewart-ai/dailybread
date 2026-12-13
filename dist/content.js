@@ -1,10 +1,11 @@
 import { bakeryCalendar } from "./bakery-calendar.js";
 import { schedule } from "./bakery-schedule.js";
 import { productsById } from "./catalogue.js";
-import { gallery } from "./data/business.js";
+import { delivery, gallery, holidayDelivery } from "./data/business.js";
 import { faqSections } from "./data/faq.js";
 import { cafeMenus } from "./data/menus.js";
-import { directionsUrl, escapeHtml, query } from "./ui.js";
+import { findZone } from "./shop/delivery.js";
+import { directionsUrl, escapeHtml, money, query } from "./ui.js";
 
 let menuKey = "b";
 
@@ -60,6 +61,56 @@ export function renderLocations(now = new Date()) {
     .join("");
 }
 
+function initDeliveryInformation() {
+  const { aucklandNow, formatDate, formatTime, pickupDeadlineLabels } = bakeryCalendar;
+  const today = aucklandNow().date;
+  const { christmasEve, nationwideLastDispatch, ruralLastDispatch, localClosures } =
+    holidayDelivery;
+  const deadlines = pickupDeadlineLabels(today);
+  const christmasEveCutoff = schedule.retailPickup.deadlines[christmasEve];
+  if (today <= christmasEve && christmasEveCutoff) {
+    const [day, time] = christmasEveCutoff.split("T");
+    deadlines.push(
+      `For local delivery on ${formatDate(christmasEve)}, order before ${formatTime(time)} on ${formatDate(day)} (Auckland time).`,
+      `For nationwide Christmas orders, choose dispatch by ${formatDate(nationwideLastDispatch)}, or ${formatDate(ruralLastDispatch)} for rural addresses.`,
+    );
+  }
+  const upcomingClosures = localClosures.filter((date) => date >= today).map(formatDate);
+  if (upcomingClosures.length) {
+    deadlines.push(
+      "Local delivery is unavailable on " +
+        new Intl.ListFormat("en-NZ").format(upcomingClosures) +
+        ".",
+    );
+  }
+  const holiday = query("#delivery-holiday-pickup");
+  holiday.hidden = !deadlines.length;
+  holiday.querySelector("ul").replaceChildren(
+    ...deadlines.map((deadline) => {
+      const item = document.createElement("li");
+      item.textContent = deadline;
+      return item;
+    }),
+  );
+
+  const form = query("#delivery-postcode-form");
+  const postcode = query("#delivery-postcode");
+  const result = query("#delivery-postcode-result");
+  const alternative = query("#delivery-pickup-alternative");
+  postcode.addEventListener("input", () => {
+    result.textContent = "";
+    alternative.hidden = true;
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const zone = findZone(postcode.value);
+    result.textContent = zone
+      ? `${zone.name} local delivery costs ${money(zone.fee)}. Minimum order ${money(delivery.minimum)}. Free on orders over ${money(delivery.freeAbove)}.`
+      : "This postcode is outside our local delivery area.";
+    alternative.hidden = Boolean(zone);
+  });
+}
+
 export function initContent() {
   query("#footer-locations").innerHTML = Object.entries(schedule.locations)
     .map(
@@ -83,13 +134,10 @@ export function initContent() {
   query("#strip2").innerHTML = gallery.bread
     .map(([id, photo]) => {
       const { name, images } = productsById[id];
-      return `<img src="${escapeHtml(images[photo])}" alt="${escapeHtml(name)}">`;
+      return `<img loading="lazy" src="${escapeHtml(images[photo])}" alt="${escapeHtml(name)}">`;
     })
     .join("");
-  const holidayPickup = query("#delivery-holiday-pickup");
-  const deadlines = bakeryCalendar.pickupDeadlineLabels(bakeryCalendar.aucklandNow().date);
-  holidayPickup.hidden = deadlines.length === 0;
-  holidayPickup.querySelector("p").textContent = deadlines.join(" ");
+  initDeliveryInformation();
   renderLocations();
   showMenu();
   document.addEventListener("click", (event) => {

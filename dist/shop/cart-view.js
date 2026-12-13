@@ -6,12 +6,14 @@ import {
   cartPickupDates,
   changeVariant,
   loadCart,
+  isCartStorageEvent,
   removeLine,
   saveCart,
   totalFor,
 } from "./cart-model.js";
 import { deliveryQuote, feeFor, findZone } from "./delivery.js";
 
+const productList = new Intl.ListFormat("en-NZ");
 let checkedPostcode = "";
 const methods = () => document.querySelectorAll("[name=method]");
 let pickupName = () => "";
@@ -28,11 +30,27 @@ export function updateEstimate(total = totalFor(), entries = cartLines()) {
   const pickupOnly = cartPickupDates(entries) !== null;
   const method = cartMethod(entries, pickupOnly);
   query("#cart-pickup-restriction").hidden = !pickupOnly;
+  const methodChoices = query(".methods");
+  if (pickupOnly) {
+    const names = new Set(
+      entries.filter(({ product }) => product.pickupDates).map(({ product }) => product.name),
+    );
+    const subject = productList.format([...names]);
+    const text =
+      subject +
+      (names.size === 1 ? " is" : " are") +
+      " pickup only. Remove the pickup-only items to choose local delivery or nationwide shipping.";
+    const explanation = query("#cart-pickup-explanation");
+    if (explanation.textContent !== text) explanation.textContent = text;
+    methodChoices.setAttribute("aria-describedby", explanation.id);
+  } else {
+    methodChoices.removeAttribute("aria-describedby");
+  }
   for (const input of methods()) {
     input.disabled = pickupOnly && input.value !== "pickup";
     if (pickupOnly && input.value === "pickup") input.checked = true;
   }
-  query(".methods").hidden = method === "digital";
+  methodChoices.hidden = method === "digital";
   for (const panel of document.querySelectorAll("#cart-options [data-method]")) {
     panel.hidden = panel.dataset.method !== method;
   }
@@ -74,7 +92,7 @@ function renderLine({ key, product, label, price, quantity }) {
   return `<div class="ci" data-cart-line="${key}"><div class="cart-photo">${photo ? `<img src="${escapeHtml(photo)}" alt="">` : ""}</div><div class="cart-product"><strong>${name}</strong>${variant}<button data-action="remove" class="remove-item" aria-label="Remove ${name} from cart" title="Remove from cart"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7"/></svg></button></div><div class="sheet-qty"><button ${quantity === 1 ? "disabled" : ""} aria-label="Decrease quantity" data-action="decrease">−</button><span>${quantity}</span><button aria-label="Increase quantity" data-action="increase">+</button></div><strong class="line-price">${money(price * quantity)}</strong></div>`;
 }
 
-export function renderCart() {
+export function renderCart({ fromStorage = false } = {}) {
   const entries = cartLines();
   const total = totalFor(entries);
   const count = entries.reduce((quantity, line) => quantity + line.quantity, 0);
@@ -90,8 +108,8 @@ export function renderCart() {
   query("#postcode-pickup").hidden = !checkedPostcode || Boolean(zone);
   query("#fd").textContent =
     `Local delivery from $${delivery.zones[0].fee}. Minimum order $${delivery.minimum}. Free over $${delivery.freeAbove}.`;
-  onCartChange();
-  saveCart();
+  onCartChange({ fromStorage });
+  if (!fromStorage) saveCart();
 }
 
 function editVariant(button, { key, product, variant }) {
@@ -125,8 +143,10 @@ function editVariant(button, { key, product, variant }) {
   };
   form.onsubmit = (event) => {
     event.preventDefault();
+    const nextKey = product.id + "_" + select.value;
     changeVariant(key, product.id, select.value);
     renderCart();
+    query(`[data-cart-line="${nextKey}"] [data-action="variant"]`)?.focus();
   };
 }
 
@@ -136,6 +156,13 @@ export function initCart() {
   } catch {
     // Some browsers block access to the localStorage property itself.
   }
+  window.addEventListener("storage", (event) => {
+    if (!isCartStorageEvent(event)) return;
+    if (loadCart(event.storageArea)) query("#cart-catalogue-update").hidden = false;
+    const review = query("#review");
+    if (review.open) review.close();
+    renderCart({ fromStorage: true });
+  });
   query(".methods").addEventListener("change", renderCart);
   const postcode = query("#postcode-form input");
   postcode.form.onsubmit = (event) => {
@@ -154,6 +181,16 @@ export function initCart() {
     query('[name="method"][value="pickup"]').click();
     query("#bakery").focus();
   });
+  query("#remove-pickup-only").addEventListener("click", () => {
+    for (const { key, product } of cartLines()) {
+      if (product.pickupDates) removeLine(key);
+    }
+    renderCart();
+    const remaining = cartLines();
+    if (!remaining.length) query(".cart-empty a").focus();
+    else if (cartMethod(remaining) === "digital") query("#demo-check").focus();
+    else query('[name="method"][value="local"]').focus();
+  });
   query("#items").addEventListener("click", (event) => {
     const button = event.target.closest("[data-action]");
     const key = button?.closest("[data-cart-line]")?.dataset.cartLine;
@@ -166,9 +203,23 @@ export function initCart() {
       );
       return;
     }
-    if (action === "remove") removeLine(key);
-    else adjustQuantity(key, action === "increase" ? 1 : -1);
+    if (action === "remove") {
+      const rows = cartLines();
+      const index = rows.findIndex((line) => line.key === key);
+      const next = rows[index + 1] || rows[index - 1];
+      removeLine(key);
+      renderCart();
+      if (next) query(`[data-cart-line="${next.key}"] [data-action="remove"]`).focus();
+      else query(".cart-empty a").focus();
+      return;
+    }
+    adjustQuantity(key, action === "increase" ? 1 : -1);
     renderCart();
+    const row = query(`[data-cart-line="${key}"]`);
+    (
+      row.querySelector(`[data-action="${action}"]:not(:disabled)`) ||
+      row.querySelector('[data-action="increase"]')
+    ).focus();
   });
   renderCart();
 }

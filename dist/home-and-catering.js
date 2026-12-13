@@ -37,8 +37,9 @@ export function initSeasonalCarousel() {
 
   const slides = [...track.children];
   const controls = document.querySelector(".seasonal-controls");
+  const playback = controls.querySelector("[data-seasonal-playback]");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  let manuallyMoved = false;
+  let paused = false;
   let inView = false;
   let pointerOverTrack = false;
   let timer;
@@ -62,8 +63,10 @@ export function initSeasonalCarousel() {
 
   function updatePlayback() {
     clearInterval(timer);
+    playback.disabled = motion.matches;
+    playback.setAttribute("aria-pressed", String(paused || motion.matches));
     if (
-      !manuallyMoved &&
+      !paused &&
       !motion.matches &&
       inView &&
       !document.hidden &&
@@ -75,10 +78,14 @@ export function initSeasonalCarousel() {
   }
 
   function stopPlayback() {
-    manuallyMoved = true;
+    paused = true;
     updatePlayback();
   }
 
+  playback.addEventListener("click", () => {
+    paused = !paused;
+    updatePlayback();
+  });
   controls.addEventListener("click", (event) => {
     const button = event.target.closest("[data-slide]");
     if (!button) return;

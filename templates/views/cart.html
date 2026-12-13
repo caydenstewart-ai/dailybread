@@ -15,10 +15,12 @@
           ><input type="radio" name="method" value="shipping" />Nationwide shipping</label
         ></fieldset
       >
-      <p id="cart-pickup-restriction" class="pickup-message" hidden
-        >Panettone classico is pickup only. Choose an available bakery and date for the whole
-        cart.</p
-      >
+      <div id="cart-pickup-restriction" class="pickup-message" hidden>
+        <p id="cart-pickup-explanation"></p>
+        <button type="button" id="remove-pickup-only" class="edit-pickup"
+          >Remove pickup-only items</button
+        >
+      </div>
       <div data-method="local" hidden
         ><form id="postcode-form"
           ><label

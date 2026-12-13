@@ -87,7 +87,9 @@ function renderCard(product) {
   const { id, images, pickupDates, name, category } = product;
   const href = productUrl(id);
   const label = optionLabel(product);
-  const image = images?.[0] ? `<img src="${escapeHtml(images[0])}" alt="">` : escapeHtml(name[0]);
+  const image = images?.[0]
+    ? `<img loading="lazy" src="${escapeHtml(images[0])}" alt="">`
+    : escapeHtml(name[0]);
   const imageClass = [
     "img",
     images?.length && "has",

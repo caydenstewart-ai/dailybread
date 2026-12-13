@@ -27,16 +27,16 @@ const budgets = reportOnly
   ? {}
   : JSON.parse(await readFile("tests/known-accessibility.json", "utf8"));
 const server = await serve(process.env.BAKEHOUSE_DIST || "dist");
-const browser = await launchBrowser().catch(async (error) => {
-  await server.close();
-  throw error;
-});
+const isolatedBrowser = process.env.BAKEHOUSE_BROWSER_PER_TEST === "1";
+let browser;
 const findings = {};
 const targets = {};
 const regressions = [];
 
 try {
+  if (!isolatedBrowser) browser = await launchBrowser();
   for (const viewport of viewports) {
+    browser ??= await launchBrowser();
     const page = await openPage(browser, viewport);
     for (const [name, route] of Object.entries(pages)) {
       const response = await page.goto(
@@ -68,10 +68,14 @@ try {
         }
       }
     }
-    await page.close();
+    await page.context().close();
+    if (isolatedBrowser) {
+      await browser.close();
+      browser = undefined;
+    }
   }
 } finally {
-  await browser.close();
+  await browser?.close();
   await server.close();
 }
 
