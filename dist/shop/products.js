@@ -22,20 +22,37 @@ export function normalizeSearch(value) {
     .trim();
 }
 
+function catalogueSearchTerm(term) {
+  return normalizeSearch(term).replace(/\bcroisant(s?)\b/g, "croissant$1");
+}
+
 export function matchesSearch(product, term) {
+<<<<<<< Updated upstream
   const content = normalizeSearch(
     [product.name, product.category, ...(product.description || []), product.ingredients || ""]
       .join(" ")
       .replace(/<[^>]*>/g, " "),
   );
   return normalizeSearch(term)
+=======
+  let content = searchContent.get(product);
+  if (content === undefined) {
+    content = normalizeSearch(
+      [product.name, product.category, ...(product.description || []), product.ingredients || ""]
+        .join(" ")
+        .replace(/<[^>]*>/g, " "),
+    );
+    searchContent.set(product, content);
+  }
+  return catalogueSearchTerm(term)
+>>>>>>> Stashed changes
     .split(/\s+/)
     .every((word) => content.includes(word));
 }
 
 export function searchRank(product, term) {
   const name = normalizeSearch(product.name);
-  const query = normalizeSearch(term);
+  const query = catalogueSearchTerm(term);
   if (name === query) return 0;
   return query.split(/\s+/).every((word) => name.includes(word)) ? 1 : 2;
 }
