@@ -1,5 +1,20 @@
 # Bakehouse maintenance
 
+## Routine tasks
+
+| Task | Edit | Then |
+| --- | --- | --- |
+| Opening hours, holiday or seasonal closure | `dist/bakery-schedule.js` (see below) | `pnpm test:unit`, `pnpm build`, `pnpm check` |
+| Delivery fees, minimum, postcodes, closure days | `dist/data/business.js` | Update the dated test fixtures if the season changed, then `pnpm check` |
+| Product name, price, photo or description | `dist/catalogue.js` | Never reorder or remove variants (see below). `pnpm check` |
+| Page wording | `templates/`, then `pnpm build` | Commit templates and generated HTML together |
+| Photography | Add the file to `dist/`, reference it in the catalogue or gallery settings | Keep alt text accurate. Compare screenshots (see README) |
+| Preview deployment | Push a branch. Cloudflare builds a preview behind Access | Run the smoke checks in [ROLLBACK.md](ROLLBACK.md) |
+| Roll back a faulty release | Cloudflare Pages rollback | [ROLLBACK.md](ROLLBACK.md). Needs authorisation |
+| Run the regression tests | `pnpm check` (CI runs the same command) | Set `BAKEHOUSE_CHROMIUM` if Playwright's browser is missing |
+
+Price, stock and availability changes will move to Shopify once it is integrated. Opening hours, copy and photography stay here. See [PRODUCTION-READINESS.md](PRODUCTION-READINESS.md). Until then this repository is the only source and every change needs a developer.
+
 ## Contacts, links and images
 
 Edit public emails, social URLs, ordering and booking links in `dist/data/business.js`. The homepage and other static templates use those values at build time. FAQ answers and storefront links use the same values directly. Contact and ordering links are only public destinations.
@@ -17,7 +32,7 @@ Edit `dist/bakery-schedule.js` for addresses, kitchen notes, regular hours, holi
 5. A published earlier deadline belongs in `retailPickup.deadlines`. For example, `"2026-12-24": "2026-12-21T12:00"` applies to 24 December collect orders. This does not override an unconfirmed location.
 6. Run `pnpm test:unit`, regenerate HTML, and check the holiday page, Locations and the cart picker. The dated test fixture is set to December 2026. Update the relevant fixtures when changing the season.
 
-Local delivery prices, minimum, postcodes and dispatch availability are specified independently in `dist/data/business.js`. `delivery.closedMonthDays` is the only list of delivery and dispatch closure days: it filters both date pickers every year and produces the closure notice on the Delivery page. At the start of a season, update `holidaySeasonStart` and the dated values in `holidayDelivery`. Bakery pickup closures remain separate, in `dist/bakery-schedule.js`. Check the explanatory delivery copy in `templates/views/delivery.html` when changing business policy. Reference prices in catering text are independent. `dist/data/public-holidays.js` contains the finite Auckland public holiday table used for Federal St. Verify new years against an official source before extending it.
+Local delivery prices, minimum, postcodes, nationwide shipping rates and dispatch availability are specified independently in `dist/data/business.js`. `delivery.closedMonthDays` is the only list of delivery and dispatch closure days: it filters both date pickers every year and produces the closure notice on the Delivery page. At the start of a season, update `holidaySeasonStart` and the dated values in `holidayDelivery`. Bakery pickup closures remain separate, in `dist/bakery-schedule.js`. Check the explanatory delivery copy in `templates/views/delivery.html` when changing business policy. Reference prices in catering text are independent. `dist/data/public-holidays.js` contains the finite Auckland public holiday table used for Federal St. Verify new years against an official source before extending it.
 
 ## Products, menus and enquiries
 
