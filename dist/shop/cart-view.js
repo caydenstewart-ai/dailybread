@@ -1,5 +1,6 @@
 import { analytics } from "../analytics.js";
 import { delivery } from "../data/business.js";
+import { photoAttributes } from "../photos.js";
 import { escapeHtml, money, query } from "../ui.js";
 import {
   adjustQuantity,
@@ -85,12 +86,17 @@ export function updateEstimate(total = totalFor(), entries = cartLines()) {
 function renderLine({ key, product, label, price, quantity }) {
   const name = escapeHtml(product.name);
   const photo = product.images?.[0];
+  const nameId = "cart-name-" + key;
+  const variantId = "cart-variant-" + key;
+  const description = label ? nameId + " " + variantId : nameId;
   const edit =
     product.options?.length > 1
-      ? `<button class="variant-edit" type="button" data-action="variant">Edit</button>`
+      ? `<button class="variant-edit" type="button" data-action="variant" aria-describedby="${description}">Edit</button>`
       : "";
-  const variant = label ? `<small>${escapeHtml(label)} ${edit}</small>` : "";
-  return `<div class="ci" data-cart-line="${key}"><div class="cart-photo">${photo ? `<img src="${escapeHtml(photo)}" alt="">` : ""}</div><div class="cart-product"><strong>${name}</strong>${variant}<button data-action="remove" class="remove-item" aria-label="Remove ${name} from cart" title="Remove from cart"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7"/></svg></button></div><div class="sheet-qty"><button ${quantity === 1 ? "disabled" : ""} aria-label="Decrease quantity" data-action="decrease">−</button><span>${quantity}</span><button aria-label="Increase quantity" data-action="increase">+</button></div><strong class="line-price">${money(price * quantity)}</strong></div>`;
+  const variant = label
+    ? `<small><span id="${variantId}">${escapeHtml(label)}</span> ${edit}</small>`
+    : "";
+  return `<div class="ci" data-cart-line="${key}"><div class="cart-photo">${photo ? `<img loading="lazy" decoding="async" ${photoAttributes(photo, "(max-width: 660px) 62px, 80px")} alt="">` : ""}</div><div class="cart-product"><strong id="${nameId}">${name}</strong>${variant}<button data-action="remove" class="remove-item" aria-label="Remove ${name} from cart" title="Remove from cart"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7"/></svg></button></div><div class="sheet-qty"><button ${quantity === 1 ? "disabled" : ""} aria-label="Decrease quantity" aria-describedby="${description}" data-action="decrease">−</button><span>${quantity}</span><button aria-label="Increase quantity" aria-describedby="${description}" data-action="increase">+</button></div><strong class="line-price">${money(price * quantity)}</strong></div>`;
 }
 
 export function renderCart({ fromStorage = false } = {}) {
@@ -225,6 +231,7 @@ export function initCart() {
       const next = rows[index + 1] || rows[index - 1];
       removeLine(key);
       renderCart();
+      query("#cart-feedback").replaceChildren(line.product.name + " removed from cart.");
       analytics.removeItems([line]);
       if (next) query(`[data-cart-line="${next.key}"] [data-action="remove"]`).focus();
       else query(".cart-empty a").focus();
@@ -237,6 +244,9 @@ export function initCart() {
     else if (line.quantity > 1)
       analytics.removeItems([{ ...line, quantity: 1 }], "quantity_change");
     const row = query(`[data-cart-line="${key}"]`);
+    query("#cart-feedback").replaceChildren(
+      line.product.name + ": quantity " + (line.quantity + delta) + ".",
+    );
     (
       row.querySelector(`[data-action="${action}"]:not(:disabled)`) ||
       row.querySelector('[data-action="increase"]')

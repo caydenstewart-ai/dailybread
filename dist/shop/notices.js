@@ -4,9 +4,11 @@ let dismissTimer;
 let toastTimer;
 let added;
 let toast;
+let returnFocus;
 
 export function dismissNotice() {
   clearTimeout(dismissTimer);
+  if (added.contains(document.activeElement)) returnFocus?.focus();
   added.hidden = true;
 }
 
@@ -18,8 +20,11 @@ function scheduleDismissal() {
 }
 
 export function showCartNotice(name) {
+  returnFocus = document.activeElement;
   added.hidden = false;
-  added.querySelector("span").textContent = name + " added to cart.";
+  const message = name + " added to cart.";
+  added.querySelector("span").textContent = message;
+  query("#cart-feedback").replaceChildren(message);
   scheduleDismissal();
 }
 

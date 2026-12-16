@@ -3,47 +3,85 @@
     ><div class="front-copy"
       ><h1>A bakery,<span class="hero-line"> a deli.</span></h1
       ><p>Long-fermented sourdough, buttery pastries and Supreme coffee across&nbsp;Auckland.</p
-      ><p class="earliest"></p
+      ><p class="earliest"
+        ><span aria-live="polite"></span
+        ><label
+          >Check your bakery
+          <select disabled
+            ><option value="">Choose a bakery</option
+            ><!-- pickup:options --></select
+          ></label
+        ></p
       ><div class="actions"
         ><a href="#shop">Shop online</a><a href="#locations">Find a bakery</a></div
       ></div
-    ><picture class="front-photo">
-      <source
-        type="image/webp"
-        srcset="
-          bakehouse-480.webp   480w,
-          bakehouse-800.webp   800w,
-          bakehouse-1200.webp 1200w,
-          bakehouse-1570.webp 1570w
-        "
-        sizes="(max-width: 760px) 100vw, (max-width: 980px) 50vw, (max-width: 1099px) 54vw, 60vw"
-      />
-      <img
-        class="oven"
-        src="{{gallery.hero}}"
-        alt="A baker beside shelves of freshly baked loaves"
-        width="1570"
-        height="1068"
-        fetchpriority="high"
-      />
-    </picture>
+    ><template id="home-hero">
+      <picture class="front-photo">
+        <source
+          type="image/avif"
+          srcset="
+            photos/bakehouse-480.avif   480w,
+            photos/bakehouse-720.avif   720w,
+            photos/bakehouse-800.avif   800w,
+            photos/bakehouse-960.avif   960w,
+            photos/bakehouse-1200.avif 1200w,
+            photos/bakehouse-1570.avif 1570w
+          "
+          sizes="(max-width: 760px) 100vw, (max-width: 980px) 50vw, (max-width: 1099px) 54vw, 60vw"
+        />
+        <source
+          type="image/webp"
+          srcset="
+            bakehouse-480.webp   480w,
+            bakehouse-800.webp   800w,
+            bakehouse-1200.webp 1200w,
+            bakehouse-1570.webp 1570w
+          "
+          sizes="(max-width: 760px) 100vw, (max-width: 980px) 50vw, (max-width: 1099px) 54vw, 60vw"
+        />
+        <img
+          class="oven"
+          src="{{gallery.hero}}"
+          alt="A baker beside shelves of freshly baked loaves"
+          width="1570"
+          height="1068"
+          fetchpriority="high"
+        />
+      </picture>
+    </template>
+    <script>
+      if (document.documentElement.classList.contains("home-entry")) {
+        const hero = document.getElementById("home-hero");
+        hero.before(hero.content);
+      }
+    </script>
   </section>
   <section class="counter"
-    ><div class="counter-head"><h2>Christmas mince tarts</h2></div
+    ><div class="counter-head"><h2 id="seasonal-heading">Christmas mince tarts</h2></div
     ><!-- [html-validate-disable-next prefer-native-element -- The carousel uses the existing div layout.] --><div
       class="seasonal-carousel"
       role="region"
-      aria-label="Seasonal mince tarts"
+      aria-labelledby="seasonal-heading"
+      aria-roledescription="carousel"
     >
-      <div class="seasonal-track" id="seasonal-track" tabindex="0" aria-label="Tart flavours">
-        <article class="seasonal-preview"
+      <div
+        class="seasonal-track"
+        id="seasonal-track"
+        tabindex="0"
+        role="group"
+        aria-label="Tart flavours"
+      >
+        <article class="seasonal-preview" aria-label="1 of 3" aria-roledescription="slide"
           ><img
             draggable="false"
             src="{{gallery.seasonal.0}}"
-            alt="Pineapple, burnt butter &amp; rum mince tarts"
+            srcset="{{photos.seasonal.0}}"
+            sizes="(max-width: 680px) calc(100vw - 40px), 50vw"
+            alt=""
             loading="lazy"
-            width="900"
-            height="600"
+            decoding="async"
+            width="950"
+            height="727"
           />
           <div
             ><small>Seasonal bake</small><h3>Pineapple, burnt butter &amp; rum mince tarts</h3
@@ -51,28 +89,44 @@
             ><a class="btn" href="#p-16">Shop pineapple, burnt butter &amp; rum mince tarts</a></div
           ></article
         >
-        <article class="seasonal-preview"
+        <article
+          class="seasonal-preview"
+          aria-label="2 of 3"
+          aria-roledescription="slide"
+          aria-hidden="true"
+          inert
           ><img
             draggable="false"
             src="{{gallery.seasonal.1}}"
-            alt="Traditional strawberry mince tarts"
+            srcset="{{photos.seasonal.1}}"
+            sizes="(max-width: 680px) calc(100vw - 40px), 50vw"
+            alt=""
             loading="lazy"
-            width="900"
-            height="600"
+            decoding="async"
+            width="800"
+            height="508"
           />
           <div
             ><small>Seasonal bake</small><h3>Traditional strawberry mince tarts</h3><p>$25.99</p
             ><a class="btn" href="#p-15">Shop traditional strawberry mince tarts</a></div
           ></article
         >
-        <article class="seasonal-preview"
+        <article
+          class="seasonal-preview"
+          aria-label="3 of 3"
+          aria-roledescription="slide"
+          aria-hidden="true"
+          inert
           ><img
             draggable="false"
             src="{{gallery.seasonal.2}}"
-            alt="Plum &amp; rhubarb mince tarts"
+            srcset="{{photos.seasonal.2}}"
+            sizes="(max-width: 680px) calc(100vw - 40px), 50vw"
+            alt=""
             loading="lazy"
-            width="900"
-            height="600"
+            decoding="async"
+            width="950"
+            height="675"
           />
           <div
             ><small>Seasonal bake</small><h3>Plum &amp; rhubarb mince tarts</h3><p>$25.99</p
@@ -80,6 +134,7 @@
           ></article
         >
       </div>
+      <p id="seasonal-status" class="visually-hidden" role="status"></p>
       <div class="seasonal-controls"
         ><button
           type="button"
@@ -103,6 +158,9 @@
     ><figure class="founder-photo"
       ><img
         src="{{gallery.founders}}"
+        srcset="{{photos.founders}}"
+        sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1099px) min(90vw, 720px), min(90vw, 1120px)"
+        decoding="async"
         width="1420"
         height="800"
         alt="Daily Bread co-founders Josh Helm, Tom Hishon and Patrick Welzenbach together in the bakery"

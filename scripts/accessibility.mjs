@@ -19,6 +19,7 @@ const pages = {
   delivery: "/#delivery",
   careers: "/#careers",
   account: "/#account",
+  contact: "/#contact",
   holiday: "/holiday-hours",
   card: "/pastry-card-preview.html",
 };
@@ -51,7 +52,10 @@ try {
       await page.addScriptTag({ content: axe.source });
       const results = await page.evaluate(() =>
         window.axe.run({
-          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+          runOnly: {
+            type: "tag",
+            values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+          },
         }),
       );
       const scope = viewport.name + "/" + name;

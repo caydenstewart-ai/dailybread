@@ -109,7 +109,10 @@ test("debug search and view events count interactions without copying private UR
     assert.equal((await events()).length, 1);
     await search.press("Enter");
     await page.locator("#v-shop.on").waitFor();
-    await page.locator("#products").getByRole("link", { name: "Rēwena sourdough" }).click();
+    await page
+      .locator("#products")
+      .getByRole("link", { name: "Rēwena sourdough", exact: true })
+      .click();
     await page.locator("#v-product.on").waitFor();
     await page.goBack();
     await page.locator("#v-shop.on").waitFor();
@@ -142,7 +145,9 @@ test("debug search and view events count interactions without copying private UR
 test("debug cart actions capture deltas, selections and a single validated demo checkout", () =>
   storefront(async (page, events, origin) => {
     await page.goto(origin + "/?analytics=debug#p-3");
-    await page.getByLabel("Slicing").selectOption({ label: "Toast slice · $13.00" });
+    await page
+      .getByRole("combobox", { name: /^slicing$/i })
+      .selectOption({ label: "Toast slice · $13.00" });
     await page.getByRole("button", { name: "Add to cart", exact: true }).click();
     const cart = page.getByRole("button", { name: /^Cart \(/ });
     await cart.click();

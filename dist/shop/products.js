@@ -2,11 +2,16 @@ import { analytics } from "../analytics.js";
 import { bakeryCalendar } from "../bakery-calendar.js";
 import { collections, products, productsById } from "../catalogue.js";
 import { contact, gallery } from "../data/business.js";
+import { photoSources } from "../photo-sources.js";
+import { photoAttributes } from "../photos.js";
 import { escapeHtml, money, normalizeSearch, productUrl, query } from "../ui.js";
 import { addLine, variantFor } from "./cart-model.js";
 import { renderCart } from "./cart-view.js";
 import { showCartNotice, showToast } from "./notices.js";
 
+const cardSizes = "(max-width: 760px) calc((100vw - 52px) / 2), (max-width: 980px) 29vw, 23vw";
+
+const searchContent = new WeakMap();
 const shelfOrder = ["Bread", "Pastry", "Christmas", "Deli", "Drinks", "Retail"];
 
 let collection = "All";
@@ -16,11 +21,15 @@ let afterProductRender = () => {};
 let checkPickupForAdd = () => "";
 
 export function matchesSearch(product, term) {
-  const content = normalizeSearch(
-    [product.name, product.category, ...(product.description || []), product.ingredients || ""]
-      .join(" ")
-      .replace(/<[^>]*>/g, " "),
-  );
+  let content = searchContent.get(product);
+  if (content === undefined) {
+    content = normalizeSearch(
+      [product.name, product.category, ...(product.description || []), product.ingredients || ""]
+        .join(" ")
+        .replace(/<[^>]*>/g, " "),
+    );
+    searchContent.set(product, content);
+  }
   return normalizeSearch(term)
     .split(/\s+/)
     .every((word) => content.includes(word));
@@ -76,12 +85,12 @@ function unavailable(product) {
   return ["sold-out", "price-pending"].includes(product.status);
 }
 
-function renderCard(product) {
+function renderCard(product, { heading = "h3", eager = false } = {}) {
   const { id, images, pickupDates, name, category } = product;
   const href = productUrl(id);
   const label = optionLabel(product);
   const image = images?.[0]
-    ? `<img loading="lazy" src="${escapeHtml(images[0])}" alt="">`
+    ? `<img ${eager ? "" : 'loading="lazy" decoding="async"'} ${photoAttributes(images[0], eager ? cardSizes : "auto, " + cardSizes)} alt="">`
     : escapeHtml(name[0]);
   const imageClass = [
     "img",
@@ -90,12 +99,13 @@ function renderCard(product) {
   ]
     .filter(Boolean)
     .join(" ");
+  const details = pickupDates ? "View preorder" : label ? "Choose " + label : "View product";
   const action = unavailable(product)
     ? '<button class="add is-unavailable" disabled>Unavailable</button>'
     : product.status === "from" || product.openDetails || product.options || pickupDates
-      ? `<a class="add" href="${href}">${pickupDates ? "View preorder" : label ? "Choose " + label : "View product"}</a>`
-      : `<button class="add" data-add-product="${id}">Add to cart</button>`;
-  return `<div class="card"><a href="${href}" class="card-link"><div class="${imageClass}">${image}</div><h3>${escapeHtml(name)}</h3></a><div class="row"><span>${escapeHtml(category)}${pickupDates ? " · Pickup only" : ""}</span><span>${priceLabel(product, product.price, true)}</span></div>${action}</div>`;
+      ? `<a class="add" href="${href}" aria-label="${details} for ${escapeHtml(name)}">${details}</a>`
+      : `<button class="add" data-add-product="${id}" aria-label="Add to cart: ${escapeHtml(name)}">Add to cart</button>`;
+  return `<div class="card"><a href="${href}" class="card-link"><div class="${imageClass}">${image}</div><${heading}>${escapeHtml(name)}</${heading}></a><div class="row"><span>${escapeHtml(category)}${pickupDates ? " · Pickup only" : ""}</span><span>${priceLabel(product, product.price, true)}</span></div>${action}</div>`;
 }
 
 export function renderShop(category = "All", term = "") {
@@ -109,13 +119,22 @@ export function renderShop(category = "All", term = "") {
     Object.entries(collections)
       .map(
         ([route, name]) =>
-          `<a class="chip ${name === collection ? "on" : ""}" href="#${route}">${escapeHtml(name)}</a>`,
+          `<a class="chip ${name === collection ? "on" : ""}" ${name === collection && !search ? 'aria-current="page"' : ""} href="#${route}">${escapeHtml(name)}</a>`,
       )
       .join("");
-  const cards = visibleProducts().map(renderCard).join("");
+  const results = visibleProducts();
+  const cards = results
+    .map((product, index) => renderCard(product, { heading: "h2", eager: index < 2 }))
+    .join("");
   const noResults = search
     ? "No products match your search."
     : `Items coming soon. For catering, email <a href="mailto:${contact.orders}">${contact.orders}</a>.`;
+  const heading = query("#v-shop h1");
+  heading.textContent = search ? "Search the bakery" : "Shop the bakery";
+  const searchDescription = query("#search-results-description");
+  searchDescription.textContent = search
+    ? `${results.length} ${results.length === 1 ? "result" : "results"} for “${search}”`
+    : "";
   query("#products").innerHTML = cards || `<p class="lead full-grid">${noResults}</p>`;
 }
 
@@ -164,7 +183,7 @@ function renderRelated(product) {
     .filter((other) => other.id !== product.id && !unavailable(other))
     .sort((left, right) => similarity(right) - similarity(left))
     .slice(0, 3)
-    .map(renderCard)
+    .map((other) => renderCard(other))
     .join("");
 }
 
@@ -206,16 +225,22 @@ function productPhotos(product, variant, photo) {
   const { images, variantImages, name } = product;
   const image = images?.[variantImages ? variant : photo] || images?.[0];
   if (!image) return `<div class="phb product-placeholder">${escapeHtml(name)}</div>`;
+  const label =
+    variantImages && product.options?.[variant] ? name + " · " + product.options[variant][0] : name;
   const thumbnails =
     !variantImages && images.length > 1
       ? `<div class="th">${images
           .map(
             (path, index) =>
-              `<img src="${escapeHtml(path)}" class="${index === photo ? "on" : ""}" data-photo="${index}" role="button" tabindex="0" aria-label="Show photo ${index + 1}" aria-pressed="${index === photo}" alt="">`,
+              `<button type="button" data-photo="${index}" aria-label="Show photo ${index + 1} of ${images.length} for ${escapeHtml(name)}" aria-pressed="${index === photo}"><img ${photoAttributes(path, "(max-width: 760px) 40px, 76px")} alt="" decoding="async"></button>`,
           )
           .join("")}</div>`
       : "";
-  return `<img class="pim" src="${escapeHtml(image)}" alt="${escapeHtml(name)}">${thumbnails}`;
+  const [width, height] = photoSources[image] ?? [1, 1];
+  const ratio = width / height;
+  const mobile = `min(calc(100vw - 36px), ${(27 * ratio).toFixed(2)}svh, ${Math.ceil(216 * ratio)}px)`;
+  const sizes = `(max-width: 760px) ${mobile}, min(48vw, ${(70 * ratio).toFixed(2)}vh, 680px)`;
+  return `<img class="pim" ${photoAttributes(image, sizes)} fetchpriority="high" alt="${escapeHtml(label)}">${thumbnails}`;
 }
 
 function productOptions(product, variant) {
@@ -269,7 +294,7 @@ function renderSelection() {
     ? "<small>Sandwich slices are thinner. Toast slices are thicker.</small>"
     : "";
   query("#pd").innerHTML =
-    `<div class="product-navigation">${browseLinks(product)}</div><div class="cols pdg"><div>${productPhotos(product, variant, photo)}</div><div><h2>${escapeHtml(product.name)}</h2><p class="pp">${priceLabel(product, price)}</p><p class="tx">Tax included · preview catalogue</p>${preorder ? preorderDetails(preorder) : ""}<div class="eyebrow">Quantity:</div><div class="qty"><button type="button" aria-label="Decrease product quantity" ${quantity === 1 ? "disabled" : ""} data-quantity="-1">−</button><span aria-live="polite">${quantity}</span><button type="button" aria-label="Increase product quantity" data-quantity="1">+</button></div>${productOptions(product, variant)}${slicingNote}<button class="pill${disabled ? " is-unavailable" : ""}" ${disabled ? "disabled" : "data-add-selection"}>${purchaseLabel}</button>${award}${pickup}${productCopy(product)}</div></div>`;
+    `<div class="product-navigation">${browseLinks(product)}</div><div class="cols pdg"><div>${productPhotos(product, variant, photo)}</div><div><h1>${escapeHtml(product.name)}</h1><p class="pp">${priceLabel(product, price)}</p><p class="tx">Tax included · preview catalogue</p>${preorder ? preorderDetails(preorder) : ""}<div class="eyebrow">Quantity:</div><div class="qty"><button type="button" aria-label="Decrease product quantity" ${quantity === 1 ? "disabled" : ""} data-quantity="-1">−</button><output aria-label="Product quantity">${quantity}</output><button type="button" aria-label="Increase product quantity" data-quantity="1">+</button></div>${productOptions(product, variant)}${slicingNote}<button class="pill${disabled ? " is-unavailable" : ""}" ${disabled ? "disabled" : "data-add-selection"}>${purchaseLabel}</button>${award}${pickup}${productCopy(product)}</div></div>`;
   afterProductRender();
   if (focusSelector) {
     const control = query("#pd " + focusSelector);
@@ -308,13 +333,15 @@ export function initProducts({ mountPickup, preparePickupForAdd }) {
       return;
     }
     if (action.hasAttribute("data-photo")) selection.photo = Number(action.dataset.photo);
-    else selection.quantity = Math.max(1, selection.quantity + Number(action.dataset.quantity));
-    renderSelection();
-  });
-  panel.addEventListener("keydown", (event) => {
-    if (event.target.matches("[data-photo]") && ["Enter", " "].includes(event.key)) {
-      event.preventDefault();
-      event.target.click();
+    else {
+      selection.quantity = Math.max(1, selection.quantity + Number(action.dataset.quantity));
+      panel.querySelector(".qty output").value = selection.quantity;
+      const decrease = panel.querySelector('[data-quantity="-1"]');
+      decrease.disabled = selection.quantity === 1;
+      if (action === decrease && decrease.disabled)
+        panel.querySelector('[data-quantity="1"]').focus();
+      return;
     }
+    renderSelection();
   });
 }

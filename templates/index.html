@@ -6,6 +6,15 @@
     <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport" />
     <!-- seo:head -->
 
+    <script>
+      if (!location.hash || location.hash === "#home") {
+        document.documentElement.classList.add("home-entry");
+      } else if (location.hash === "#catering") {
+        document.documentElement.classList.add("catering-entry");
+      } else if (location.hash === "#shop") {
+        document.documentElement.classList.add("shop-entry");
+      }
+    </script>
     <link rel="stylesheet" href="bakery.css" /><link
       rel="modulepreload"
       href="storefront.js" /><link rel="modulepreload" href="catalogue.js"
@@ -20,9 +29,9 @@
     >
     <header>
       <a aria-label="Daily Bread" class="logo" href="#home"
-        ><img alt="Daily Bread" src="wordmark.jpg"
+        ><img alt="Daily Bread" src="wordmark.jpg" width="313" height="200"
       /></a>
-      <nav id="nav"
+      <nav id="nav" aria-label="Main"
         ><details class="shop-nav"
           ><summary>Shop</summary
           ><div
@@ -36,7 +45,7 @@
         ><a href="/holiday-hours">Holiday hours</a><a href="#about">About</a></nav
       >
       <div class="hr"
-        ><div id="lookup"
+        ><div id="lookup" role="search" aria-label="Product search"
           ><button
             type="button"
             id="lookup-toggle"
@@ -48,9 +57,11 @@
             ><input
               aria-label="Search products"
               id="q"
+              aria-controls="suggestions"
               autocomplete="off"
               placeholder="Search products"
-              type="search" /><div id="suggestions" hidden></div></div></div
+              type="search" /><div id="suggestions" hidden></div></div
+          ><p id="search-feedback" class="visually-hidden" role="status"></p></div
         ><button type="button" class="cartbtn">Cart (<span id="n">0</span>)</button></div
       >
       <button
@@ -78,8 +89,9 @@
       <!-- include:views/careers.html -->
       <!-- include:views/cart.html -->
     </main>
+    <p id="cart-feedback" class="visually-hidden" role="status"></p>
     <aside id="added" hidden
-      ><span role="status"></span> <a href="#cart">View cart</a>
+      ><span></span> <a href="#cart">View cart</a>
       <button type="button" aria-label="Dismiss notification">×</button></aside
     ><footer class="site-footer">
       <div class="footer-brand"

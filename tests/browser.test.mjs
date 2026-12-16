@@ -85,7 +85,9 @@ async function addRewena(page, origin, quantity = 1) {
   for (let count = 1; count < quantity; count++) {
     await page.getByRole("button", { name: "Increase product quantity" }).click();
   }
-  await page.getByLabel("Slicing").selectOption({ label: "Toast slice · $13.00" });
+  await page
+    .getByRole("combobox", { name: /^slicing$/i })
+    .selectOption({ label: "Toast slice · $13.00" });
   await page.getByRole("button", { name: "Add to cart", exact: true }).click();
   await cart(page).click();
   await page.getByRole("heading", { name: "Your cart" }).waitFor();
@@ -206,7 +208,7 @@ for (const [width, height] of layoutSizes) {
 test("browsing a product pickup date preserves both variants and the saved cart date", () =>
   journey(viewports[1], async (page, origin) => {
     await page.goto(origin + "/#p-3");
-    const slicing = page.getByLabel("Slicing");
+    const slicing = page.getByRole("combobox", { name: /^slicing$/i });
     const add = page.getByRole("button", { name: "Add to cart", exact: true });
     for (const label of ["Toast slice · $13.00", "Sandwich slice · $13.00"]) {
       await slicing.selectOption({ label });
@@ -330,7 +332,9 @@ test("removing pickup-only items restores delivery and keeps both slicing varian
   journey(viewports[0], async (page, origin) => {
     await addRewena(page, origin);
     await page.goto(origin + "/#p-3");
-    await page.getByLabel("Slicing").selectOption({ label: "Sandwich slice · $13.00" });
+    await page
+      .getByRole("combobox", { name: /^slicing$/i })
+      .selectOption({ label: "Sandwich slice · $13.00" });
     await page.getByRole("button", { name: "Add to cart", exact: true }).click();
     await page.goto(origin + "/#p-46");
     await page.getByRole("button", { name: "Add preorder to cart" }).click();
@@ -416,7 +420,9 @@ test("keyboard users can reach the main content and review a pickup order", () =
       await page.evaluate(() => document.activeElement.textContent.trim()),
       "Rēwena sourdough",
     );
-    await page.getByLabel("Slicing").selectOption({ label: "Toast slice · $13.00" });
+    await page
+      .getByRole("combobox", { name: /^slicing$/i })
+      .selectOption({ label: "Toast slice · $13.00" });
     await page.getByRole("button", { name: "Add to cart", exact: true }).press("Enter");
     await cart(page).press("Enter");
     await page.getByRole("heading", { name: "Your cart" }).waitFor();
@@ -442,10 +448,82 @@ test("responsive homepage photography stays in the original desktop grid and mob
     const desktopCopy = await copy.boundingBox();
     assert.ok(desktopPhoto.x >= desktopCopy.x + desktopCopy.width - 1);
     assert.ok(desktopPhoto.y <= desktopCopy.y + 1);
-    assert.match(await photo.evaluate((img) => img.currentSrc), /\.webp$/);
+    assert.match(await photo.evaluate((img) => img.currentSrc), /\.(?:avif|webp)$/);
     await page.setViewportSize({ width: 390, height: 844 });
     const mobilePhoto = await photo.boundingBox();
     const mobileCopy = await copy.boundingBox();
     assert.ok(mobilePhoto.y >= mobileCopy.y + mobileCopy.height - 1);
     assert.equal(Math.round(mobilePhoto.width), 390);
+  }));
+
+test("mobile menu and product search expose state and restore keyboard focus", () =>
+  journey(viewports[0], async (page, origin) => {
+    await page.goto(origin);
+    const menu = page.locator(".menu-toggle");
+    await menu.press("Enter");
+    assert.equal(await menu.getAttribute("aria-expanded"), "true");
+    assert.ok(
+      await page.locator("#nav summary").evaluate((summary) => summary === document.activeElement),
+    );
+    await page.keyboard.press("Escape");
+    assert.equal(await menu.getAttribute("aria-expanded"), "false");
+    assert.ok(await menu.evaluate((button) => button === document.activeElement));
+
+    const searchButton = page.getByRole("button", { name: "Search products" });
+    await searchButton.press("Enter");
+    const search = page.getByRole("searchbox", { name: "Search products" });
+    await search.fill("rewena");
+    assert.match(await page.locator("#search-feedback").textContent(), /suggestion/);
+    await search.press("ArrowDown");
+    assert.ok(
+      await page
+        .locator("#suggestions a")
+        .first()
+        .evaluate((a) => a === document.activeElement),
+    );
+    await page.keyboard.press("Escape");
+    assert.ok(await searchButton.evaluate((button) => button === document.activeElement));
+    assert.equal(await searchButton.getAttribute("aria-expanded"), "false");
+  }));
+
+test("the carousel exposes one slide, announces keyboard changes and stops when focused", () =>
+  journey(viewports[0], async (page, origin) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.clock.install({ time: new Date("2026-12-12T22:00:00Z") });
+    await page.goto(origin);
+    const carousel = page.getByRole("region", { name: "Christmas mince tarts" });
+    const track = carousel.locator(".seasonal-track");
+    const pause = carousel.getByRole("button", { name: "Pause slideshow" });
+    await track.focus();
+    assert.equal(await pause.getAttribute("aria-pressed"), "true");
+    await page.clock.fastForward(5100);
+    assert.equal(await track.evaluate((element) => element.scrollLeft), 0);
+    assert.equal(await carousel.getByRole("article").count(), 1);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await track.press("ArrowRight");
+    await page.waitForFunction(() =>
+      document.querySelector("#seasonal-status").textContent.includes("Slide 2 of 3"),
+    );
+    assert.equal(await carousel.getByRole("article").count(), 1);
+    assert.match(await carousel.getByRole("article").textContent(), /Traditional strawberry/);
+    await page.keyboard.press("Tab");
+    assert.ok(
+      await carousel
+        .getByRole("link", { name: /traditional strawberry/ })
+        .evaluate((link) => link === document.activeElement),
+    );
+  }));
+
+test("a direct product visit defers the home hero and still loads it on return", () =>
+  journey(viewports[0], async (page, origin) => {
+    const heroRequests = [];
+    page.on("request", (request) => {
+      if (/\/bakehouse-\d+\.(avif|webp)$/.test(request.url())) heroRequests.push(request);
+    });
+    await page.goto(origin + "/#p-3");
+    await page.locator("#v-product.on .pim").evaluate((photo) => photo.decode());
+    assert.equal(heroRequests.length, 0);
+    await page.getByRole("link", { name: "Daily Bread", exact: true }).click();
+    await page.locator(".front-photo img").evaluate((photo) => photo.decode());
+    assert.equal(heroRequests.length, 1);
   }));

@@ -11,8 +11,6 @@ export function initPickup() {
   const bakery = document.querySelector("#bakery");
   const pickupDay = document.querySelector("#pickup-day");
   const pickupStorageKey = "dailybread-demo-pickup";
-  for (const name of Object.keys(schedule.locations))
-    bakery.add(new Option(name === "Federal St" ? "Federal St · Mon–Fri" : name, name));
 
   const shortDate = new Intl.DateTimeFormat("en-NZ", {
     timeZone: "UTC",
@@ -192,14 +190,9 @@ export function initPickup() {
   }
 
   const pickupHints = [...document.querySelectorAll(".earliest")].map((container) => {
-    const date = document.createElement("span");
-    date.setAttribute("aria-live", "polite");
-    const label = document.createElement("label");
-    label.textContent = "Check your bakery ";
-    const select = bakery.cloneNode(true);
-    select.removeAttribute("id");
-    label.append(select);
-    container.replaceChildren(date, label);
+    const date = container.querySelector("span");
+    const select = container.querySelector("select");
+    select.disabled = false;
     select.addEventListener("change", () => {
       hintBakery = select.value;
       analytics.selectBakery(hintBakery, "availability_hint");
@@ -472,12 +465,18 @@ export function initPickup() {
     const now = bakeryCalendar.aucklandNow();
     if (now.date !== clock.date || now.time !== clock.time) clock = refreshDates();
   }
-  setInterval(updateClock, 1000);
-  window.addEventListener("focus", updateClock);
-  window.addEventListener("pageshow", updateClock);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) updateClock();
-  });
+  let clockTimer;
+  function scheduleClockUpdate() {
+    clearTimeout(clockTimer);
+    if (document.hidden) return;
+    updateClock();
+    // The Auckland calendar uses minute precision, including the noon cutoff.
+    clockTimer = setTimeout(scheduleClockUpdate, 60_000 - (Date.now() % 60_000));
+  }
+  scheduleClockUpdate();
+  window.addEventListener("focus", scheduleClockUpdate);
+  window.addEventListener("pageshow", scheduleClockUpdate);
+  document.addEventListener("visibilitychange", scheduleClockUpdate);
 
   function validate() {
     if (draft) {

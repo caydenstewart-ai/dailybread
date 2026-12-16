@@ -5,6 +5,8 @@ import { productsById } from "./catalogue.js";
 import { delivery, gallery, holidayDelivery } from "./data/business.js";
 import { faqSections } from "./data/faq.js";
 import { cafeMenus } from "./data/menus.js";
+import { initCatering } from "./home-and-catering.js";
+import { photoAttributes } from "./photos.js";
 import { findZone } from "./shop/delivery.js";
 import { directionsUrl, escapeHtml, money, query } from "./ui.js";
 
@@ -16,7 +18,7 @@ function showMenu() {
   query("#mtabs").innerHTML = Object.entries(cafeMenus)
     .map(
       ([key, menu]) =>
-        `<button class="chip ${key === menuKey ? "on" : ""}" data-menu="${key}">${escapeHtml(menu.name)}</button>`,
+        `<button class="chip ${key === menuKey ? "on" : ""}" data-menu="${key}" aria-pressed="${key === menuKey}">${escapeHtml(menu.name)}</button>`,
     )
     .join("");
   query("#mkt").textContent = kitchenHours;
@@ -124,6 +126,23 @@ export function initContent() {
         `<a href="${directionsUrl(address)}" target="_blank" rel="noopener" data-directions-location="${escapeHtml(name)}" data-directions-source="footer"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(address)}</span><span>${escapeHtml(bakeryCalendar.regularHours(name))}</span></a>`,
     )
     .join("");
+  document.addEventListener("click", (event) => {
+    const control = event.target.closest("[data-menu]");
+    const menu = control?.dataset.menu;
+    if (!Object.hasOwn(cafeMenus, menu) || menu === menuKey) return;
+    menuKey = menu;
+    if (query("#v-menu").classList.contains("on")) {
+      showMenu();
+      if (control.matches("button")) query(`#mtabs [data-menu="${menu}"]`).focus();
+      analytics.menuView(menu);
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && query("#v-locations").classList.contains("on")) renderLocations();
+  });
+}
+
+function renderFaq() {
   query("#faqb").innerHTML = faqSections
     .map(
       ([section, entries]) =>
@@ -137,23 +156,32 @@ export function initContent() {
         "</div>",
     )
     .join("");
+}
+
+function renderBreadGallery() {
   query("#strip2").innerHTML = gallery.bread
     .map(([id, photo]) => {
       const { name, images } = productsById[id];
-      return `<img loading="lazy" src="${escapeHtml(images[photo])}" alt="${escapeHtml(name)}">`;
+      return `<img loading="lazy" decoding="async" ${photoAttributes(images[photo], "(max-width: 760px) 180px, 240px")} alt="${escapeHtml(name)}">`;
     })
     .join("");
-  initDeliveryInformation();
-  renderLocations();
-  showMenu();
-  document.addEventListener("click", (event) => {
-    const menu = event.target.closest("[data-menu]")?.dataset.menu;
-    if (!Object.hasOwn(cafeMenus, menu) || menu === menuKey) return;
-    menuKey = menu;
-    showMenu();
-    if (query("#v-menu").classList.contains("on")) analytics.menuView(menu);
-  });
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) renderLocations();
-  });
+}
+
+const firstVisit = new Map([
+  ["about", renderBreadGallery],
+  ["catering", initCatering],
+  ["delivery", initDeliveryInformation],
+  ["faq", renderFaq],
+]);
+
+export function renderContent(view) {
+  if (view === "locations") renderLocations();
+  if (view === "menu") showMenu();
+  firstVisit.get(view)?.();
+  firstVisit.delete(view);
+  const image = document.getElementById("v-" + view)?.querySelector(".cat-intro .cph");
+  if (image?.loading === "lazy") {
+    image.fetchPriority = "high";
+    image.loading = "eager";
+  }
 }
