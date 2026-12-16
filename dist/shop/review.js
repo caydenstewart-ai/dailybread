@@ -1,9 +1,8 @@
 import { analytics } from "../analytics.js";
-import { delivery } from "../data/business.js";
 import { money, query } from "../ui.js";
 import { cartLines, totalFor } from "./cart-model.js";
 import { cartMethod, getPostcode } from "./cart-view.js";
-import { findZone } from "./delivery.js";
+import { findZone, localDeliveryProblem } from "./delivery.js";
 
 export function initReview(pickup) {
   const dialog = query("#review");
@@ -19,13 +18,9 @@ export function initReview(pickup) {
       postcode.reportValidity();
       return false;
     }
-    if (!findZone(getPostcode())) {
-      analytics.deliveryFailure("out_of_area", "order_review");
-      query("#postcode-pickup").focus();
-      return false;
-    }
-    if (total < delivery.minimum) {
-      analytics.deliveryFailure("below_minimum", "order_review");
+    const problem = localDeliveryProblem(findZone(getPostcode()), total);
+    if (problem) {
+      analytics.deliveryFailure(problem, "order_review");
       query("#postcode-pickup").focus();
       return false;
     }

@@ -14,7 +14,7 @@ import {
   saveCart,
   totalFor,
 } from "./cart-model.js";
-import { deliveryQuote, feeFor, findZone } from "./delivery.js";
+import { deliveryQuote, feeFor, findZone, localDeliveryProblem } from "./delivery.js";
 
 const productList = new Intl.ListFormat("en-NZ");
 let checkedPostcode = "";
@@ -67,7 +67,7 @@ export function updateEstimate(total = totalFor(), entries = cartLines()) {
     local: "Local delivery subtotal",
   };
   query("#subtotal-label").textContent = labels[method];
-  const priced = method === "local" && zone && total >= delivery.minimum;
+  const priced = method === "local" && !localDeliveryProblem(zone, total);
   const fee = priced ? feeFor(zone, total) : 0;
   query("#delivery-cost").innerHTML = priced
     ? `<div class="sheet-sub"><span>Local delivery</span><span>${money(fee)}</span></div><div class="sheet-sub"><strong>Estimated total</strong><strong>${money(total + fee)}</strong></div>`
@@ -141,8 +141,7 @@ function updatePostcodeResult(total = totalFor()) {
       : "";
   const status = query("#postcode-result");
   if (status.textContent !== message) status.textContent = message;
-  query("#postcode-pickup").hidden =
-    !checkedPostcode || (Boolean(zone) && total >= delivery.minimum);
+  query("#postcode-pickup").hidden = !checkedPostcode || !localDeliveryProblem(zone, total);
 }
 
 function clearQuantityFeedback() {
@@ -224,10 +223,8 @@ export function initCart() {
     checkedPostcode = postcode.value;
     updateEstimate();
     updatePostcodeResult();
-    if (!findZone(checkedPostcode)) analytics.deliveryFailure("out_of_area", "cart_postcode");
-    else if (totalFor() < delivery.minimum) {
-      analytics.deliveryFailure("below_minimum", "cart_postcode");
-    }
+    const problem = localDeliveryProblem(findZone(checkedPostcode), totalFor());
+    if (problem) analytics.deliveryFailure(problem, "cart_postcode");
   };
   postcode.oninput = () => {
     postcode.removeAttribute("aria-invalid");
