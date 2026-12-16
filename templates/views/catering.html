@@ -5,7 +5,12 @@
         ><h1>Everyday catering.</h1
         ><p class="lead">Breakfast for the office, lunch for the team, or pastries to share.</p
         ><button class="btn" type="button" data-browse-catering>Browse catering menu</button>
-        <a class="btn ghost" href="{{links.catering}}" target="_blank" rel="noopener"
+        <a
+          class="btn ghost"
+          href="{{links.catering}}"
+          data-catering-link="ordering_provider"
+          target="_blank"
+          rel="noopener"
           >Order catering</a
         ></div
       ><img
@@ -323,7 +328,8 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
         ><h2>Planning an event?</h2
         ><p
           >For venue hire or a bespoke catering menu, email
-          <a href="mailto:{{contact.general}}">{{contact.general}}</a>.</p
+          <a href="mailto:{{contact.general}}" data-catering-link="enquiry">{{contact.general}}</a
+          >.</p
         ><button class="btn" type="button" data-browse-catering>Browse catering menu</button></div
       ><img
         class="cph"

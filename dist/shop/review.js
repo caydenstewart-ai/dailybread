@@ -1,3 +1,4 @@
+import { analytics } from "../analytics.js";
 import { delivery } from "../data/business.js";
 import { money, query } from "../ui.js";
 import { cartLines, totalFor } from "./cart-model.js";
@@ -13,16 +14,18 @@ export function initReview(pickup) {
 
   function validLocalDelivery(total) {
     const postcode = query("#postcode-form input");
-    if (!postcode.value || !postcode.checkValidity() || getPostcode() !== postcode.value) {
+    if (!postcode.validity.valid || getPostcode() !== postcode.value) {
       postcode.focus();
       postcode.reportValidity();
       return false;
     }
     if (!findZone(getPostcode())) {
+      analytics.deliveryFailure("out_of_area", "order_review");
       query("#postcode-pickup").focus();
       return false;
     }
     if (total < delivery.minimum) {
+      analytics.deliveryFailure("below_minimum", "order_review");
       query("#postcode-result").textContent =
         `Local delivery has a $${delivery.minimum} minimum. Add another item or choose store pick-up.`;
       postcode.focus();
@@ -32,8 +35,9 @@ export function initReview(pickup) {
   }
 
   query("#demo-check").onclick = () => {
-    pickup.refreshDates();
     const entries = cartLines();
+    if (dialog.open || !entries.length) return;
+    pickup.refreshDates();
     const method = cartMethod(entries);
     const total = totalFor(entries);
     if (method === "pickup" && !pickup.validate()) return;
@@ -72,6 +76,7 @@ export function initReview(pickup) {
     );
     dialog.dataset.method = method;
     dialog.showModal();
+    analytics.beginDemoCheckout(entries, method);
   };
 }
 

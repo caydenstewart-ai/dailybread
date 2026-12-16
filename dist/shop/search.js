@@ -1,12 +1,14 @@
+import { analytics } from "../analytics.js";
 import { products } from "../catalogue.js";
-import { productUrl } from "../ui.js";
-import { matchesSearch, normalizeSearch, searchRank } from "./products.js";
+import { normalizeSearch, productUrl } from "../ui.js";
+import { matchesSearch, searchRank } from "./products.js";
 
 export function initSearch() {
   const lookup = document.getElementById("lookup"),
     query = document.getElementById("q"),
     suggestions = document.getElementById("suggestions"),
     lookupToggle = document.getElementById("lookup-toggle");
+  let resultCount = 0;
   function suggest() {
     const term = normalizeSearch(query.value);
     suggestions.replaceChildren();
@@ -14,9 +16,9 @@ export function initSearch() {
     if (!term) return;
     const matches = products
       .filter((product) => matchesSearch(product, term))
-      .sort((left, right) => searchRank(left, term) - searchRank(right, term))
-      .slice(0, 6);
-    for (const match of matches) {
+      .sort((left, right) => searchRank(left, term) - searchRank(right, term));
+    resultCount = matches.length;
+    for (const match of matches.slice(0, 6)) {
       const link = document.createElement("a");
       link.href = productUrl(match.id);
       const source = match.images?.[0];
@@ -33,6 +35,7 @@ export function initSearch() {
     }
     const all = document.createElement("a");
     all.href = "#search?" + new URLSearchParams({ q: query.value.trim() });
+    all.dataset.searchResults = "";
     all.textContent = "See all results for “" + query.value.trim() + "”";
     suggestions.append(all);
     if (!matches.length) {
@@ -81,11 +84,15 @@ export function initSearch() {
       links[next].focus();
     }
   });
-  suggestions.addEventListener("click", (e) => {
-    if (e.target.closest("a")) {
-      query.value = "";
-      closeLookup();
+  suggestions.addEventListener("click", (event) => {
+    const link = event.target.closest("a");
+    if (!link || event.defaultPrevented) return;
+    if (query.value.trim()) {
+      const surface = link.hasAttribute("data-search-results") ? "results" : "suggestion";
+      analytics.productSearch(query.value, resultCount, surface);
     }
+    query.value = "";
+    closeLookup();
   });
   document.addEventListener("pointerdown", (e) => {
     if (!lookup.contains(e.target)) closeLookup();

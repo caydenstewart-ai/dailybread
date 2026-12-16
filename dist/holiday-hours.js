@@ -1,9 +1,11 @@
+import { analytics, initAnalyticsLinks } from "./analytics.js";
 import { bakeryCalendar } from "./bakery-calendar.js";
 import { initHeader } from "./header.js";
 
 const { schedule, holidayRows, walkInLabel, pickupLabel, formatDate, pickupDeadlineLabels } =
   bakeryCalendar;
 initHeader();
+initAnalyticsLinks();
 document.querySelector("#holiday-season").textContent = schedule.season;
 document.querySelector("#holiday-source").href = schedule.source;
 const deadlineText = pickupDeadlineLabels();
@@ -13,7 +15,9 @@ cutoff.hidden = !deadlineText.length;
 
 const jump = document.querySelector("#holiday-jump");
 jump.addEventListener("change", () => {
-  if (jump.value) location.hash = jump.value;
+  if (!jump.value) return;
+  analytics.selectBakery(jump.selectedOptions[0].textContent, "holiday_hours");
+  location.hash = jump.value;
 });
 const grid = document.querySelector("#holiday-grid");
 for (const name of Object.keys(schedule.locations)) {
@@ -75,3 +79,7 @@ function showSelectedBakery() {
 }
 window.addEventListener("hashchange", showSelectedBakery);
 showSelectedBakery();
+analytics.pageView("holiday-hours");
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) analytics.pageView("holiday-hours");
+});
