@@ -100,12 +100,16 @@ function initDeliveryInformation() {
   const result = query("#delivery-postcode-result");
   const alternative = query("#delivery-pickup-alternative");
   postcode.addEventListener("input", () => {
+    postcode.removeAttribute("aria-invalid");
     result.textContent = "";
     alternative.hidden = true;
   });
-  postcode.addEventListener("invalid", () =>
-    analytics.deliveryFailure("invalid_postcode", "delivery_page"),
-  );
+  postcode.addEventListener("invalid", () => {
+    postcode.setAttribute("aria-invalid", "true");
+    result.textContent = "Enter a four-digit NZ postcode.";
+    alternative.hidden = true;
+    analytics.deliveryFailure("invalid_postcode", "delivery_page");
+  });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const zone = findZone(postcode.value);

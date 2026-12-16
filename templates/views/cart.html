@@ -5,7 +5,9 @@
     ><p id="cart-catalogue-update" class="preview-label" role="status" hidden
       >The NZ$25 gift card is no longer listed.
       <a href="#p-39">Choose a current gift card value.</a></p
-    ><div id="items"></div>
+    ><p id="cart-storage-message" class="pickup-message" role="status"></p>
+    <p id="cart-quantity-message" class="quantity-feedback" role="status"></p>
+    <div id="items"></div>
     <div id="cart-options"
       ><fieldset class="methods"
         ><legend>Delivery method</legend>
@@ -31,6 +33,7 @@
               pattern="[0-9]{4}"
               inputmode="numeric"
               maxlength="4"
+              aria-describedby="postcode-result"
               placeholder="Enter your postcode" /></label
           ><button type="submit">Check</button></form
         ><small id="postcode-result" role="status"></small

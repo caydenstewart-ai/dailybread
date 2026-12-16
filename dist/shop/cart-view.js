@@ -1,5 +1,6 @@
 import { analytics } from "../analytics.js";
 import { delivery } from "../data/business.js";
+import { missingPhoto } from "../photo-fallbacks.js";
 import { escapeHtml, money, query } from "../ui.js";
 import {
   adjustQuantity,
@@ -90,7 +91,7 @@ function renderLine({ key, product, label, price, quantity }) {
       ? `<button class="variant-edit" type="button" data-action="variant">Edit</button>`
       : "";
   const variant = label ? `<small>${escapeHtml(label)} ${edit}</small>` : "";
-  return `<div class="ci" data-cart-line="${key}"><div class="cart-photo">${photo ? `<img src="${escapeHtml(photo)}" alt="">` : ""}</div><div class="cart-product"><strong>${name}</strong>${variant}<button data-action="remove" class="remove-item" aria-label="Remove ${name} from cart" title="Remove from cart"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7"/></svg></button></div><div class="sheet-qty"><button ${quantity === 1 ? "disabled" : ""} aria-label="Decrease quantity" data-action="decrease">−</button><span>${quantity}</span><button aria-label="Increase quantity" data-action="increase">+</button></div><strong class="line-price">${money(price * quantity)}</strong></div>`;
+  return `<div class="ci" data-cart-line="${key}"><div class="cart-photo">${photo ? `<img src="${escapeHtml(photo)}" alt="">` : missingPhoto(true)}</div><div class="cart-product"><strong>${name}</strong>${variant}<button data-action="remove" class="remove-item" aria-label="Remove ${name} from cart" title="Remove from cart"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7"/></svg></button></div><div class="sheet-qty"><button ${quantity === 1 ? "disabled" : ""} aria-label="Decrease quantity" data-action="decrease">−</button><span>${quantity}</span><button aria-label="Increase quantity" data-action="increase">+</button></div><strong class="line-price">${money(price * quantity)}</strong></div>`;
 }
 
 export function renderCart({ fromStorage = false } = {}) {
@@ -99,18 +100,40 @@ export function renderCart({ fromStorage = false } = {}) {
   const count = entries.reduce((quantity, line) => quantity + line.quantity, 0);
   query("#items").innerHTML =
     entries.map(renderLine).join("") ||
-    '<div class="cart-empty"><p>Your cart is empty.</p><a href="#shop">Explore the shop →</a></div>';
+    '<div class="cart-empty recovery-state"><h2>Your cart is empty.</h2><p>Find sourdough, pastries and more in the shop.</p><a class="btn" href="#shop">Browse the shop</a></div>';
+  const heading = query(".sheet-head");
+  for (const column of heading.querySelectorAll("span")) column.hidden = !count;
   query("#cart-options").hidden = !count;
   updateEstimate(total, entries);
   query("#n").textContent = count;
   query("#tot").textContent = money(total);
-  const zone = findZone(checkedPostcode);
-  query("#postcode-result").textContent = checkedPostcode ? deliveryQuote(zone, total) : "";
-  query("#postcode-pickup").hidden = !checkedPostcode || Boolean(zone);
+  updatePostcodeResult(total);
   query("#fd").textContent =
     `Local delivery from $${delivery.zones[0].fee}. Minimum order $${delivery.minimum}. Free over $${delivery.freeAbove}.`;
   onCartChange({ fromStorage });
-  if (!fromStorage) saveCart();
+  if (fromStorage) return true;
+  const saved = saveCart();
+  const message = saved ? "" : "Your cart is only saved in this tab. Keep this page open.";
+  const status = query("#cart-storage-message");
+  if (status.textContent !== message) status.textContent = message;
+  return saved;
+}
+
+function updatePostcodeResult(total = totalFor()) {
+  const zone = findZone(checkedPostcode);
+  const message = checkedPostcode
+    ? deliveryQuote(zone, total)
+    : query("#postcode-form input").hasAttribute("aria-invalid")
+      ? "Enter a four-digit NZ postcode."
+      : "";
+  const status = query("#postcode-result");
+  if (status.textContent !== message) status.textContent = message;
+  query("#postcode-pickup").hidden =
+    !checkedPostcode || (Boolean(zone) && total >= delivery.minimum);
+}
+
+function clearQuantityFeedback() {
+  query("#cart-quantity-message").textContent = "";
 }
 
 function editVariant(button, line) {
@@ -134,7 +157,9 @@ function editVariant(button, line) {
   cancel.type = "button";
   cancel.textContent = "Cancel";
   form.className = "cart-variant-form";
-  form.append(select, save, cancel);
+  const feedback = document.createElement("small");
+  feedback.setAttribute("role", "status");
+  form.append(select, save, cancel, feedback);
   button.after(form);
   button.hidden = true;
   select.focus();
@@ -147,7 +172,11 @@ function editVariant(button, line) {
     event.preventDefault();
     const nextKey = product.id + "_" + select.value;
     const nextVariant = Number(select.value);
-    changeVariant(key, product.id, nextVariant);
+    const issue = changeVariant(key, product.id, nextVariant);
+    if (issue) {
+      feedback.textContent = issue + " Reduce the quantity before changing the option.";
+      return;
+    }
     renderCart();
     if (nextVariant !== variant) {
       analytics.removeItems([line], "variant_change");
@@ -180,17 +209,21 @@ export function initCart() {
   postcode.form.onsubmit = (event) => {
     event.preventDefault();
     checkedPostcode = postcode.value;
-    renderCart();
+    updateEstimate();
+    updatePostcodeResult();
     if (!findZone(checkedPostcode)) analytics.deliveryFailure("out_of_area", "cart_postcode");
     else if (totalFor() < delivery.minimum) {
       analytics.deliveryFailure("below_minimum", "cart_postcode");
     }
   };
   postcode.oninput = () => {
+    postcode.removeAttribute("aria-invalid");
     checkedPostcode = postcode.validity.valid ? postcode.value : "";
-    renderCart();
+    updateEstimate();
+    updatePostcodeResult();
   };
   postcode.addEventListener("invalid", () => {
+    postcode.setAttribute("aria-invalid", "true");
     query("#postcode-result").textContent = "Enter a four-digit NZ postcode.";
     analytics.deliveryFailure("invalid_postcode", "cart_postcode");
   });
@@ -216,6 +249,7 @@ export function initCart() {
     const index = rows.findIndex((line) => line.key === key);
     const line = rows[index];
     if (!line) return;
+    clearQuantityFeedback();
     const action = button.dataset.action;
     if (action === "variant") {
       editVariant(button, line);
@@ -231,7 +265,11 @@ export function initCart() {
       return;
     }
     const delta = action === "increase" ? 1 : -1;
-    adjustQuantity(key, delta);
+    const issue = adjustQuantity(key, delta);
+    if (issue) {
+      query("#cart-quantity-message").textContent = issue;
+      return;
+    }
     renderCart();
     if (delta > 0) analytics.addItems([{ ...line, quantity: 1 }], "quantity_change");
     else if (line.quantity > 1)

@@ -10,6 +10,11 @@ const pages = {
   product: "/#p-3",
   panettone: "/#p-46",
   cart: "/?preview=cart#cart",
+  emptyCart: "/#cart",
+  emptySearch: "/#search?q=blueberry+bagels",
+  soldOut: "/#p-18",
+  missingProduct: "/#p-99999",
+  missingPage: "/missing-page",
   menus: "/#menu",
   catering: "/#catering",
   wholesale: "/#wholesale",
@@ -39,15 +44,26 @@ try {
     browser ??= await launchBrowser();
     const page = await openPage(browser, viewport);
     for (const [name, route] of Object.entries(pages)) {
-      const response = await page.goto(
-        server.origin +
-          route.replace("#", (route.includes("?") ? "&" : "?") + "a11y=" + name + "#"),
-        { waitUntil: "load" },
-      );
-      if (response?.status() === 404) throw new Error("Missing page " + route);
+      const url = new URL(route, server.origin);
+      url.searchParams.set("a11y", name);
+      const response = await page.goto(url.href, { waitUntil: "load" });
+      if (name === "missingPage") {
+        assert.equal(response?.status(), 404);
+      } else {
+        assert.notEqual(response?.status(), 404, "Missing page " + route);
+      }
       const hash = route.split("#")[1];
-      const view = hash?.startsWith("p-") ? "product" : hash;
+      const view =
+        name === "missingProduct"
+          ? "not-found"
+          : name === "emptySearch"
+            ? "shop"
+            : hash?.startsWith("p-")
+              ? "product"
+              : hash;
       if (view) await page.locator("#v-" + view + ".on").waitFor();
+      else if (name === "home") await page.locator("#v-home.on").waitFor();
+      else if (name === "holiday") await page.locator(".holiday-bakery").first().waitFor();
       await page.addScriptTag({ content: axe.source });
       const results = await page.evaluate(() =>
         window.axe.run({

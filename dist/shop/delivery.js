@@ -24,6 +24,10 @@ export function deliveryQuote(zone, total) {
     zone.name +
     " delivery · " +
     (fee ? money(fee) : "Free") +
-    (total < delivery.minimum ? " · " + "$" + delivery.minimum + " minimum order" : "")
+    (total < delivery.minimum
+      ? ". Local delivery has a $" +
+        delivery.minimum +
+        " minimum. Add more to your cart or choose pickup."
+      : "")
   );
 }

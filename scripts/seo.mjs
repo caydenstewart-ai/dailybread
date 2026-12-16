@@ -4,6 +4,7 @@ import { escapeHtml } from "../dist/ui.js";
 
 export const pages = {
   "index.html": { ...routeMetadata.home, path: "/" },
+  "404.html": routeMetadata["not-found"],
   "holiday-hours.html": {
     path: "/holiday-hours",
     title: "Auckland Bakery Holiday Hours & Pickup | Daily Bread",

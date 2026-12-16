@@ -114,6 +114,24 @@
       ></header
     >
     <main id="main-content" tabindex="-1">
+      <section id="page-state" class="recovery-state" hidden>
+  <p id="page-loading" role="status">Loading Daily Bread…</p>
+  <div id="page-failure" hidden>
+    <h1 id="page-failure-title" tabindex="-1">This page couldn’t load</h1>
+    <p>Check your connection, then try again.</p>
+    <div class="recovery-actions">
+      <button type="button" class="btn" id="page-retry">Try again</button>
+      <a href="/" id="page-home">Back to home</a>
+      <a href="mailto:hello@dailybread.co.nz">Email us</a>
+    </div>
+  </div>
+</section>
+<noscript>
+  <section class="recovery-state">
+    <h1>Turn on JavaScript to use this page</h1>
+    <p>Reload once it’s on, or <a href="mailto:hello@dailybread.co.nz">email us</a> for help.</p>
+  </section>
+</noscript>
       <div class="view" id="v-home">
   <section class="front"
     ><div class="front-copy"
@@ -280,6 +298,16 @@
         ><strong>Second place for doughnuts and custard squares</strong
         ><small>Read the competition results</small></a
       >
+    </div>
+  </section>
+</div>
+      <div class="view" id="v-not-found">
+  <section class="recovery-state">
+    <h1 id="missing-title">Page not found</h1>
+    <p id="missing-copy">This link may have changed. Head back to the shop or the home page.</p>
+    <div class="recovery-actions">
+      <a class="btn" href="#shop">Browse the shop</a>
+      <a href="#home">Back to home</a>
     </div>
   </section>
 </div>
@@ -693,6 +721,7 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
       <label for="delivery-postcode">Check your local delivery postcode</label>
       <input
         id="delivery-postcode"
+        aria-describedby="delivery-postcode-result"
         type="text"
         inputmode="numeric"
         pattern="[0-9]{4}"
@@ -1009,7 +1038,9 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
     ><p id="cart-catalogue-update" class="preview-label" role="status" hidden
       >The NZ$25 gift card is no longer listed.
       <a href="#p-39">Choose a current gift card value.</a></p
-    ><div id="items"></div>
+    ><p id="cart-storage-message" class="pickup-message" role="status"></p>
+    <p id="cart-quantity-message" class="quantity-feedback" role="status"></p>
+    <div id="items"></div>
     <div id="cart-options"
       ><fieldset class="methods"
         ><legend>Delivery method</legend>
@@ -1035,6 +1066,7 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
               pattern="[0-9]{4}"
               inputmode="numeric"
               maxlength="4"
+              aria-describedby="postcode-result"
               placeholder="Enter your postcode" /></label
           ><button type="submit">Check</button></form
         ><small id="postcode-result" role="status"></small
@@ -1077,10 +1109,7 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
   ></div
 >
     </main>
-    <aside id="added" hidden
-      ><span role="status"></span> <a href="#cart">View cart</a>
-      <button type="button" aria-label="Dismiss notification">×</button></aside
-    ><footer class="site-footer">
+    <footer class="site-footer">
       <div class="footer-brand"
         ><strong>DAILY BREAD</strong><p>A bakery, a deli.</p
         ><a href="mailto:hello@dailybread.co.nz">hello@dailybread.co.nz</a
@@ -1116,6 +1145,42 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
       ><p>This is a demo. No payment is taken or order placed.</p
       ><form method="dialog"><button type="submit" class="btn">Back to cart</button></form></dialog
     >
-    <script type="module" src="storefront.js"></script
-  ></body>
+    <script>
+  {
+    const state = document.querySelector("#page-state");
+    const loading = document.querySelector("#page-loading");
+    const failure = document.querySelector("#page-failure");
+    state.hidden = false;
+
+    window.addEventListener(
+      "error",
+      (event) => {
+        if (state.hidden || !failure.hidden) return;
+        if (event.target.id !== "page-module" && !event.filename?.startsWith(location.origin + "/"))
+          return;
+        loading.hidden = true;
+        failure.hidden = false;
+        document.querySelector("#page-retry").onclick = () => location.reload();
+        document.querySelector("#page-home").onclick = (click) => {
+          if (click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) return;
+          if (location.pathname !== "/" || location.search) return;
+          click.preventDefault();
+          history.replaceState(null, "", "/");
+          location.reload();
+        };
+        document.querySelector("#page-failure-title").focus();
+      },
+      true,
+    );
+    document.addEventListener(
+      "load",
+      (event) => {
+        if (event.target.id === "page-module" && failure.hidden) state.hidden = true;
+      },
+      true,
+    );
+  }
+</script>
+    <script type="module" id="page-module" src="/storefront.js"></script>
+  </body>
 </html>

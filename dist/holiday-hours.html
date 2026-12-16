@@ -28,7 +28,6 @@
     <meta name="twitter:image" content="http://127.0.0.1:4173/social-bakehouse.jpg" />
     <meta name="twitter:image:alt" content="A baker beside shelves of freshly baked loaves at Daily Bread" />
     <link rel="stylesheet" href="/bakery.css" />
-    <script type="module" src="/holiday-hours.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -69,6 +68,24 @@
       >
     </header>
     <main id="main-content" tabindex="-1">
+      <section id="page-state" class="recovery-state" hidden>
+  <p id="page-loading" role="status">Loading Daily Bread…</p>
+  <div id="page-failure" hidden>
+    <h1 id="page-failure-title" tabindex="-1">This page couldn’t load</h1>
+    <p>Check your connection, then try again.</p>
+    <div class="recovery-actions">
+      <button type="button" class="btn" id="page-retry">Try again</button>
+      <a href="/" id="page-home">Back to home</a>
+      <a href="mailto:hello@dailybread.co.nz">Email us</a>
+    </div>
+  </div>
+</section>
+<noscript>
+  <section class="recovery-state">
+    <h1>Turn on JavaScript to use this page</h1>
+    <p>Reload once it’s on, or <a href="mailto:hello@dailybread.co.nz">email us</a> for help.</p>
+  </section>
+</noscript>
       <section class="cat-page holiday-page">
         <h1>Holiday hours</h1>
         <p class="lead" id="holiday-season"></p>
@@ -114,5 +131,42 @@
       >
       <div class="footer-legal"><span>© 2026 Daily Bread</span></div>
     </footer>
+    <script>
+  {
+    const state = document.querySelector("#page-state");
+    const loading = document.querySelector("#page-loading");
+    const failure = document.querySelector("#page-failure");
+    state.hidden = false;
+
+    window.addEventListener(
+      "error",
+      (event) => {
+        if (state.hidden || !failure.hidden) return;
+        if (event.target.id !== "page-module" && !event.filename?.startsWith(location.origin + "/"))
+          return;
+        loading.hidden = true;
+        failure.hidden = false;
+        document.querySelector("#page-retry").onclick = () => location.reload();
+        document.querySelector("#page-home").onclick = (click) => {
+          if (click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) return;
+          if (location.pathname !== "/" || location.search) return;
+          click.preventDefault();
+          history.replaceState(null, "", "/");
+          location.reload();
+        };
+        document.querySelector("#page-failure-title").focus();
+      },
+      true,
+    );
+    document.addEventListener(
+      "load",
+      (event) => {
+        if (event.target.id === "page-module" && failure.hidden) state.hidden = true;
+      },
+      true,
+    );
+  }
+</script>
+    <script type="module" id="page-module" src="/holiday-hours.js"></script>
   </body>
 </html>
