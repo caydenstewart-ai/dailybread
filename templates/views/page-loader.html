@@ -1,0 +1,36 @@
+<script>
+  {
+    const state = document.querySelector("#page-state");
+    const loading = document.querySelector("#page-loading");
+    const failure = document.querySelector("#page-failure");
+    state.hidden = false;
+
+    window.addEventListener(
+      "error",
+      (event) => {
+        if (state.hidden || !failure.hidden) return;
+        if (event.target.id !== "page-module" && !event.filename?.startsWith(location.origin + "/"))
+          return;
+        loading.hidden = true;
+        failure.hidden = false;
+        document.querySelector("#page-retry").onclick = () => location.reload();
+        document.querySelector("#page-home").onclick = (click) => {
+          if (click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) return;
+          if (location.pathname !== "/" || location.search) return;
+          click.preventDefault();
+          history.replaceState(null, "", "/");
+          location.reload();
+        };
+        document.querySelector("#page-failure-title").focus();
+      },
+      true,
+    );
+    document.addEventListener(
+      "load",
+      (event) => {
+        if (event.target.id === "page-module" && failure.hidden) state.hidden = true;
+      },
+      true,
+    );
+  }
+</script>

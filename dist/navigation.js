@@ -1,13 +1,17 @@
+import { analytics } from "./analytics.js";
 import { collections, productsById } from "./catalogue.js";
-import { renderLocations } from "./content.js";
+import { activeMenu, renderContent } from "./content.js";
 import { routeMetadata, siteName } from "./data/seo.js";
 import { initHeader } from "./header.js";
-import { dismissNotice } from "./shop/notices.js";
+import { cartLines } from "./shop/cart-model.js";
+import { clearAddFeedback } from "./shop/notices.js";
 import { renderShop, showProduct } from "./shop/products.js";
 import { productUrl, query } from "./ui.js";
 
 export function initNavigation(pickup) {
   let lastShopVisit = null;
+  let lastPageVisit;
+  let displayedView;
   const nav = query("#nav");
   const description = query('meta[name="description"]');
   const closeMenu = initHeader();
@@ -16,7 +20,7 @@ export function initNavigation(pickup) {
     const restored = restore
       ? [...page.querySelectorAll(".card-link")].find((link) => link.hash === lastShopVisit.product)
       : null;
-    const heading = page.querySelector("h1, h2");
+    const heading = page.querySelector("h1") || page.querySelector("h2");
     const target = restored || heading || page;
     if (!restored) target.tabIndex = -1;
     target.focus({ preventScroll: true });
@@ -30,12 +34,13 @@ export function initNavigation(pickup) {
       return null;
     }
     if (hash.startsWith("search?")) {
-      renderShop("All", new URLSearchParams(hash.slice(7)).get("q") || "");
-      return { view: "shop", metadata: routeMetadata.search };
+      const term = new URLSearchParams(hash.slice(7)).get("q")?.trim() || "";
+      renderShop("All", term);
+      return { view: "shop", page: "search", visit: hash, metadata: routeMetadata.search };
     }
     if (Object.hasOwn(collections, hash)) {
       renderShop(collections[hash]);
-      return { view: "shop", metadata: routeMetadata[hash] ?? routeMetadata.shop };
+      return { view: "shop", page: hash, metadata: routeMetadata[hash] ?? routeMetadata.shop };
     }
     const match = /^p-(\d+)$/.exec(hash);
     if (match && productsById[Number(match[1])]) {
@@ -49,24 +54,62 @@ export function initNavigation(pickup) {
       summary.innerHTML = product.description?.[0] ?? "";
       return {
         view: "product",
+        visit: "p-" + product.id,
+        product,
         metadata: {
           title: product.name + " | " + siteName,
           description: summary.content.textContent.trim() || routeMetadata.product.description,
         },
       };
     }
-    const view = document.getElementById("v-" + hash) ? hash : "home";
-    return { view, metadata: routeMetadata[view] ?? routeMetadata.home };
+    const view = hash === "main-content" ? "home" : hash;
+    if (!["product", "not-found"].includes(view) && document.getElementById("v-" + view)) {
+      return { view, metadata: routeMetadata[view] };
+    }
+    const missingProduct = hash === "product" || hash.startsWith("p-");
+    query("#missing-title").textContent = missingProduct ? "Product not found" : "Page not found";
+    query("#missing-copy").textContent = missingProduct
+      ? "This item may have moved or left the range. See what’s in the shop today."
+      : "This link may have changed. Head back to the shop or the home page.";
+    return {
+      view: "not-found",
+      metadata: {
+        ...routeMetadata["not-found"],
+        title: missingProduct
+          ? "Product not found | " + siteName
+          : routeMetadata["not-found"].title,
+      },
+    };
+  }
+
+  function trackVisit() {
+    const current = displayedView;
+    if (!current) return;
+    const { view } = current;
+    const page = current.page ?? view;
+    const visit = current.visit ?? page;
+    if (lastPageVisit === visit) return;
+    lastPageVisit = visit;
+    analytics.pageView(page, current.product?.id);
+    if (current.product) analytics.productView(current.product);
+    if (view === "cart") analytics.cartView(cartLines());
+    if (view === "menu") analytics.menuView(activeMenu());
   }
 
   function route({ focus = false } = {}) {
     const current = currentView();
     if (!current) return;
     const { view, metadata } = current;
+    if (view === "home") {
+      const hero = query("#home-hero");
+      hero.before(hero.content);
+    }
+    renderContent(view);
     document.title = metadata.title;
     if (description) description.content = metadata.description;
     for (const page of document.querySelectorAll(".view"))
       page.classList.toggle("on", page.id === "v-" + view);
+    document.documentElement.classList.remove("home-entry", "catering-entry", "shop-entry");
     for (const link of nav.querySelectorAll('a[href^="#"]')) {
       const current = link.hash === location.hash;
       link.classList.toggle("on", current);
@@ -77,7 +120,8 @@ export function initNavigation(pickup) {
     scrollTo({ top: restore ? lastShopVisit.top : 0, behavior: "instant" });
     if (focus) focusPage(document.getElementById("v-" + view), restore);
     if (view !== "product") lastShopVisit = null;
-    if (view === "locations") renderLocations();
+    displayedView = current;
+    trackVisit();
   }
 
   query("#v-shop").addEventListener(
@@ -104,15 +148,23 @@ export function initNavigation(pickup) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented)
       return;
     const link = event.target.closest('a[href^="#"]');
-    if (!link || link.hash !== location.hash || /^#p-\d+$/.test(link.hash)) return;
+    if (!link || link.hash !== location.hash) return;
     event.preventDefault();
-    route({ focus: true });
+    if (/^#p-\d+$/.test(link.hash)) {
+      scrollTo({ top: 0, behavior: "instant" });
+      focusPage(query("#v-product"), false);
+    } else route({ focus: true });
   });
   window.addEventListener("hashchange", () => {
     closeMenu();
     route({ focus: true });
-    dismissNotice();
+    clearAddFeedback();
     pickup.onRouteChange();
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    lastPageVisit = undefined;
+    trackVisit();
   });
   route();
   pickup.mountPickup();

@@ -1,17 +1,16 @@
+import { analytics } from "./analytics.js";
 import { bakeryCalendar } from "./bakery-calendar.js";
 import { schedule } from "./bakery-schedule.js";
 import { directionsUrl } from "./ui.js";
 import { cartLines, cartPickupDates } from "./shop/cart-model.js";
 import { cartMethod, updateEstimate } from "./shop/cart-view.js";
 import { deliveryDates } from "./shop/delivery.js";
-import { closePickupReview } from "./shop/review.js";
+import { closeFulfilmentReview } from "./shop/review.js";
 
 export function initPickup() {
   const bakery = document.querySelector("#bakery");
   const pickupDay = document.querySelector("#pickup-day");
   const pickupStorageKey = "dailybread-demo-pickup";
-  for (const name of Object.keys(schedule.locations))
-    bakery.add(new Option(name === "Federal St" ? "Federal St · Mon–Fri" : name, name));
 
   const shortDate = new Intl.DateTimeFormat("en-NZ", {
     timeZone: "UTC",
@@ -41,19 +40,61 @@ export function initPickup() {
     if (dates.includes(selected)) field.value = selected;
   }
 
-  // Delivery and nationwide dispatch do not depend on any bakery's walk-in schedule.
-  function fillDeliveryDates(select, now = bakeryCalendar.aucklandNow()) {
-    for (const date of deliveryDates(now)) select.add(new Option(dateText(date), date));
-  }
+  // Delivery and nationwide dispatch use their own calendar.
   const fulfilmentDates = {};
   for (const method of ["local", "shipping"]) {
     const label = document.createElement("label");
+    const dateType = method === "local" ? "delivery" : "dispatch";
     label.textContent = method === "local" ? "Local delivery date" : "Nationwide dispatch date";
     const select = document.createElement("select");
-    fillDeliveryDates(select);
+    const feedback = document.createElement("p");
+    feedback.className = "pickup-message quantity-feedback";
+    feedback.id = method + "-date-feedback";
+    feedback.setAttribute("role", "status");
+    select.setAttribute("aria-describedby", feedback.id);
+    const dateChoice = {
+      select,
+      feedback,
+      prompt: "Choose a " + dateType + " date",
+      edited: false,
+    };
+    select.addEventListener("change", () => {
+      dateChoice.edited = true;
+      feedback.textContent = "";
+      select.removeAttribute("aria-invalid");
+    });
     label.append(select);
-    document.querySelector('[data-method="' + method + '"]').append(label);
-    fulfilmentDates[method] = select;
+    const panel = document.querySelector('[data-method="' + method + '"]');
+    panel.append(label, feedback);
+    fulfilmentDates[method] = dateChoice;
+  }
+
+  function refreshDeliveryDates(now) {
+    const dates = deliveryDates(now);
+    const activeMethod = cartMethod();
+    for (const [method, { select, feedback, prompt, edited }] of Object.entries(fulfilmentDates)) {
+      const previous = select.value;
+      const stale = (edited || activeMethod === method) && previous && !dates.includes(previous);
+      const needsChoice = Boolean(stale || (select.options.length && !previous));
+      const options = dates.map((date) => new Option(dateText(date), date));
+      if (needsChoice || !dates.length)
+        options.unshift(new Option(dates.length ? prompt : "No dates available", ""));
+      select.replaceChildren(...options);
+      select.disabled = !dates.length;
+      if (dates.includes(previous)) select.value = previous;
+      if (!dates.length) {
+        feedback.textContent = "There are no dates available. Try another delivery method.";
+      } else if (stale) {
+        feedback.textContent = "That date is no longer available. " + prompt + ".";
+        select.setAttribute("aria-invalid", "true");
+        if (closeFulfilmentReview(method)) select.focus();
+      } else if (!previous && feedback.textContent.startsWith("There are no dates")) {
+        feedback.textContent = prompt + ".";
+      }
+      if (!dates.length && closeFulfilmentReview(method)) {
+        document.querySelector('[name="method"]:checked').focus();
+      }
+    }
   }
   const pickupPanel = document.querySelector('[data-method="pickup"]');
   const editor = pickupPanel.querySelector(".pickup-fields");
@@ -121,7 +162,7 @@ export function initPickup() {
         localStorage.removeItem(pickupStorageKey);
       }
     } catch {
-      // Keep the selection in this tab when browser storage is unavailable.
+      storageNotice = "Your pickup is only saved in this tab. Keep this page open.";
     }
   }
 
@@ -176,6 +217,8 @@ export function initPickup() {
         directions.textContent = "Directions";
         directions.target = "_blank";
         directions.rel = "noopener";
+        directions.dataset.directionsLocation = summaryBakery;
+        directions.dataset.directionsSource = "cart";
         savedPickup.append(summary, document.createElement("br"), street + " · ", directions);
       }
     }
@@ -183,22 +226,23 @@ export function initPickup() {
     controls.hidden = !draft;
     editPickup.hidden = !complete || Boolean(draft);
     editor.hidden = complete && !draft;
-    const feedback = invalidated || storageNotice;
+    const feedback =
+      invalidated ||
+      storageNotice ||
+      (bakery.value && pickupDay.disabled
+        ? "No pickup dates at this bakery. Choose another bakery."
+        : "");
     if (message.textContent !== feedback) message.textContent = feedback;
     message.hidden = !feedback;
   }
 
   const pickupHints = [...document.querySelectorAll(".earliest")].map((container) => {
-    const date = document.createElement("span");
-    date.setAttribute("aria-live", "polite");
-    const label = document.createElement("label");
-    label.textContent = "Check your bakery ";
-    const select = bakery.cloneNode(true);
-    select.removeAttribute("id");
-    label.append(select);
-    container.replaceChildren(date, label);
+    const date = container.querySelector("span");
+    const select = container.querySelector("select");
+    select.disabled = false;
     select.addEventListener("change", () => {
       hintBakery = select.value;
+      analytics.selectBakery(hintBakery, "availability_hint");
       updatePickupHints();
     });
     return { date, select };
@@ -272,16 +316,11 @@ export function initPickup() {
     populateDates(pickupDay, bakery.value, stale ? "" : requestedDate, now);
     if (stale || (savedIssue && !pickupDay.value)) {
       invalidated = (stale || savedIssue) + " Choose another pickup date.";
-      if (closePickupReview() && location.hash === "#cart" && !pickupDay.disabled) {
+      if (closeFulfilmentReview("pickup") && location.hash === "#cart" && !pickupDay.disabled) {
         pickupDay.focus();
       }
     }
-    for (const select of Object.values(fulfilmentDates)) {
-      const value = select.value;
-      select.replaceChildren();
-      fillDeliveryDates(select, now);
-      if ([...select.options].some((option) => option.value === value)) select.value = value;
-    }
+    refreshDeliveryDates(now);
     syncPickup(now);
     return now;
   }
@@ -290,11 +329,13 @@ export function initPickup() {
     if (!draft) return;
     const { bakery: name, date } = draft;
     draft = null;
+    invalidated = "";
     bakery.value = name;
     refreshDates(date);
   }
 
   function changeBakery() {
+    analytics.selectBakery(bakery.value, "cart");
     invalidated = "";
     if (!draft) {
       pickupDay.value = "";
@@ -315,10 +356,7 @@ export function initPickup() {
   savePickup.onclick = () => {
     refreshDates();
     if (!bakery.value || !pickupDay.value) {
-      const field = bakery.value && !pickupDay.disabled ? pickupDay : bakery;
-      field.required = true;
-      field.focus();
-      field.reportValidity();
+      showMissingPickup();
       return;
     }
     draft = null;
@@ -340,6 +378,7 @@ export function initPickup() {
   });
 
   productBakery.addEventListener("change", () => {
+    analytics.selectBakery(productBakery.value, "product");
     productPickupChanged = true;
     productPickupIssue = "";
     productDay.value = "";
@@ -440,7 +479,7 @@ export function initPickup() {
     invalidated = "";
     storageNotice = "Pickup changed in another tab. Check the saved bakery and date.";
     bakery.value = incoming.bakery;
-    const reviewClosed = closePickupReview();
+    const reviewClosed = closeFulfilmentReview("pickup");
     clock = refreshDates(incoming.date);
     if ((reviewClosed || editorHadFocus) && location.hash === "#cart" && !pickupPanel.hidden) {
       (editPickup.hidden ? bakery : editPickup).focus();
@@ -466,23 +505,48 @@ export function initPickup() {
     const now = bakeryCalendar.aucklandNow();
     if (now.date !== clock.date || now.time !== clock.time) clock = refreshDates();
   }
-  setInterval(updateClock, 1000);
-  window.addEventListener("focus", updateClock);
-  window.addEventListener("pageshow", updateClock);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) updateClock();
-  });
+  let clockTimer;
+  function scheduleClockUpdate() {
+    clearTimeout(clockTimer);
+    if (document.hidden) return;
+    updateClock();
+    // The Auckland calendar uses minute precision, including the noon cutoff.
+    clockTimer = setTimeout(scheduleClockUpdate, 60_000 - (Date.now() % 60_000));
+  }
+  scheduleClockUpdate();
+  window.addEventListener("focus", scheduleClockUpdate);
+  window.addEventListener("pageshow", scheduleClockUpdate);
+  document.addEventListener("visibilitychange", scheduleClockUpdate);
+
+  function showMissingPickup() {
+    if (!bakery.value) invalidated = "Choose a bakery for pickup.";
+    else if (!pickupDay.disabled && !invalidated) invalidated = "Choose a pickup date.";
+    showPickupSummary();
+    (bakery.value && !pickupDay.disabled ? pickupDay : bakery).focus();
+  }
 
   function validate() {
     if (draft) {
+      invalidated = "Save or cancel your changes before reviewing your order.";
+      showPickupSummary();
       savePickup.focus();
       return false;
     }
     if (bakery.value && pickupDay.value) return true;
-    const field = bakery.value && !pickupDay.disabled ? pickupDay : bakery;
-    field.required = true;
-    field.focus();
-    field.reportValidity();
+    showMissingPickup();
+    return false;
+  }
+
+  function validateDeliveryDate(method) {
+    const { select, feedback, prompt } = fulfilmentDates[method];
+    if (select.value) return true;
+    if (select.disabled) {
+      document.querySelector('[name="method"]:checked').focus();
+    } else {
+      feedback.textContent ||= prompt + ".";
+      select.setAttribute("aria-invalid", "true");
+      select.focus();
+    }
     return false;
   }
 
@@ -494,7 +558,8 @@ export function initPickup() {
     onRouteChange,
     refreshDates,
     validate,
+    validateDeliveryDate,
     describe: () => pickupDescription(bakery.value, pickupDay.value),
-    deliveryDateLabel: (method) => fulfilmentDates[method].selectedOptions[0].textContent,
+    deliveryDateLabel: (method) => fulfilmentDates[method].select.selectedOptions[0].textContent,
   };
 }

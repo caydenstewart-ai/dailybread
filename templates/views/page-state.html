@@ -1,0 +1,18 @@
+<section id="page-state" class="recovery-state" hidden>
+  <p id="page-loading" role="status">Loading Daily Bread…</p>
+  <div id="page-failure" hidden>
+    <h1 id="page-failure-title" tabindex="-1">This page couldn’t load</h1>
+    <p>Check your connection, then try again.</p>
+    <div class="recovery-actions">
+      <button type="button" class="btn" id="page-retry">Try again</button>
+      <a href="/" id="page-home">Back to home</a>
+      <a href="mailto:{{contact.general}}">Email us</a>
+    </div>
+  </div>
+</section>
+<noscript>
+  <section class="recovery-state">
+    <h1>Turn on JavaScript to use this page</h1>
+    <p>Reload once it’s on, or <a href="mailto:{{contact.general}}">email us</a> for help.</p>
+  </section>
+</noscript>

@@ -1,20 +1,24 @@
+import { analytics } from "./analytics.js";
 import { bakeryCalendar } from "./bakery-calendar.js";
 import { schedule } from "./bakery-schedule.js";
 import { productsById } from "./catalogue.js";
 import { delivery, gallery, holidayDelivery } from "./data/business.js";
 import { faqSections } from "./data/faq.js";
 import { cafeMenus } from "./data/menus.js";
+import { initCatering } from "./home-and-catering.js";
+import { photoAttributes } from "./photos.js";
 import { findZone } from "./shop/delivery.js";
 import { directionsUrl, escapeHtml, money, query } from "./ui.js";
 
 let menuKey = "b";
+export const activeMenu = () => menuKey;
 
 function showMenu() {
   const { kitchenHours, sections } = cafeMenus[menuKey];
   query("#mtabs").innerHTML = Object.entries(cafeMenus)
     .map(
       ([key, menu]) =>
-        `<button class="chip ${key === menuKey ? "on" : ""}" data-menu="${key}">${escapeHtml(menu.name)}</button>`,
+        `<button class="chip ${key === menuKey ? "on" : ""}" data-menu="${key}" aria-pressed="${key === menuKey}">${escapeHtml(menu.name)}</button>`,
     )
     .join("");
   query("#mkt").textContent = kitchenHours;
@@ -22,7 +26,7 @@ function showMenu() {
     .filter(([, location]) => location.menu === menuKey)
     .map(
       ([name, { address }]) =>
-        `<li><strong>${escapeHtml(name)}</strong> · ${escapeHtml(address)} · <a href="${directionsUrl(address)}" target="_blank" rel="noopener" aria-label="Directions to ${escapeHtml(name)}">Directions</a></li>`,
+        `<li><strong>${escapeHtml(name)}</strong> · ${escapeHtml(address)} · <a href="${directionsUrl(address)}" target="_blank" rel="noopener" data-directions-location="${escapeHtml(name)}" data-directions-source="menu" aria-label="Directions to ${escapeHtml(name)}">Directions</a></li>`,
     )
     .join("");
   query("#mbody").innerHTML =
@@ -55,7 +59,7 @@ export function renderLocations(now = new Date()) {
       return `<article class="bakery-location"><h3>${name}</h3><strong>Walk-in today · ${escapeHtml(today)}</strong>
       <span>Online pickup hours · ${escapeHtml(pickup)}</span>
       <address>${escapeHtml(address)}</address>${note ? `<p>${note}</p>` : ""}
-      <div class="location-actions"><a href="${directionsUrl(address)}" target="_blank" rel="noopener" aria-label="Directions to ${name}">Directions</a>
+      <div class="location-actions"><a href="${directionsUrl(address)}" target="_blank" rel="noopener" data-directions-location="${name}" data-directions-source="locations" aria-label="Directions to ${name}">Directions</a>
       ${menu ? `<a href="#menu" data-menu="${menu}" aria-label="View menu for ${name}">View menu</a>` : ""}<a href="/holiday-hours#${escapeHtml(anchor)}" aria-label="Holiday hours for ${name}">Holiday hours</a></div></article>`;
     })
     .join("");
@@ -98,8 +102,15 @@ function initDeliveryInformation() {
   const result = query("#delivery-postcode-result");
   const alternative = query("#delivery-pickup-alternative");
   postcode.addEventListener("input", () => {
+    postcode.removeAttribute("aria-invalid");
     result.textContent = "";
     alternative.hidden = true;
+  });
+  postcode.addEventListener("invalid", () => {
+    postcode.setAttribute("aria-invalid", "true");
+    result.textContent = "Enter a four-digit NZ postcode.";
+    alternative.hidden = true;
+    analytics.deliveryFailure("invalid_postcode", "delivery_page");
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -108,6 +119,7 @@ function initDeliveryInformation() {
       ? `${zone.name} local delivery costs ${money(zone.fee)}. Minimum order ${money(delivery.minimum)}. Free on orders over ${money(delivery.freeAbove)}.`
       : "This postcode is outside our local delivery area.";
     alternative.hidden = Boolean(zone);
+    if (!zone) analytics.deliveryFailure("out_of_area", "delivery_page");
   });
 }
 
@@ -115,9 +127,26 @@ export function initContent() {
   query("#footer-locations").innerHTML = Object.entries(schedule.locations)
     .map(
       ([name, { address }]) =>
-        `<a href="${directionsUrl(address)}" target="_blank" rel="noopener"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(address)}</span><span>${escapeHtml(bakeryCalendar.regularHours(name))}</span></a>`,
+        `<a href="${directionsUrl(address)}" target="_blank" rel="noopener" data-directions-location="${escapeHtml(name)}" data-directions-source="footer"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(address)}</span><span>${escapeHtml(bakeryCalendar.regularHours(name))}</span></a>`,
     )
     .join("");
+  document.addEventListener("click", (event) => {
+    const control = event.target.closest("[data-menu]");
+    const menu = control?.dataset.menu;
+    if (!Object.hasOwn(cafeMenus, menu) || menu === menuKey) return;
+    menuKey = menu;
+    if (query("#v-menu").classList.contains("on")) {
+      showMenu();
+      if (control.matches("button")) query(`#mtabs [data-menu="${menu}"]`).focus();
+      analytics.menuView(menu);
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && query("#v-locations").classList.contains("on")) renderLocations();
+  });
+}
+
+function renderFaq() {
   query("#faqb").innerHTML = faqSections
     .map(
       ([section, entries]) =>
@@ -131,22 +160,32 @@ export function initContent() {
         "</div>",
     )
     .join("");
+}
+
+function renderBreadGallery() {
   query("#strip2").innerHTML = gallery.bread
     .map(([id, photo]) => {
       const { name, images } = productsById[id];
-      return `<img loading="lazy" src="${escapeHtml(images[photo])}" alt="${escapeHtml(name)}">`;
+      return `<img loading="lazy" decoding="async" ${photoAttributes(images[photo], "(max-width: 760px) 180px, 240px")} alt="${escapeHtml(name)}">`;
     })
     .join("");
-  initDeliveryInformation();
-  renderLocations();
-  showMenu();
-  document.addEventListener("click", (event) => {
-    const menu = event.target.closest("[data-menu]")?.dataset.menu;
-    if (!menu) return;
-    menuKey = menu;
-    showMenu();
-  });
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) renderLocations();
-  });
+}
+
+const firstVisit = new Map([
+  ["about", renderBreadGallery],
+  ["catering", initCatering],
+  ["delivery", initDeliveryInformation],
+  ["faq", renderFaq],
+]);
+
+export function renderContent(view) {
+  if (view === "locations") renderLocations();
+  if (view === "menu") showMenu();
+  firstVisit.get(view)?.();
+  firstVisit.delete(view);
+  const image = document.getElementById("v-" + view)?.querySelector(".cat-intro .cph");
+  if (image?.loading === "lazy") {
+    image.fetchPriority = "high";
+    image.loading = "eager";
+  }
 }

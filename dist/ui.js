@@ -14,3 +14,11 @@ export function directionsUrl(address) {
 }
 
 export const productUrl = (id) => "#p-" + id;
+
+export function normalizeSearch(value) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}

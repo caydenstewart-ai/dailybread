@@ -1,14 +1,16 @@
+import { initAnalyticsLinks } from "./analytics.js";
 import { initContent } from "./content.js";
-import { initCatering, initSeasonalCarousel } from "./home-and-catering.js";
+import { initSeasonalCarousel } from "./home-and-catering.js";
 import { initNavigation } from "./navigation.js";
 import { initPickup } from "./pickup.js";
 import { connectPickup, initCart, updateEstimate } from "./shop/cart-view.js";
-import { initNotices } from "./shop/notices.js";
+import { initPhotoFallbacks } from "./photo-fallbacks.js";
 import { initProducts } from "./shop/products.js";
 import { initReview } from "./shop/review.js";
 import { initSearch } from "./shop/search.js";
 
-initNotices();
+initAnalyticsLinks();
+initPhotoFallbacks();
 initContent();
 initCart();
 const pickup = initPickup();
@@ -18,5 +20,4 @@ initReview(pickup);
 initProducts(pickup);
 initSearch();
 initNavigation(pickup);
-initCatering();
 initSeasonalCarousel();

@@ -37,10 +37,15 @@ const datesOf = async (date) =>
     await date.locator("option").evaluateAll((options) => options.map((option) => option.value))
   ).filter(Boolean);
 const review = (page) => page.getByRole("button", { name: "Review order · demo" });
+const addProduct = (page) =>
+  page.locator("#pd").getByRole("button", { name: "Add to cart", exact: true });
+const shopLink = (page) => page.locator("main").getByRole("link", { name: "Browse the shop" });
+const postcodeField = (page) => page.getByRole("textbox", { name: "Delivery postcode" });
 
 test("browser metadata follows storefront navigation and keeps the share URL on the home document", () =>
   journey(viewports[1], async (page, origin) => {
     await page.goto(origin + "/#locations");
+    await page.locator("#v-locations.on").waitFor();
     const description = page.locator('meta[name="description"]');
     const canonical = page.locator('link[rel="canonical"]');
     const homeUrl = await canonical.getAttribute("href");
@@ -59,8 +64,8 @@ test("browser metadata follows storefront navigation and keeps the share URL on 
     await page.locator("#v-locations.on").waitFor();
     assert.equal(await page.title(), "Auckland Bakery Locations & Opening Hours | Daily Bread");
     await page.goto(origin + "/#unknown-route");
-    await page.locator("#v-home.on").waitFor();
-    assert.equal(await page.title(), "Daily Bread | Auckland Bakery & Deli");
+    await page.getByRole("heading", { name: "Page not found" }).waitFor();
+    assert.equal(await page.title(), "Page not found | Daily Bread");
 
     const holiday = await page.request.get(origin + "/holiday-hours");
     assert.ok(holiday.ok());
@@ -85,7 +90,9 @@ async function addRewena(page, origin, quantity = 1) {
   for (let count = 1; count < quantity; count++) {
     await page.getByRole("button", { name: "Increase product quantity" }).click();
   }
-  await page.getByLabel("Slicing").selectOption({ label: "Toast slice · $13.00" });
+  await page
+    .getByRole("combobox", { name: /^slicing$/i })
+    .selectOption({ label: "Toast slice · $13.00" });
   await page.getByRole("button", { name: "Add to cart", exact: true }).click();
   await cart(page).click();
   await page.getByRole("heading", { name: "Your cart" }).waitFor();
@@ -205,6 +212,12 @@ for (const [width, height] of layoutSizes) {
           await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
           route + " overflow",
         );
+        if (route.endsWith("#cart")) {
+          const photo = page.locator(".cart-photo img");
+          await photo.waitFor();
+          const { width, height } = await photo.boundingBox();
+          assert.equal(height, width, "Cart photo must stay square");
+        }
       }
     }));
 }
@@ -212,7 +225,7 @@ for (const [width, height] of layoutSizes) {
 test("browsing a product pickup date preserves both variants and the saved cart date", () =>
   journey(viewports[1], async (page, origin) => {
     await page.goto(origin + "/#p-3");
-    const slicing = page.getByLabel("Slicing");
+    const slicing = page.getByRole("combobox", { name: /^slicing$/i });
     const add = page.getByRole("button", { name: "Add to cart", exact: true });
     for (const label of ["Toast slice · $13.00", "Sandwich slice · $13.00"]) {
       await slicing.selectOption({ label });
@@ -261,7 +274,7 @@ test("an incompatible preorder asks for a pickup change before adding anything",
     await pickupDate(page).selectOption("2026-12-19");
     await page.goto(origin + "/#p-46");
     await page.getByRole("button", { name: "Add preorder to cart" }).click();
-    const conflict = page.locator("#product-pickup-conflict");
+    const conflict = page.locator("#pd .add-feedback");
     assert.match(await conflict.innerText(), /unavailable on your saved pickup date/);
     await conflict.getByRole("link", { name: "View cart" }).click();
     await page.getByText(/Pickup at New Lynn · Sat, 19 December/).waitFor();
@@ -336,7 +349,9 @@ test("removing pickup-only items restores delivery and keeps both slicing varian
   journey(viewports[0], async (page, origin) => {
     await addRewena(page, origin);
     await page.goto(origin + "/#p-3");
-    await page.getByLabel("Slicing").selectOption({ label: "Sandwich slice · $13.00" });
+    await page
+      .getByRole("combobox", { name: /^slicing$/i })
+      .selectOption({ label: "Sandwich slice · $13.00" });
     await page.getByRole("button", { name: "Add to cart", exact: true }).click();
     await page.goto(origin + "/#p-46");
     await page.getByRole("button", { name: "Add preorder to cart" }).click();
@@ -402,7 +417,7 @@ test("a preorder cannot silently turn an existing delivery cart into pickup", ()
     await page.getByRole("radio", { name: "Local delivery" }).check();
     await page.goto(origin + "/#p-46");
     await page.getByRole("button", { name: "Add preorder to cart" }).click();
-    const conflict = page.locator("#product-pickup-conflict");
+    const conflict = page.locator("#pd .add-feedback");
     assert.match(await conflict.innerText(), /This preorder is pickup only/);
     await conflict.getByRole("link", { name: "View cart" }).click();
     assert.equal(await page.getByRole("radio", { name: "Local delivery" }).isChecked(), true);
@@ -422,7 +437,9 @@ test("keyboard users can reach the main content and review a pickup order", () =
       await page.evaluate(() => document.activeElement.textContent.trim()),
       "Rēwena sourdough",
     );
-    await page.getByLabel("Slicing").selectOption({ label: "Toast slice · $13.00" });
+    await page
+      .getByRole("combobox", { name: /^slicing$/i })
+      .selectOption({ label: "Toast slice · $13.00" });
     await page.getByRole("button", { name: "Add to cart", exact: true }).press("Enter");
     await cart(page).press("Enter");
     await page.getByRole("heading", { name: "Your cart" }).waitFor();
@@ -448,15 +465,13 @@ test("responsive homepage photography stays in the original desktop grid and mob
     const desktopCopy = await copy.boundingBox();
     assert.ok(desktopPhoto.x >= desktopCopy.x + desktopCopy.width - 1);
     assert.ok(desktopPhoto.y <= desktopCopy.y + 1);
-    assert.match(await photo.evaluate((img) => img.currentSrc), /\.webp$/);
+    assert.match(await photo.evaluate((img) => img.currentSrc), /\.(?:avif|webp)$/);
     await page.setViewportSize({ width: 390, height: 844 });
     const mobilePhoto = await photo.boundingBox();
     const mobileCopy = await copy.boundingBox();
     assert.ok(mobilePhoto.y >= mobileCopy.y + mobileCopy.height - 1);
     assert.equal(Math.round(mobilePhoto.width), 390);
   }));
-<<<<<<< Updated upstream
-=======
 
 for (const viewport of viewports) {
   test(`${viewport.name} recovers from missing paths, broken product links and empty searches`, () =>
@@ -775,4 +790,3 @@ test("a direct product visit defers the home hero and still loads it on return",
     await page.locator(".front-photo img").evaluate((photo) => photo.decode());
     assert.equal(heroRequests.length, 1);
   }));
->>>>>>> Stashed changes

@@ -1,45 +1,19 @@
-import { query } from "../ui.js";
-
-let dismissTimer;
-let toastTimer;
-let added;
-let toast;
-
-export function dismissNotice() {
-  clearTimeout(dismissTimer);
-  added.hidden = true;
+export function addFeedback() {
+  return '<div class="add-feedback"><p role="status"></p><a href="#cart" hidden>View cart</a><a href="#shop" hidden>Browse the shop</a></div>';
 }
 
-function scheduleDismissal() {
-  clearTimeout(dismissTimer);
-  if (!added.hidden && !added.matches(":hover, :focus-within")) {
-    dismissTimer = setTimeout(dismissNotice, 5000);
+export function showAddFeedback(button, message, destination = "") {
+  const feedback = button.nextElementSibling;
+  feedback.querySelector("p").textContent = message;
+  for (const link of feedback.querySelectorAll("a")) {
+    link.hidden = link.hash !== destination;
   }
 }
 
-export function showCartNotice(name) {
-  added.hidden = false;
-  added.querySelector("span").textContent = name + " added to cart.";
-  scheduleDismissal();
-}
-
-export function showToast(message) {
-  toast.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 3600);
-}
-
-export function initNotices() {
-  added = query("#added");
-  toast = document.createElement("div");
-  toast.className = "site-toast";
-  toast.setAttribute("role", "status");
-  toast.setAttribute("aria-live", "polite");
-  document.body.append(toast);
-  added.querySelector("button").onclick = dismissNotice;
-  added.addEventListener("pointerenter", () => clearTimeout(dismissTimer));
-  added.addEventListener("pointerleave", scheduleDismissal);
-  added.addEventListener("focusin", () => clearTimeout(dismissTimer));
-  added.addEventListener("focusout", () => queueMicrotask(scheduleDismissal));
+export function clearAddFeedback() {
+  for (const feedback of document.querySelectorAll(".add-feedback")) {
+    if (feedback.contains(document.activeElement)) continue;
+    feedback.querySelector("p").textContent = "";
+    for (const link of feedback.querySelectorAll("a")) link.hidden = true;
+  }
 }

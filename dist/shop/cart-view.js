@@ -1,4 +1,7 @@
+import { analytics } from "../analytics.js";
 import { delivery } from "../data/business.js";
+import { missingPhoto } from "../photo-fallbacks.js";
+import { photoAttributes } from "../photos.js";
 import { escapeHtml, money, query } from "../ui.js";
 import {
   adjustQuantity,
@@ -69,11 +72,18 @@ export function updateEstimate(total = totalFor(), entries = cartLines()) {
   query("#delivery-cost").innerHTML = priced
     ? `<div class="sheet-sub"><span>Local delivery</span><span>${money(fee)}</span></div><div class="sheet-sub"><strong>Estimated total</strong><strong>${money(total + fee)}</strong></div>`
     : "";
+  let deliveryNote = "Check your postcode for delivery.";
+  if (checkedPostcode) {
+    if (!zone) deliveryNote = `Local delivery unavailable for ${checkedPostcode}.`;
+    else if (!priced)
+      deliveryNote = `Local delivery to ${checkedPostcode} has a $${delivery.minimum} minimum.`;
+    else deliveryNote = `Includes delivery to ${checkedPostcode}.`;
+  }
   const taxNotes = {
     digital: "Gift card by email.",
     pickup: "Tax included. Free store pickup.",
     shipping: "Tax included. Shipping calculated at checkout.",
-    local: priced ? "Tax included." : "Tax included. Check your postcode for delivery.",
+    local: "Tax included. " + deliveryNote,
   };
   query("#tax-note").textContent = taxNotes[method];
   query("#notes-label").textContent = method === "pickup" ? "Pickup notes" : "Order notes";
@@ -84,12 +94,17 @@ export function updateEstimate(total = totalFor(), entries = cartLines()) {
 function renderLine({ key, product, label, price, quantity }) {
   const name = escapeHtml(product.name);
   const photo = product.images?.[0];
+  const nameId = "cart-name-" + key;
+  const variantId = "cart-variant-" + key;
+  const description = label ? nameId + " " + variantId : nameId;
   const edit =
     product.options?.length > 1
-      ? `<button class="variant-edit" type="button" data-action="variant">Edit</button>`
+      ? `<button class="variant-edit" type="button" data-action="variant" aria-describedby="${description}">Edit</button>`
       : "";
-  const variant = label ? `<small>${escapeHtml(label)} ${edit}</small>` : "";
-  return `<div class="ci" data-cart-line="${key}"><div class="cart-photo">${photo ? `<img src="${escapeHtml(photo)}" alt="">` : ""}</div><div class="cart-product"><strong>${name}</strong>${variant}<button data-action="remove" class="remove-item" aria-label="Remove ${name} from cart" title="Remove from cart"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7"/></svg></button></div><div class="sheet-qty"><button ${quantity === 1 ? "disabled" : ""} aria-label="Decrease quantity" data-action="decrease">−</button><span>${quantity}</span><button aria-label="Increase quantity" data-action="increase">+</button></div><strong class="line-price">${money(price * quantity)}</strong></div>`;
+  const variant = label
+    ? `<small><span id="${variantId}">${escapeHtml(label)}</span> ${edit}</small>`
+    : "";
+  return `<div class="ci" data-cart-line="${key}"><div class="cart-photo">${photo ? `<img loading="lazy" decoding="async" ${photoAttributes(photo, "(max-width: 760px) 62px, 100px")} alt="">` : missingPhoto(true)}</div><div class="cart-product"><strong id="${nameId}">${name}</strong>${variant}<button data-action="remove" class="remove-item" aria-label="Remove ${name} from cart" title="Remove from cart"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7"/></svg></button></div><div class="sheet-qty"><button ${quantity === 1 ? "disabled" : ""} aria-label="Decrease quantity" aria-describedby="${description}" data-action="decrease">−</button><span>${quantity}</span><button aria-label="Increase quantity" aria-describedby="${description}" data-action="increase">+</button></div><strong class="line-price">${money(price * quantity)}</strong></div>`;
 }
 
 export function renderCart({ fromStorage = false } = {}) {
@@ -98,21 +113,44 @@ export function renderCart({ fromStorage = false } = {}) {
   const count = entries.reduce((quantity, line) => quantity + line.quantity, 0);
   query("#items").innerHTML =
     entries.map(renderLine).join("") ||
-    '<div class="cart-empty"><p>Your cart is empty.</p><a href="#shop">Explore the shop →</a></div>';
+    '<div class="cart-empty recovery-state"><h2>Your cart is empty.</h2><p>Find sourdough, pastries and more in the shop.</p><a class="btn" href="#shop">Browse the shop</a></div>';
+  const heading = query(".sheet-head");
+  for (const column of heading.querySelectorAll("span")) column.hidden = !count;
   query("#cart-options").hidden = !count;
   updateEstimate(total, entries);
   query("#n").textContent = count;
   query("#tot").textContent = money(total);
-  const zone = findZone(checkedPostcode);
-  query("#postcode-result").textContent = checkedPostcode ? deliveryQuote(zone, total) : "";
-  query("#postcode-pickup").hidden = !checkedPostcode || Boolean(zone);
+  updatePostcodeResult(total);
   query("#fd").textContent =
     `Local delivery from $${delivery.zones[0].fee}. Minimum order $${delivery.minimum}. Free over $${delivery.freeAbove}.`;
   onCartChange({ fromStorage });
-  if (!fromStorage) saveCart();
+  if (fromStorage) return true;
+  const saved = saveCart();
+  const message = saved ? "" : "Your cart is only saved in this tab. Keep this page open.";
+  const status = query("#cart-storage-message");
+  if (status.textContent !== message) status.textContent = message;
+  return saved;
 }
 
-function editVariant(button, { key, product, variant }) {
+function updatePostcodeResult(total = totalFor()) {
+  const zone = findZone(checkedPostcode);
+  const message = checkedPostcode
+    ? deliveryQuote(zone, total)
+    : query("#postcode-form input").hasAttribute("aria-invalid")
+      ? "Enter a four-digit NZ postcode."
+      : "";
+  const status = query("#postcode-result");
+  if (status.textContent !== message) status.textContent = message;
+  query("#postcode-pickup").hidden =
+    !checkedPostcode || (Boolean(zone) && total >= delivery.minimum);
+}
+
+function clearQuantityFeedback() {
+  query("#cart-quantity-message").textContent = "";
+}
+
+function editVariant(button, line) {
+  const { key, product, variant } = line;
   const form = document.createElement("form");
   const select = document.createElement("select");
   select.setAttribute("aria-label", "Option for " + product.name);
@@ -132,7 +170,9 @@ function editVariant(button, { key, product, variant }) {
   cancel.type = "button";
   cancel.textContent = "Cancel";
   form.className = "cart-variant-form";
-  form.append(select, save, cancel);
+  const feedback = document.createElement("small");
+  feedback.setAttribute("role", "status");
+  form.append(select, save, cancel, feedback);
   button.after(form);
   button.hidden = true;
   select.focus();
@@ -144,8 +184,17 @@ function editVariant(button, { key, product, variant }) {
   form.onsubmit = (event) => {
     event.preventDefault();
     const nextKey = product.id + "_" + select.value;
-    changeVariant(key, product.id, select.value);
+    const nextVariant = Number(select.value);
+    const issue = changeVariant(key, product.id, nextVariant);
+    if (issue) {
+      feedback.textContent = issue + " Reduce the quantity before changing the option.";
+      return;
+    }
     renderCart();
+    if (nextVariant !== variant) {
+      analytics.removeItems([line], "variant_change");
+      analytics.addItems([{ ...line, variant: nextVariant }], "variant_change");
+    }
     query(`[data-cart-line="${nextKey}"] [data-action="variant"]`)?.focus();
   };
 }
@@ -163,29 +212,43 @@ export function initCart() {
     if (review.open) review.close();
     renderCart({ fromStorage: true });
   });
-  query(".methods").addEventListener("change", renderCart);
+  query(".methods").addEventListener("change", (event) => {
+    renderCart();
+    if (event.target.matches("[name=method]:checked") && cartLines().length) {
+      analytics.selectFulfilment(cartMethod());
+    }
+  });
   const postcode = query("#postcode-form input");
   postcode.form.onsubmit = (event) => {
     event.preventDefault();
     checkedPostcode = postcode.value;
-    renderCart();
+    updateEstimate();
+    updatePostcodeResult();
+    if (!findZone(checkedPostcode)) analytics.deliveryFailure("out_of_area", "cart_postcode");
+    else if (totalFor() < delivery.minimum) {
+      analytics.deliveryFailure("below_minimum", "cart_postcode");
+    }
   };
   postcode.oninput = () => {
+    postcode.removeAttribute("aria-invalid");
     checkedPostcode = postcode.validity.valid ? postcode.value : "";
-    renderCart();
+    updateEstimate();
+    updatePostcodeResult();
   };
   postcode.addEventListener("invalid", () => {
+    postcode.setAttribute("aria-invalid", "true");
     query("#postcode-result").textContent = "Enter a four-digit NZ postcode.";
+    analytics.deliveryFailure("invalid_postcode", "cart_postcode");
   });
   query("#postcode-pickup").addEventListener("click", () => {
     query('[name="method"][value="pickup"]').click();
     query("#bakery").focus();
   });
   query("#remove-pickup-only").addEventListener("click", () => {
-    for (const { key, product } of cartLines()) {
-      if (product.pickupDates) removeLine(key);
-    }
+    const removed = cartLines().filter(({ product }) => product.pickupDates);
+    for (const { key } of removed) removeLine(key);
     renderCart();
+    analytics.removeItems(removed, "remove_pickup_only");
     const remaining = cartLines();
     if (!remaining.length) query(".cart-empty a").focus();
     else if (cartMethod(remaining) === "digital") query("#demo-check").focus();
@@ -195,27 +258,40 @@ export function initCart() {
     const button = event.target.closest("[data-action]");
     const key = button?.closest("[data-cart-line]")?.dataset.cartLine;
     if (!key) return;
+    const rows = cartLines();
+    const index = rows.findIndex((line) => line.key === key);
+    const line = rows[index];
+    if (!line) return;
+    clearQuantityFeedback();
     const action = button.dataset.action;
     if (action === "variant") {
-      editVariant(
-        button,
-        cartLines().find((line) => line.key === key),
-      );
+      editVariant(button, line);
       return;
     }
     if (action === "remove") {
-      const rows = cartLines();
-      const index = rows.findIndex((line) => line.key === key);
       const next = rows[index + 1] || rows[index - 1];
       removeLine(key);
       renderCart();
+      query("#cart-feedback").replaceChildren(line.product.name + " removed from cart.");
+      analytics.removeItems([line]);
       if (next) query(`[data-cart-line="${next.key}"] [data-action="remove"]`).focus();
       else query(".cart-empty a").focus();
       return;
     }
-    adjustQuantity(key, action === "increase" ? 1 : -1);
+    const delta = action === "increase" ? 1 : -1;
+    const issue = adjustQuantity(key, delta);
+    if (issue) {
+      query("#cart-quantity-message").textContent = issue;
+      return;
+    }
     renderCart();
+    if (delta > 0) analytics.addItems([{ ...line, quantity: 1 }], "quantity_change");
+    else if (line.quantity > 1)
+      analytics.removeItems([{ ...line, quantity: 1 }], "quantity_change");
     const row = query(`[data-cart-line="${key}"]`);
+    query("#cart-feedback").replaceChildren(
+      line.product.name + ": quantity " + (line.quantity + delta) + ".",
+    );
     (
       row.querySelector(`[data-action="${action}"]:not(:disabled)`) ||
       row.querySelector('[data-action="increase"]')

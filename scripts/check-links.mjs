@@ -4,8 +4,9 @@ import { collections, products } from "../dist/catalogue.js";
 import { cafeMenus } from "../dist/data/menus.js";
 import { schedule } from "../dist/bakery-schedule.js";
 import { gallery, links } from "../dist/data/business.js";
+import { photoSources } from "../dist/photo-sources.js";
 
-const files = await readdir("dist");
+const files = await readdir("dist", { recursive: true });
 const pages = files.filter((file) => file.endsWith(".html"));
 const contents = Object.fromEntries(
   await Promise.all(
@@ -18,7 +19,17 @@ const internal = new Set();
 const external = new Set(Object.values(links));
 const errors = new Set();
 
+function checkSrcset(srcset) {
+  for (const candidate of srcset.split(",")) {
+    const path = "/" + candidate.trim().split(/\s+/)[0];
+    if (!paths.has(path)) errors.add("Missing responsive photo " + path);
+  }
+}
+
+for (const [, , srcset] of Object.values(photoSources)) checkSrcset(srcset);
+
 for (const [page, html] of Object.entries(contents)) {
+  for (const [, srcset] of html.matchAll(/\bsrcset=["']([^"']+)["']/g)) checkSrcset(srcset);
   for (const [, value] of html.matchAll(/\b(?:href|src)=["']([^"']+)["']/g)) {
     const url = new URL(value.replaceAll("&amp;", "&"), "http://bakehouse.local" + page);
     if (url.hostname !== "bakehouse.local") {

@@ -5,17 +5,35 @@
         ><h1>Everyday catering.</h1
         ><p class="lead">Breakfast for the office, lunch for the team, or pastries to share.</p
         ><button class="btn" type="button" data-browse-catering>Browse catering menu</button>
-        <a class="btn ghost" href="{{links.catering}}" target="_blank" rel="noopener"
+        <a
+          class="btn ghost"
+          href="{{links.catering}}"
+          data-catering-link="ordering_provider"
+          target="_blank"
+          rel="noopener"
           >Order catering</a
         ></div
-      ><img
-        loading="lazy"
-        class="cph"
-        src="{{gallery.cateringMain}}"
-        width="1600"
-        height="1067"
-        alt="Daily Bread sandwich platters packed for a team lunch"
-    /></div>
+      ><picture class="catering-hero-photo">
+        <source
+          type="image/avif"
+          srcset="
+            photos/catering-sandwich-trays-480.avif   480w,
+            photos/catering-sandwich-trays-720.avif   720w,
+            photos/catering-sandwich-trays-960.avif   960w,
+            photos/catering-sandwich-trays-1440.avif 1440w
+          "
+          sizes="(max-width: 700px) calc(100vw - 40px), min(46vw, 654px)" />
+        <img
+          loading="lazy"
+          fetchpriority="high"
+          class="cph"
+          src="{{gallery.cateringMain}}"
+          srcset="{{photos.cateringMain}}"
+          sizes="(max-width: 700px) calc(100vw - 40px), min(46vw, 654px)"
+          width="1600"
+          height="1067"
+          alt="Daily Bread sandwich platters packed for a team lunch" /></picture
+    ></div>
     <dl class="cat-facts"
       ><div><dt>Notice</dt><dd>At least 72 hours · 2pm cut-off</dd></div
       ><div><dt>Collection</dt><dd>Britomart · 13 Galway Street</dd></div
@@ -323,17 +341,24 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
         ><h2>Planning an event?</h2
         ><p
           >For venue hire or a bespoke catering menu, email
-          <a href="mailto:{{contact.general}}">{{contact.general}}</a>.</p
+          <a href="mailto:{{contact.general}}" data-catering-link="enquiry">{{contact.general}}</a
+          >.</p
         ><button class="btn" type="button" data-browse-catering>Browse catering menu</button></div
       ><img
         class="cph"
         src="{{gallery.cateringPicnic}}"
+        srcset="{{photos.cateringPicnic}}"
+        sizes="(max-width: 760px) calc(100vw - 40px), min(29vw, 400px)"
+        decoding="async"
         alt="Daily Bread pastries in a picnic box"
         loading="lazy"
         width="480"
         height="480" /><img
         class="cph"
         src="{{gallery.cateringOrders}}"
+        srcset="{{photos.cateringOrders}}"
+        sizes="(max-width: 760px) calc(100vw - 40px), min(29vw, 400px)"
+        decoding="async"
         alt="Labelled Daily Bread catering orders ready for collection"
         loading="lazy"
         width="1600"
