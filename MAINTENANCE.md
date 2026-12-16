@@ -17,7 +17,7 @@ Edit `dist/bakery-schedule.js` for addresses, kitchen notes, regular hours, holi
 5. A published earlier deadline belongs in `retailPickup.deadlines`. For example, `"2026-12-24": "2026-12-21T12:00"` applies to 24 December collect orders. This does not override an unconfirmed location.
 6. Run `pnpm test:unit`, regenerate HTML, and check the holiday page, Locations and the cart picker. The dated test fixture is set to December 2026. Update the relevant fixtures when changing the season.
 
-Local delivery prices, minimum, postcodes and dispatch availability are specified independently in `dist/data/business.js`. Check the explanatory delivery copy in `templates/views/delivery.html` when changing business policy. Reference prices in catering text are independent. `dist/data/public-holidays.js` contains the finite Auckland public holiday table used for Federal St. Verify new years against an official source before extending it.
+Local delivery prices, minimum, postcodes and dispatch availability are specified independently in `dist/data/business.js`. `delivery.closedMonthDays` is the only list of delivery and dispatch closure days: it filters both date pickers every year and produces the closure notice on the Delivery page. At the start of a season, update `holidaySeasonStart` and the dated values in `holidayDelivery`. Bakery pickup closures remain separate, in `dist/bakery-schedule.js`. Check the explanatory delivery copy in `templates/views/delivery.html` when changing business policy. Reference prices in catering text are independent. `dist/data/public-holidays.js` contains the finite Auckland public holiday table used for Federal St. Verify new years against an official source before extending it.
 
 ## Products, menus and enquiries
 

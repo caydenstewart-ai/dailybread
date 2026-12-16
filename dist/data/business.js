@@ -33,12 +33,17 @@ export const delivery = {
   ],
 };
 
-// Daily Bread's holiday hours apply these dates during the 2026–27 season.
+// Christmas and New Year messaging for the season starting in this year. Closure days come
+// from delivery.closedMonthDays, which also filters the delivery and dispatch date pickers.
+const holidaySeasonStart = 2026;
+
 export const holidayDelivery = {
   christmasEve: "2026-12-24",
   nationwideLastDispatch: "2026-12-22",
   ruralLastDispatch: "2026-12-21",
-  localClosures: ["2026-12-25", "2026-12-26", "2027-01-01", "2027-01-02"],
+  localClosures: delivery.closedMonthDays.map(
+    (monthDay) => holidaySeasonStart + Number(monthDay < "07") + "-" + monthDay,
+  ),
 };
 
 export const gallery = {
