@@ -1,13 +1,17 @@
+import { analytics } from "./analytics.js";
 import { collections, productsById } from "./catalogue.js";
-import { renderLocations } from "./content.js";
+import { activeMenu, renderLocations } from "./content.js";
 import { routeMetadata, siteName } from "./data/seo.js";
 import { initHeader } from "./header.js";
+import { cartLines } from "./shop/cart-model.js";
 import { dismissNotice } from "./shop/notices.js";
 import { renderShop, showProduct } from "./shop/products.js";
 import { productUrl, query } from "./ui.js";
 
 export function initNavigation(pickup) {
   let lastShopVisit = null;
+  let lastPageVisit;
+  let displayedView;
   const nav = query("#nav");
   const description = query('meta[name="description"]');
   const closeMenu = initHeader();
@@ -31,11 +35,11 @@ export function initNavigation(pickup) {
     }
     if (hash.startsWith("search?")) {
       renderShop("All", new URLSearchParams(hash.slice(7)).get("q") || "");
-      return { view: "shop", metadata: routeMetadata.search };
+      return { view: "shop", page: "search", visit: hash, metadata: routeMetadata.search };
     }
     if (Object.hasOwn(collections, hash)) {
       renderShop(collections[hash]);
-      return { view: "shop", metadata: routeMetadata[hash] ?? routeMetadata.shop };
+      return { view: "shop", page: hash, metadata: routeMetadata[hash] ?? routeMetadata.shop };
     }
     const match = /^p-(\d+)$/.exec(hash);
     if (match && productsById[Number(match[1])]) {
@@ -49,6 +53,8 @@ export function initNavigation(pickup) {
       summary.innerHTML = product.description?.[0] ?? "";
       return {
         view: "product",
+        visit: "p-" + product.id,
+        product,
         metadata: {
           title: product.name + " | " + siteName,
           description: summary.content.textContent.trim() || routeMetadata.product.description,
@@ -57,6 +63,20 @@ export function initNavigation(pickup) {
     }
     const view = document.getElementById("v-" + hash) ? hash : "home";
     return { view, metadata: routeMetadata[view] ?? routeMetadata.home };
+  }
+
+  function trackVisit() {
+    const current = displayedView;
+    if (!current) return;
+    const { view } = current;
+    const page = current.page ?? view;
+    const visit = current.visit ?? page;
+    if (lastPageVisit === visit) return;
+    lastPageVisit = visit;
+    analytics.pageView(page, current.product?.id);
+    if (current.product) analytics.productView(current.product);
+    if (view === "cart") analytics.cartView(cartLines());
+    if (view === "menu") analytics.menuView(activeMenu());
   }
 
   function route({ focus = false } = {}) {
@@ -78,6 +98,8 @@ export function initNavigation(pickup) {
     if (focus) focusPage(document.getElementById("v-" + view), restore);
     if (view !== "product") lastShopVisit = null;
     if (view === "locations") renderLocations();
+    displayedView = current;
+    trackVisit();
   }
 
   query("#v-shop").addEventListener(
@@ -113,6 +135,11 @@ export function initNavigation(pickup) {
     route({ focus: true });
     dismissNotice();
     pickup.onRouteChange();
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    lastPageVisit = undefined;
+    trackVisit();
   });
   route();
   pickup.mountPickup();

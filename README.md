@@ -66,6 +66,10 @@ BAKEHOUSE_SITE_ORIGIN=https://approved-host.example pnpm check:build --public
 
 The public build generates `dist/sitemap.xml` from the home and Holiday Hours canonical URLs and advertises it in `dist/robots.txt`. The pastry card prototype retains `noindex`. Check the current holiday schedule, the photo’s public-use clearance, clean URL responses, canonical redirects, effective index directives, favicon and social image access on the approved host. Then validate the deployed social cards and submit the sitemap in Search Console. Keep generated public-build output out of the checked-in demo.
 
+## Analytics and commerce reporting
+
+Analytics is off by default. The [analytics guide](ANALYTICS.md) covers local debugging, event definitions, production consent review and the future Shopify handoff. The [monthly commerce report](MONTHLY-COMMERCE-REPORT.md) is the owner template for reporting after data is available.
+
 ## Deployment handoff
 
 After the owners approve a release, build and verify it from a clean checkout. The current Sites manifest points at `dist/`. Serve that directory with clean HTML URLs and check the approved audience, the site root, `/holiday-hours`, and the existing product and cart routes after release. The local HTTP server is for development. Review the audit's production items before enabling real ordering. Keep service credentials and order processing server-side if an integration is added later. [Audit report](AUDIT.md)

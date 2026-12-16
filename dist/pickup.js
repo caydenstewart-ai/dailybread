@@ -1,3 +1,4 @@
+import { analytics } from "./analytics.js";
 import { bakeryCalendar } from "./bakery-calendar.js";
 import { schedule } from "./bakery-schedule.js";
 import { directionsUrl } from "./ui.js";
@@ -176,6 +177,8 @@ export function initPickup() {
         directions.textContent = "Directions";
         directions.target = "_blank";
         directions.rel = "noopener";
+        directions.dataset.directionsLocation = summaryBakery;
+        directions.dataset.directionsSource = "cart";
         savedPickup.append(summary, document.createElement("br"), street + " · ", directions);
       }
     }
@@ -199,6 +202,7 @@ export function initPickup() {
     container.replaceChildren(date, label);
     select.addEventListener("change", () => {
       hintBakery = select.value;
+      analytics.selectBakery(hintBakery, "availability_hint");
       updatePickupHints();
     });
     return { date, select };
@@ -295,6 +299,7 @@ export function initPickup() {
   }
 
   function changeBakery() {
+    analytics.selectBakery(bakery.value, "cart");
     invalidated = "";
     if (!draft) {
       pickupDay.value = "";
@@ -340,6 +345,7 @@ export function initPickup() {
   });
 
   productBakery.addEventListener("change", () => {
+    analytics.selectBakery(productBakery.value, "product");
     productPickupChanged = true;
     productPickupIssue = "";
     productDay.value = "";

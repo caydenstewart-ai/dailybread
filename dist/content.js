@@ -1,3 +1,4 @@
+import { analytics } from "./analytics.js";
 import { bakeryCalendar } from "./bakery-calendar.js";
 import { schedule } from "./bakery-schedule.js";
 import { productsById } from "./catalogue.js";
@@ -8,6 +9,7 @@ import { findZone } from "./shop/delivery.js";
 import { directionsUrl, escapeHtml, money, query } from "./ui.js";
 
 let menuKey = "b";
+export const activeMenu = () => menuKey;
 
 function showMenu() {
   const { kitchenHours, sections } = cafeMenus[menuKey];
@@ -22,7 +24,7 @@ function showMenu() {
     .filter(([, location]) => location.menu === menuKey)
     .map(
       ([name, { address }]) =>
-        `<li><strong>${escapeHtml(name)}</strong> · ${escapeHtml(address)} · <a href="${directionsUrl(address)}" target="_blank" rel="noopener" aria-label="Directions to ${escapeHtml(name)}">Directions</a></li>`,
+        `<li><strong>${escapeHtml(name)}</strong> · ${escapeHtml(address)} · <a href="${directionsUrl(address)}" target="_blank" rel="noopener" data-directions-location="${escapeHtml(name)}" data-directions-source="menu" aria-label="Directions to ${escapeHtml(name)}">Directions</a></li>`,
     )
     .join("");
   query("#mbody").innerHTML =
@@ -55,7 +57,7 @@ export function renderLocations(now = new Date()) {
       return `<article class="bakery-location"><h3>${name}</h3><strong>Walk-in today · ${escapeHtml(today)}</strong>
       <span>Online pickup hours · ${escapeHtml(pickup)}</span>
       <address>${escapeHtml(address)}</address>${note ? `<p>${note}</p>` : ""}
-      <div class="location-actions"><a href="${directionsUrl(address)}" target="_blank" rel="noopener" aria-label="Directions to ${name}">Directions</a>
+      <div class="location-actions"><a href="${directionsUrl(address)}" target="_blank" rel="noopener" data-directions-location="${name}" data-directions-source="locations" aria-label="Directions to ${name}">Directions</a>
       ${menu ? `<a href="#menu" data-menu="${menu}" aria-label="View menu for ${name}">View menu</a>` : ""}<a href="/holiday-hours#${escapeHtml(anchor)}" aria-label="Holiday hours for ${name}">Holiday hours</a></div></article>`;
     })
     .join("");
@@ -101,6 +103,9 @@ function initDeliveryInformation() {
     result.textContent = "";
     alternative.hidden = true;
   });
+  postcode.addEventListener("invalid", () =>
+    analytics.deliveryFailure("invalid_postcode", "delivery_page"),
+  );
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const zone = findZone(postcode.value);
@@ -108,6 +113,7 @@ function initDeliveryInformation() {
       ? `${zone.name} local delivery costs ${money(zone.fee)}. Minimum order ${money(delivery.minimum)}. Free on orders over ${money(delivery.freeAbove)}.`
       : "This postcode is outside our local delivery area.";
     alternative.hidden = Boolean(zone);
+    if (!zone) analytics.deliveryFailure("out_of_area", "delivery_page");
   });
 }
 
@@ -115,7 +121,7 @@ export function initContent() {
   query("#footer-locations").innerHTML = Object.entries(schedule.locations)
     .map(
       ([name, { address }]) =>
-        `<a href="${directionsUrl(address)}" target="_blank" rel="noopener"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(address)}</span><span>${escapeHtml(bakeryCalendar.regularHours(name))}</span></a>`,
+        `<a href="${directionsUrl(address)}" target="_blank" rel="noopener" data-directions-location="${escapeHtml(name)}" data-directions-source="footer"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(address)}</span><span>${escapeHtml(bakeryCalendar.regularHours(name))}</span></a>`,
     )
     .join("");
   query("#faqb").innerHTML = faqSections
@@ -142,9 +148,10 @@ export function initContent() {
   showMenu();
   document.addEventListener("click", (event) => {
     const menu = event.target.closest("[data-menu]")?.dataset.menu;
-    if (!menu) return;
+    if (!Object.hasOwn(cafeMenus, menu) || menu === menuKey) return;
     menuKey = menu;
     showMenu();
+    if (query("#v-menu").classList.contains("on")) analytics.menuView(menu);
   });
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) renderLocations();

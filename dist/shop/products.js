@@ -1,7 +1,8 @@
+import { analytics } from "../analytics.js";
 import { bakeryCalendar } from "../bakery-calendar.js";
 import { collections, products, productsById } from "../catalogue.js";
 import { contact, gallery } from "../data/business.js";
-import { escapeHtml, money, productUrl, query } from "../ui.js";
+import { escapeHtml, money, normalizeSearch, productUrl, query } from "../ui.js";
 import { addLine, variantFor } from "./cart-model.js";
 import { renderCart } from "./cart-view.js";
 import { showCartNotice, showToast } from "./notices.js";
@@ -13,14 +14,6 @@ let search = "";
 let selection;
 let afterProductRender = () => {};
 let checkPickupForAdd = () => "";
-
-export function normalizeSearch(value) {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-}
 
 export function matchesSearch(product, term) {
   const content = normalizeSearch(
@@ -158,6 +151,7 @@ function add(product, variant = 0, quantity = 1, addButton) {
   query("#product-pickup-conflict")?.remove();
   addLine(product.id, variant, quantity);
   renderCart();
+  analytics.addItems([{ product, variant, quantity }]);
   const { label } = variantFor(product, variant);
   showCartNotice(quantity + " × " + product.name + (label ? " · " + label : ""));
 }

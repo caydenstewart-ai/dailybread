@@ -1,3 +1,4 @@
+import { analytics } from "../analytics.js";
 import { delivery } from "../data/business.js";
 import { escapeHtml, money, query } from "../ui.js";
 import {
@@ -112,7 +113,8 @@ export function renderCart({ fromStorage = false } = {}) {
   if (!fromStorage) saveCart();
 }
 
-function editVariant(button, { key, product, variant }) {
+function editVariant(button, line) {
+  const { key, product, variant } = line;
   const form = document.createElement("form");
   const select = document.createElement("select");
   select.setAttribute("aria-label", "Option for " + product.name);
@@ -144,8 +146,13 @@ function editVariant(button, { key, product, variant }) {
   form.onsubmit = (event) => {
     event.preventDefault();
     const nextKey = product.id + "_" + select.value;
-    changeVariant(key, product.id, select.value);
+    const nextVariant = Number(select.value);
+    changeVariant(key, product.id, nextVariant);
     renderCart();
+    if (nextVariant !== variant) {
+      analytics.removeItems([line], "variant_change");
+      analytics.addItems([{ ...line, variant: nextVariant }], "variant_change");
+    }
     query(`[data-cart-line="${nextKey}"] [data-action="variant"]`)?.focus();
   };
 }
@@ -163,12 +170,21 @@ export function initCart() {
     if (review.open) review.close();
     renderCart({ fromStorage: true });
   });
-  query(".methods").addEventListener("change", renderCart);
+  query(".methods").addEventListener("change", (event) => {
+    renderCart();
+    if (event.target.matches("[name=method]:checked") && cartLines().length) {
+      analytics.selectFulfilment(cartMethod());
+    }
+  });
   const postcode = query("#postcode-form input");
   postcode.form.onsubmit = (event) => {
     event.preventDefault();
     checkedPostcode = postcode.value;
     renderCart();
+    if (!findZone(checkedPostcode)) analytics.deliveryFailure("out_of_area", "cart_postcode");
+    else if (totalFor() < delivery.minimum) {
+      analytics.deliveryFailure("below_minimum", "cart_postcode");
+    }
   };
   postcode.oninput = () => {
     checkedPostcode = postcode.validity.valid ? postcode.value : "";
@@ -176,16 +192,17 @@ export function initCart() {
   };
   postcode.addEventListener("invalid", () => {
     query("#postcode-result").textContent = "Enter a four-digit NZ postcode.";
+    analytics.deliveryFailure("invalid_postcode", "cart_postcode");
   });
   query("#postcode-pickup").addEventListener("click", () => {
     query('[name="method"][value="pickup"]').click();
     query("#bakery").focus();
   });
   query("#remove-pickup-only").addEventListener("click", () => {
-    for (const { key, product } of cartLines()) {
-      if (product.pickupDates) removeLine(key);
-    }
+    const removed = cartLines().filter(({ product }) => product.pickupDates);
+    for (const { key } of removed) removeLine(key);
     renderCart();
+    analytics.removeItems(removed, "remove_pickup_only");
     const remaining = cartLines();
     if (!remaining.length) query(".cart-empty a").focus();
     else if (cartMethod(remaining) === "digital") query("#demo-check").focus();
@@ -195,26 +212,30 @@ export function initCart() {
     const button = event.target.closest("[data-action]");
     const key = button?.closest("[data-cart-line]")?.dataset.cartLine;
     if (!key) return;
+    const rows = cartLines();
+    const index = rows.findIndex((line) => line.key === key);
+    const line = rows[index];
+    if (!line) return;
     const action = button.dataset.action;
     if (action === "variant") {
-      editVariant(
-        button,
-        cartLines().find((line) => line.key === key),
-      );
+      editVariant(button, line);
       return;
     }
     if (action === "remove") {
-      const rows = cartLines();
-      const index = rows.findIndex((line) => line.key === key);
       const next = rows[index + 1] || rows[index - 1];
       removeLine(key);
       renderCart();
+      analytics.removeItems([line]);
       if (next) query(`[data-cart-line="${next.key}"] [data-action="remove"]`).focus();
       else query(".cart-empty a").focus();
       return;
     }
-    adjustQuantity(key, action === "increase" ? 1 : -1);
+    const delta = action === "increase" ? 1 : -1;
+    adjustQuantity(key, delta);
     renderCart();
+    if (delta > 0) analytics.addItems([{ ...line, quantity: 1 }], "quantity_change");
+    else if (line.quantity > 1)
+      analytics.removeItems([{ ...line, quantity: 1 }], "quantity_change");
     const row = query(`[data-cart-line="${key}"]`);
     (
       row.querySelector(`[data-action="${action}"]:not(:disabled)`) ||

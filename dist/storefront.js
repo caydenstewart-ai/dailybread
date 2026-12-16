@@ -1,3 +1,4 @@
+import { initAnalyticsLinks } from "./analytics.js";
 import { initContent } from "./content.js";
 import { initCatering, initSeasonalCarousel } from "./home-and-catering.js";
 import { initNavigation } from "./navigation.js";
@@ -8,6 +9,7 @@ import { initProducts } from "./shop/products.js";
 import { initReview } from "./shop/review.js";
 import { initSearch } from "./shop/search.js";
 
+initAnalyticsLinks();
 initNotices();
 initContent();
 initCart();
