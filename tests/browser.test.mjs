@@ -20,9 +20,18 @@ async function journey(viewport, run) {
   const page = await openPage(instance, viewport);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  // The server sends the built security headers, so any violation of the report-only policy fails.
+  const violations = [];
+  await page.exposeFunction("reportPolicyViolation", (violation) => violations.push(violation));
+  await page.addInitScript(() =>
+    document.addEventListener("securitypolicyviolation", (event) =>
+      globalThis.reportPolicyViolation(event.violatedDirective + " " + event.blockedURI),
+    ),
+  );
   try {
     await run(page, server.origin);
     assert.deepEqual(errors, []);
+    assert.deepEqual(violations, []);
   } finally {
     await page.context().close();
     if (isolatedBrowser) await instance.close();
