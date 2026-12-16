@@ -23,21 +23,22 @@ export function initReview(pickup) {
       return false;
     }
     if (total < delivery.minimum) {
-      query("#postcode-result").textContent =
-        `Local delivery has a $${delivery.minimum} minimum. Add another item or choose store pick-up.`;
-      postcode.focus();
+      query("#postcode-pickup").focus();
       return false;
     }
     return true;
   }
 
   query("#demo-check").onclick = () => {
+    if (dialog.open) return;
     pickup.refreshDates();
     const entries = cartLines();
+    if (!entries.length) return;
     const method = cartMethod(entries);
     const total = totalFor(entries);
     if (method === "pickup" && !pickup.validate()) return;
     if (method === "local" && !validLocalDelivery(total)) return;
+    if (["local", "shipping"].includes(method) && !pickup.validateDeliveryDate(method)) return;
 
     const isTotal = method === "pickup" || method === "digital";
     summary.textContent = (isTotal ? "Total " : "Subtotal ") + money(total);
@@ -75,9 +76,9 @@ export function initReview(pickup) {
   };
 }
 
-export function closePickupReview() {
+export function closeFulfilmentReview(method) {
   const dialog = query("#review");
-  if (!dialog.open || dialog.dataset.method !== "pickup") return false;
+  if (!dialog.open || dialog.dataset.method !== method) return false;
   dialog.querySelector(".fulfilment").textContent = "";
   dialog.close();
   return true;

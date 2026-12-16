@@ -1,5 +1,6 @@
 import { products, productsById } from "../catalogue.js";
 
+export const maxLineQuantity = 99;
 const storageKey = "dailybread-demo-cart-v2";
 const legacyKey = "dailybread-demo-cart";
 const sampleProduct = products.find((product) => product.name === "Cheese bun");
@@ -39,7 +40,7 @@ export function loadCart(storage) {
         continue;
       }
       if (product.options ? product.options[index]?.[1] == null : index !== 0) continue;
-      nextLines[key] = Math.min(99, quantity);
+      nextLines[key] = Math.min(maxLineQuantity, quantity);
     }
     lines = nextLines;
   } catch {
@@ -49,11 +50,12 @@ export function loadCart(storage) {
 }
 
 export function saveCart() {
-  if (sampleCart) return;
+  if (sampleCart) return true;
   try {
     localStorage.setItem(storageKey, JSON.stringify(lines));
+    return true;
   } catch {
-    // The current tab can still use the cart.
+    return false;
   }
 }
 
@@ -65,6 +67,17 @@ export function cartLines() {
   });
 }
 
+export function quantityIssue(quantity) {
+  if (!Number.isInteger(quantity) || quantity < 1) return "Choose a whole quantity of 1 or more.";
+  if (quantity > maxLineQuantity)
+    return "You can add up to " + maxLineQuantity + " of each item per option.";
+  return "";
+}
+
+export function addQuantityIssue(id, variant, quantity) {
+  return quantityIssue(quantity) || quantityIssue((lines[id + "_" + variant] || 0) + quantity);
+}
+
 export function addLine(id, variant, quantity) {
   const key = id + "_" + variant;
   lines[key] = (lines[key] || 0) + quantity;
@@ -72,9 +85,13 @@ export function addLine(id, variant, quantity) {
 
 export function changeVariant(key, id, variant) {
   const next = id + "_" + variant;
-  if (next === key) return;
-  lines[next] = (lines[next] || 0) + lines[key];
+  if (next === key) return "";
+  const quantity = (lines[next] || 0) + lines[key];
+  const issue = quantityIssue(quantity);
+  if (issue) return issue;
+  lines[next] = quantity;
   delete lines[key];
+  return "";
 }
 
 export function removeLine(key) {
@@ -82,7 +99,10 @@ export function removeLine(key) {
 }
 
 export function adjustQuantity(key, delta) {
-  if (lines[key]) lines[key] = Math.max(1, lines[key] + delta);
+  const quantity = lines[key] + delta;
+  const issue = quantityIssue(quantity);
+  if (!issue) lines[key] = quantity;
+  return issue;
 }
 
 export function cartPickupDates(entries = cartLines()) {

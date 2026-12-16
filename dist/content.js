@@ -98,7 +98,13 @@ function initDeliveryInformation() {
   const result = query("#delivery-postcode-result");
   const alternative = query("#delivery-pickup-alternative");
   postcode.addEventListener("input", () => {
+    postcode.removeAttribute("aria-invalid");
     result.textContent = "";
+    alternative.hidden = true;
+  });
+  postcode.addEventListener("invalid", () => {
+    postcode.setAttribute("aria-invalid", "true");
+    result.textContent = "Enter a four-digit NZ postcode.";
     alternative.hidden = true;
   });
   form.addEventListener("submit", (event) => {

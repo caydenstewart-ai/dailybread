@@ -2,7 +2,7 @@ import { collections, productsById } from "./catalogue.js";
 import { renderLocations } from "./content.js";
 import { routeMetadata, siteName } from "./data/seo.js";
 import { initHeader } from "./header.js";
-import { dismissNotice } from "./shop/notices.js";
+import { clearAddFeedback } from "./shop/notices.js";
 import { renderShop, showProduct } from "./shop/products.js";
 import { productUrl, query } from "./ui.js";
 
@@ -30,7 +30,8 @@ export function initNavigation(pickup) {
       return null;
     }
     if (hash.startsWith("search?")) {
-      renderShop("All", new URLSearchParams(hash.slice(7)).get("q") || "");
+      const term = new URLSearchParams(hash.slice(7)).get("q")?.trim() || "";
+      renderShop("All", term);
       return { view: "shop", metadata: routeMetadata.search };
     }
     if (Object.hasOwn(collections, hash)) {
@@ -55,8 +56,24 @@ export function initNavigation(pickup) {
         },
       };
     }
-    const view = document.getElementById("v-" + hash) ? hash : "home";
-    return { view, metadata: routeMetadata[view] ?? routeMetadata.home };
+    const view = hash === "main-content" ? "home" : hash;
+    if (!["product", "not-found"].includes(view) && document.getElementById("v-" + view)) {
+      return { view, metadata: routeMetadata[view] };
+    }
+    const missingProduct = hash === "product" || hash.startsWith("p-");
+    query("#missing-title").textContent = missingProduct ? "Product not found" : "Page not found";
+    query("#missing-copy").textContent = missingProduct
+      ? "This item may have moved or left the range. See what’s in the shop today."
+      : "This link may have changed. Head back to the shop or the home page.";
+    return {
+      view: "not-found",
+      metadata: {
+        ...routeMetadata["not-found"],
+        title: missingProduct
+          ? "Product not found | " + siteName
+          : routeMetadata["not-found"].title,
+      },
+    };
   }
 
   function route({ focus = false } = {}) {
@@ -111,7 +128,7 @@ export function initNavigation(pickup) {
   window.addEventListener("hashchange", () => {
     closeMenu();
     route({ focus: true });
-    dismissNotice();
+    clearAddFeedback();
     pickup.onRouteChange();
   });
   route();

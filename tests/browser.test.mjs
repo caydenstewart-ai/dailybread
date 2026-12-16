@@ -37,10 +37,15 @@ const datesOf = async (date) =>
     await date.locator("option").evaluateAll((options) => options.map((option) => option.value))
   ).filter(Boolean);
 const review = (page) => page.getByRole("button", { name: "Review order · demo" });
+const addProduct = (page) =>
+  page.locator("#pd").getByRole("button", { name: "Add to cart", exact: true });
+const shopLink = (page) => page.locator("main").getByRole("link", { name: "Browse the shop" });
+const postcodeField = (page) => page.getByRole("textbox", { name: "Delivery postcode" });
 
 test("browser metadata follows storefront navigation and keeps the share URL on the home document", () =>
   journey(viewports[1], async (page, origin) => {
     await page.goto(origin + "/#locations");
+    await page.locator("#v-locations.on").waitFor();
     const description = page.locator('meta[name="description"]');
     const canonical = page.locator('link[rel="canonical"]');
     const homeUrl = await canonical.getAttribute("href");
@@ -59,8 +64,8 @@ test("browser metadata follows storefront navigation and keeps the share URL on 
     await page.locator("#v-locations.on").waitFor();
     assert.equal(await page.title(), "Auckland Bakery Locations & Opening Hours | Daily Bread");
     await page.goto(origin + "/#unknown-route");
-    await page.locator("#v-home.on").waitFor();
-    assert.equal(await page.title(), "Daily Bread | Auckland Bakery & Deli");
+    await page.getByRole("heading", { name: "Page not found" }).waitFor();
+    assert.equal(await page.title(), "Page not found | Daily Bread");
 
     const holiday = await page.request.get(origin + "/holiday-hours");
     assert.ok(holiday.ok());
@@ -255,7 +260,7 @@ test("an incompatible preorder asks for a pickup change before adding anything",
     await pickupDate(page).selectOption("2026-12-19");
     await page.goto(origin + "/#p-46");
     await page.getByRole("button", { name: "Add preorder to cart" }).click();
-    const conflict = page.locator("#product-pickup-conflict");
+    const conflict = page.locator("#pd .add-feedback");
     assert.match(await conflict.innerText(), /unavailable on your saved pickup date/);
     await conflict.getByRole("link", { name: "View cart" }).click();
     await page.getByText(/Pickup at New Lynn · Sat, 19 December/).waitFor();
@@ -396,7 +401,7 @@ test("a preorder cannot silently turn an existing delivery cart into pickup", ()
     await page.getByRole("radio", { name: "Local delivery" }).check();
     await page.goto(origin + "/#p-46");
     await page.getByRole("button", { name: "Add preorder to cart" }).click();
-    const conflict = page.locator("#product-pickup-conflict");
+    const conflict = page.locator("#pd .add-feedback");
     assert.match(await conflict.innerText(), /This preorder is pickup only/);
     await conflict.getByRole("link", { name: "View cart" }).click();
     assert.equal(await page.getByRole("radio", { name: "Local delivery" }).isChecked(), true);
@@ -449,3 +454,244 @@ test("responsive homepage photography stays in the original desktop grid and mob
     assert.ok(mobilePhoto.y >= mobileCopy.y + mobileCopy.height - 1);
     assert.equal(Math.round(mobilePhoto.width), 390);
   }));
+
+for (const viewport of viewports) {
+  test(`${viewport.name} recovers from missing paths, broken product links and empty searches`, () =>
+    journey(viewport, async (page, origin) => {
+      const response = await page.goto(origin + "/old/products/unknown");
+      assert.equal(response.status(), 404);
+      await page.getByRole("heading", { name: "Page not found" }).waitFor();
+      assert.equal(
+        await page.locator("header .logo img").evaluate((img) => img.naturalWidth > 0),
+        true,
+      );
+      await shopLink(page).click();
+      await page.getByRole("heading", { name: "Shop the bakery" }).waitFor();
+
+      for (const hash of ["#p-99999", "#p-invalid", "#product"]) {
+        await page.goto(origin + "/" + hash);
+        await page.getByRole("heading", { name: "Product not found" }).waitFor();
+      }
+      await page.goto(origin + "/#unknown-page");
+      await page.getByRole("heading", { name: "Page not found" }).waitFor();
+
+      const initialSearch = "anything-<unknown>";
+      await page.goto(origin + "/#search?" + new URLSearchParams({ q: initialSearch }));
+      await page
+        .getByRole("heading", { name: `No products found for “${initialSearch}”` })
+        .waitFor();
+      await page.getByRole("button", { name: "Search again" }).click();
+      const searchbox = page.getByRole("searchbox", { name: "Search products" });
+      assert.equal(await searchbox.inputValue(), initialSearch);
+      assert.equal(await searchbox.evaluate((element) => document.activeElement === element), true);
+      await searchbox.fill("rewena");
+      await page.locator("#suggestions").getByRole("link", { name: "Rēwena sourdough" }).click();
+      await page.getByRole("heading", { name: "Rēwena sourdough" }).waitFor();
+      await page.goBack();
+      await page.getByRole("heading", { name: /No products found/ }).waitFor();
+      await page.getByRole("link", { name: "Browse all products" }).click();
+      await page.locator("#products .card-link").first().waitFor();
+    }));
+
+  test(`${viewport.name} confirms a single add and enforces quantity limits without changing saved variants`, () =>
+    journey(viewport, async (page, origin) => {
+      await page.addInitScript(() => {
+        if (!localStorage.getItem("dailybread-demo-cart-v2")) {
+          localStorage.setItem("dailybread-demo-cart-v2", JSON.stringify({ "3_1": 98, "3_2": 1 }));
+          localStorage.setItem(
+            "dailybread-demo-pickup",
+            JSON.stringify({ bakery: "New Lynn", date: "2026-12-19" }),
+          );
+        }
+      });
+      await page.goto(origin + "/#p-3");
+      await page.getByLabel("Slicing").selectOption("1");
+      await addProduct(page).dblclick();
+      const feedback = page.locator("#pd .add-feedback");
+      assert.match(
+        await feedback.innerText(),
+        /1 × Rēwena sourdough · Sandwich slice added to cart/,
+      );
+      assert.equal(
+        await feedback.getByRole("link", { name: "Browse the shop" }).isVisible(),
+        false,
+      );
+      await page.getByRole("button", { name: "Increase product quantity" }).click();
+      await addProduct(page).click();
+      assert.match(await feedback.innerText(), /up to 99/);
+      await feedback.getByRole("link", { name: "View cart" }).click();
+      await page.getByText(/Pickup at New Lynn · Sat, 19 December/).waitFor();
+      const sandwich = page.locator('[data-cart-line="3_1"]');
+      const toast = page.locator('[data-cart-line="3_2"]');
+      assert.equal(await sandwich.locator(".sheet-qty span").innerText(), "99");
+      await sandwich.getByRole("button", { name: "Increase quantity" }).click();
+      await page.getByText(/You can add up to 99 of each item per option/).waitFor();
+      await toast.getByRole("button", { name: "Edit" }).click();
+      await toast.getByRole("combobox").selectOption("1");
+      await toast.getByRole("button", { name: "Save" }).click();
+      assert.match(await toast.getByRole("status").innerText(), /Reduce the quantity/);
+      await toast.getByRole("button", { name: "Cancel" }).click();
+      await page.reload();
+      await page.getByText(/Pickup at New Lynn · Sat, 19 December/).waitFor();
+      assert.equal(await sandwich.locator(".sheet-qty span").innerText(), "99");
+      assert.equal(await toast.locator(".sheet-qty span").innerText(), "1");
+      await sandwich.getByRole("button", { name: /Remove .* from cart/ }).click();
+      await toast.getByRole("button", { name: /Remove .* from cart/ }).click();
+      await page.getByRole("heading", { name: "Your cart is empty." }).waitFor();
+      assert.equal(await review(page).isVisible(), false);
+      await shopLink(page).click();
+      await page.getByRole("heading", { name: "Shop the bakery" }).waitFor();
+    }));
+
+  test(`${viewport.name} recovers from sold-out items, failed photos and expired preorders`, () =>
+    journey(viewport, async (page, origin) => {
+      await page.goto(origin + "/#p-18");
+      await page
+        .locator("#pd .purchase-unavailable")
+        .getByText(/sold out/)
+        .waitFor();
+      assert.equal(await addProduct(page).count(), 0);
+      await page.locator("#pd").getByRole("link", { name: "Browse the shop" }).click();
+      await page.locator("#products .card-link").first().waitFor();
+
+      await page.route("**/product-panettone.jpg", (route) => route.abort());
+      await page.goto(origin + "/#p-46");
+      await page.locator("#pd .product-photo").getByText("Photo unavailable").waitFor();
+      await page.locator("#pd [data-photo='1']").click();
+      assert.equal(
+        await page.locator("#pd .pim").getAttribute("src"),
+        "product-panettone-detail.jpg",
+      );
+      await page.clock.setFixedTime(new Date("2026-12-22T22:00:00Z"));
+      await page.reload();
+      await page.getByText(/There are no pickup dates left for this preorder/).waitFor();
+      assert.equal(await page.getByRole("button", { name: "Add preorder to cart" }).count(), 0);
+    }));
+
+  test(`${viewport.name} gives pickup and delivery recovery while retaining the cart`, () =>
+    journey(viewport, async (page, origin) => {
+      await page.goto(origin + "/#p-3");
+      await addProduct(page).click();
+      await page.locator("#pd .add-feedback").getByRole("link", { name: "View cart" }).click();
+      await review(page).click();
+      await page.getByText("Choose a bakery for pickup.").waitFor();
+      await pickupBakery(page).selectOption("New Lynn");
+      await review(page).click();
+      await page.getByText("Choose a pickup date.", { exact: true }).waitFor();
+      await pickupDate(page).selectOption("2026-12-16");
+      await page.getByRole("radio", { name: "Local delivery" }).check();
+      await postcodeField(page).fill("xx");
+      await page.getByRole("button", { name: "Check", exact: true }).click();
+      await page.getByText("Enter a four-digit NZ postcode.").waitFor();
+      await postcodeField(page).fill("9999");
+      await page.getByText(/outside our local delivery area/).waitFor();
+      await postcodeField(page).fill("0600");
+      await page
+        .locator("#postcode-result")
+        .getByText(/minimum/)
+        .waitFor();
+      await page.getByRole("button", { name: "Choose pickup" }).click();
+      await page.getByText(/Pickup at New Lynn · Wed, 16 December/).waitFor();
+      await page.getByRole("radio", { name: "Nationwide shipping" }).check();
+      const date = page.getByLabel("Nationwide dispatch date");
+      const previous = await date.inputValue();
+      await review(page).dblclick();
+      await page.getByRole("dialog").waitFor();
+      await page.clock.setFixedTime(new Date("2026-12-12T23:00:00Z"));
+      await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+      await page.getByRole("dialog").waitFor({ state: "hidden" });
+      await page.getByText("That date is no longer available. Choose a dispatch date.").waitFor();
+      assert.equal(await date.inputValue(), "");
+      assert.equal((await datesOf(date)).includes(previous), false);
+      await review(page).click();
+      assert.equal(await page.getByRole("dialog").isVisible(), false);
+      await date.selectOption((await datesOf(date))[0]);
+      await review(page).click();
+      await page.getByRole("dialog").waitFor();
+      assert.match(await page.locator(".review-items").innerText(), /1 × Rēwena sourdough/);
+      await page.getByRole("button", { name: "Back to cart" }).click();
+      await page.getByRole("radio", { name: "Store pickup" }).check();
+      await page
+        .locator("#pickup-message")
+        .getByText(/cutoff/)
+        .waitFor();
+      assert.equal(await pickupDate(page).inputValue(), "");
+    }));
+
+  test(`${viewport.name} shows real loading, retries a failed page file and restores the saved cart`, () =>
+    journey(viewport, async (page, origin) => {
+      await page.addInitScript(() => {
+        localStorage.setItem("dailybread-demo-cart-v2", JSON.stringify({ "3_2": 2 }));
+      });
+      let release;
+      const pending = new Promise((resolve) => {
+        release = resolve;
+      });
+      await page.route(
+        "**/shop/products.js",
+        async (route) => {
+          await pending;
+          await route.abort();
+        },
+        { times: 1 },
+      );
+      await page.goto(origin + "/#cart", { waitUntil: "commit" });
+      await page.getByText("Loading Daily Bread…").waitFor();
+      release();
+      await page.getByRole("heading", { name: "This page couldn’t load" }).waitFor();
+      assert.equal(await page.getByText("Loading Daily Bread…").isVisible(), false);
+      await page.getByRole("button", { name: "Try again" }).click();
+      await page.getByRole("heading", { name: "Your cart", exact: true }).waitFor();
+      assert.match(await page.locator("#items").innerText(), /Toast slice/);
+      assert.equal(await page.locator("#tot").innerText(), "$26.00");
+
+      await page.route("**/shop/products.js", (route) => route.abort(), { times: 1 });
+      await page.reload();
+      await page.getByRole("heading", { name: "This page couldn’t load" }).waitFor();
+      await page.getByRole("link", { name: "Back to home" }).click();
+      await page.locator("#v-home.on").waitFor();
+      assert.equal(page.url(), origin + "/");
+
+      await page.route("**/holiday-hours.js", (route) => route.abort(), { times: 1 });
+      await page.goto(origin + "/holiday-hours");
+      await page.getByRole("heading", { name: "This page couldn’t load" }).waitFor();
+      await page.getByRole("button", { name: "Try again" }).click();
+      await page.locator(".holiday-bakery").first().waitFor();
+    }));
+}
+
+for (const viewport of viewports) {
+  test(`${viewport.name} keeps shopping available when a card photo and browser storage fail`, () =>
+    journey(viewport, async (page, origin) => {
+      await page.addInitScript(() => {
+        const storage = Object.getPrototypeOf(localStorage);
+        const write = storage.setItem;
+        storage.setItem = function (key, value) {
+          if (key.startsWith("dailybread-demo-")) throw new Error("Storage is unavailable");
+          return write.call(this, key, value);
+        };
+      });
+      await page.route("**/photo-d93f1ff05ad7.jpg", (route) => route.abort());
+      await page.goto(origin + "/#shop-bread");
+      const item = page.locator("#products .card").filter({
+        has: page.getByRole("heading", { name: "Cheese bun", exact: true }),
+      });
+      await item.getByRole("button", { name: "Add to cart" }).click();
+      await item.getByText("Photo unavailable", { exact: true }).waitFor();
+      await item
+        .getByText(/Cheese bun added to cart. Your cart is only saved in this tab/)
+        .waitFor();
+      await item.getByRole("link", { name: "View cart" }).click();
+      await page
+        .locator("#cart-storage-message")
+        .getByText(/Keep this page open/)
+        .waitFor();
+      await page.locator(".cart-photo .photo-fallback").waitFor();
+      await pickupBakery(page).selectOption("New Lynn");
+      await pickupDate(page).selectOption("2026-12-16");
+      await page.getByText(/Your pickup is only saved in this tab/).waitFor();
+      await review(page).click();
+      await page.getByRole("dialog").waitFor();
+      assert.match(await page.locator(".review-items").innerText(), /1 × Cheese bun/);
+    }));
+}

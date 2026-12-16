@@ -62,7 +62,9 @@
       ></header
     >
     <main id="main-content" tabindex="-1">
+      <!-- include:views/page-state.html -->
       <!-- include:views/home.html -->
+      <!-- include:views/not-found.html -->
       <!-- include:views/shop.html -->
       <!-- include:views/menu.html -->
       <!-- include:views/catering.html -->
@@ -77,10 +79,7 @@
       <!-- include:views/careers.html -->
       <!-- include:views/cart.html -->
     </main>
-    <aside id="added" hidden
-      ><span role="status"></span> <a href="#cart">View cart</a>
-      <button type="button" aria-label="Dismiss notification">×</button></aside
-    ><footer class="site-footer">
+    <footer class="site-footer">
       <div class="footer-brand"
         ><strong>DAILY BREAD</strong><p>A bakery, a deli.</p
         ><a href="mailto:{{contact.general}}">{{contact.general}}</a
@@ -115,6 +114,7 @@
       ><p>This is a demo. No payment is taken or order placed.</p
       ><form method="dialog"><button type="submit" class="btn">Back to cart</button></form></dialog
     >
-    <script type="module" src="storefront.js"></script
-  ></body>
+    <!-- include:views/page-loader.html -->
+    <script type="module" id="page-module" src="/storefront.js"></script>
+  </body>
 </html>

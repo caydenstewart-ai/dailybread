@@ -6,7 +6,6 @@
     <meta name="color-scheme" content="light" />
     <!-- seo:head -->
     <link rel="stylesheet" href="/bakery.css" />
-    <script type="module" src="/holiday-hours.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -46,6 +45,7 @@
       >
     </header>
     <main id="main-content" tabindex="-1">
+      <!-- include:views/page-state.html -->
       <section class="cat-page holiday-page">
         <h1>Holiday hours</h1>
         <p class="lead" id="holiday-season"></p>
@@ -90,5 +90,7 @@
       >
       <div class="footer-legal"><span>© 2026 Daily Bread</span></div>
     </footer>
+    <!-- include:views/page-loader.html -->
+    <script type="module" id="page-module" src="/holiday-hours.js"></script>
   </body>
 </html>

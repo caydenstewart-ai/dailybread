@@ -34,33 +34,39 @@ export function initSearch() {
     const all = document.createElement("a");
     all.href = "#search?" + new URLSearchParams({ q: query.value.trim() });
     all.textContent = "See all results for “" + query.value.trim() + "”";
-    suggestions.append(all);
     if (!matches.length) {
       const message = document.createElement("p");
-      message.textContent = "No matching products.";
+      message.textContent = "No matching products. Try a shorter search.";
       message.setAttribute("role", "status");
       suggestions.append(message);
     }
+    suggestions.append(all);
   }
   function closeLookup() {
     suggestions.hidden = true;
     lookup.classList.remove("open");
     lookupToggle.setAttribute("aria-expanded", "false");
   }
-  lookupToggle.onclick = () => {
-    if (lookup.classList.contains("open")) return closeLookup();
+  function openLookup() {
     lookup.classList.add("open");
     lookupToggle.setAttribute("aria-expanded", "true");
     query.focus();
     suggest();
-  };
+  }
+  lookupToggle.onclick = () => (lookup.classList.contains("open") ? closeLookup() : openLookup());
+  document.getElementById("products").addEventListener("click", (event) => {
+    if (!event.target.closest("[data-search-again]")) return;
+    query.value = new URLSearchParams(location.hash.slice(8)).get("q") || "";
+    openLookup();
+    query.select();
+  });
   query.oninput = suggest;
   query.onfocus = suggest;
   lookup.addEventListener("keydown", (e) => {
     const links = [...suggestions.querySelectorAll("a")],
       index = links.indexOf(document.activeElement);
     if (e.key === "Escape") {
-      const mobile = lookup.classList.contains("open");
+      const mobile = lookupToggle.getClientRects().length > 0;
       (mobile ? lookupToggle : query).focus();
       closeLookup();
       return;

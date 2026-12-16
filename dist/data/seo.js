@@ -1,6 +1,10 @@
 export const siteName = "Daily Bread";
 
 export const routeMetadata = {
+  "not-found": {
+    title: "Page not found | Daily Bread",
+    description: "Find your way back to the Daily Bread shop or home page.",
+  },
   home: {
     title: "Daily Bread | Auckland Bakery & Deli",
     description:
