@@ -1,5 +1,6 @@
 import { collections, productsById } from "./catalogue.js";
 import { renderLocations } from "./content.js";
+import { routeMetadata, siteName } from "./data/seo.js";
 import { initHeader } from "./header.js";
 import { dismissNotice } from "./shop/notices.js";
 import { renderShop, showProduct } from "./shop/products.js";
@@ -8,6 +9,7 @@ import { productUrl, query } from "./ui.js";
 export function initNavigation(pickup) {
   let lastShopVisit = null;
   const nav = query("#nav");
+  const description = query('meta[name="description"]');
   const closeMenu = initHeader();
 
   function focusPage(page, restore) {
@@ -29,11 +31,11 @@ export function initNavigation(pickup) {
     }
     if (hash.startsWith("search?")) {
       renderShop("All", new URLSearchParams(hash.slice(7)).get("q") || "");
-      return "shop";
+      return { view: "shop", metadata: routeMetadata.search };
     }
     if (Object.hasOwn(collections, hash)) {
       renderShop(collections[hash]);
-      return "shop";
+      return { view: "shop", metadata: routeMetadata[hash] ?? routeMetadata.shop };
     }
     const match = /^p-(\d+)$/.exec(hash);
     if (match && productsById[Number(match[1])]) {
@@ -43,14 +45,26 @@ export function initNavigation(pickup) {
       lastProduct.textContent = "← Back to " + product.name;
       lastProduct.hidden = false;
       showProduct(product);
-      return "product";
+      const summary = document.createElement("template");
+      summary.innerHTML = product.description?.[0] ?? "";
+      return {
+        view: "product",
+        metadata: {
+          title: product.name + " | " + siteName,
+          description: summary.content.textContent.trim() || routeMetadata.product.description,
+        },
+      };
     }
-    return document.getElementById("v-" + hash) ? hash : "home";
+    const view = document.getElementById("v-" + hash) ? hash : "home";
+    return { view, metadata: routeMetadata[view] ?? routeMetadata.home };
   }
 
   function route({ focus = false } = {}) {
-    const view = currentView();
-    if (!view) return;
+    const current = currentView();
+    if (!current) return;
+    const { view, metadata } = current;
+    document.title = metadata.title;
+    if (description) description.content = metadata.description;
     for (const page of document.querySelectorAll(".view"))
       page.classList.toggle("on", page.id === "v-" + view);
     for (const link of nav.querySelectorAll('a[href^="#"]')) {

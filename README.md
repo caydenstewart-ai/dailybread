@@ -49,6 +49,23 @@ node scripts/metrics.mjs dist
 
 HTML in `dist` is generated and tracked so the existing hosting setup can use the checked release. Edit templates, then regenerate HTML. Browser modules, CSS and images in `dist` are maintained directly. [Maintenance guide](MAINTENANCE.md)
 
+## Search and social metadata
+
+Edit storefront titles and descriptions in `dist/data/seo.js` and standalone page metadata in `scripts/seo.mjs`. Product views use the catalogue name and first description paragraph. The icon set is derived from the existing croissant artwork. Both social cards use a 1200 × 630 crop of the approved homepage bakehouse photograph.
+
+The home page and `/holiday-hours` each have their own HTML response, canonical URL and Open Graph and Twitter Card tags. When someone shares a link such as `/#catering` or `/#p-3`, the fragment stays in the browser and the platform receives the home document and its card. The browser title and description update after navigation. Separate search listings and social cards for those views would require real paths with view-specific HTML, metadata and links. The current hash links can be mapped to those paths in the browser during a future migration. [Google’s URL structure guidance](https://developers.google.com/search/docs/crawling-indexing/url-structure)
+
+`pnpm build` puts `noindex` in every HTML document and removes any sitemap from a previous public build. Its robots file lets a crawler read the directive if it can reach the page. Keep the demo behind its existing access controls. A social crawler outside that access gate cannot retrieve the page or photo. For absolute metadata URLs in preview builds, set `BAKEHOUSE_SITE_ORIGIN` to the authorised preview origin. Cloudflare Pages builds can use their injected `CF_PAGES_URL`. Local builds default to `http://127.0.0.1:4173`. [Google’s noindex guidance](https://developers.google.com/search/docs/crawling-indexing/block-indexing)
+
+After launch approval, run the public build in a clean release checkout using the confirmed HTTPS origin:
+
+```sh
+BAKEHOUSE_SITE_ORIGIN=https://approved-host.example pnpm build --public
+BAKEHOUSE_SITE_ORIGIN=https://approved-host.example pnpm check:build --public
+```
+
+The public build generates `dist/sitemap.xml` from the home and Holiday Hours canonical URLs and advertises it in `dist/robots.txt`. The pastry card prototype retains `noindex`. Check the current holiday schedule, the photo’s public-use clearance, clean URL responses, canonical redirects, effective index directives, favicon and social image access on the approved host. Then validate the deployed social cards and submit the sitemap in Search Console. Keep generated public-build output out of the checked-in demo.
+
 ## Deployment handoff
 
 After the owners approve a release, build and verify it from a clean checkout. The current Sites manifest points at `dist/`. Serve that directory with clean HTML URLs and check the approved audience, the site root, `/holiday-hours`, and the existing product and cart routes after release. The local HTTP server is for development. Review the audit's production items before enabling real ordering. Keep service credentials and order processing server-side if an integration is added later. [Audit report](AUDIT.md)
