@@ -4,6 +4,8 @@ import { contact, links } from "./data/business.js";
 export const schedule = {
   season: "Christmas 2026 and New Year 2027",
   source: "https://dailybread.co.nz/pages/christmas-hours",
+  confirmationNote:
+    "New Lynn’s holiday hours and exact opening times at the Kings Plant Barn cafés on limited-selection days are unconfirmed.",
   retailPickup: {
     leadDays: 3,
     cutoff: "12:00",
