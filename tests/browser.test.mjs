@@ -37,6 +37,49 @@ const datesOf = async (date) =>
     await date.locator("option").evaluateAll((options) => options.map((option) => option.value))
   ).filter(Boolean);
 const review = (page) => page.getByRole("button", { name: "Review order · demo" });
+
+test("browser metadata follows storefront navigation and keeps the share URL on the home document", () =>
+  journey(viewports[1], async (page, origin) => {
+    await page.goto(origin + "/#locations");
+    const description = page.locator('meta[name="description"]');
+    const canonical = page.locator('link[rel="canonical"]');
+    const homeUrl = await canonical.getAttribute("href");
+    assert.equal(new URL(homeUrl).pathname, "/");
+    assert.equal(await page.title(), "Auckland Bakery Locations & Opening Hours | Daily Bread");
+    assert.match(await description.getAttribute("content"), /Find your nearest Daily Bread bakery/);
+
+    await page.goto(origin + "/#p-3");
+    await page.locator("#v-product.on").waitFor();
+    assert.equal(await page.title(), "Rēwena sourdough | Daily Bread");
+    assert.match(await description.getAttribute("content"), /fermented potato starter/);
+    assert.equal(await canonical.getAttribute("href"), homeUrl);
+    assert.equal(await page.locator('meta[property="og:url"]').getAttribute("content"), homeUrl);
+
+    await page.goBack();
+    await page.locator("#v-locations.on").waitFor();
+    assert.equal(await page.title(), "Auckland Bakery Locations & Opening Hours | Daily Bread");
+    await page.goto(origin + "/#unknown-route");
+    await page.locator("#v-home.on").waitFor();
+    assert.equal(await page.title(), "Daily Bread | Auckland Bakery & Deli");
+
+    const holiday = await page.request.get(origin + "/holiday-hours");
+    assert.ok(holiday.ok());
+    assert.match(
+      await holiday.text(),
+      /property="og:url" content="https?:\/\/[^"]+\/holiday-hours"/,
+    );
+    for (const [path, type] of [
+      ["/favicon.ico", "image/vnd.microsoft.icon"],
+      ["/favicon-96.png", "image/png"],
+      ["/apple-touch-icon.png", "image/png"],
+      ["/social-bakehouse.jpg", "image/jpeg"],
+    ]) {
+      const asset = await page.request.get(origin + path);
+      assert.ok(asset.ok(), path);
+      assert.equal(asset.headers()["content-type"], type);
+    }
+  }));
+
 async function addRewena(page, origin, quantity = 1) {
   await page.goto(origin + "/#p-3");
   for (let count = 1; count < quantity; count++) {
