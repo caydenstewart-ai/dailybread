@@ -1,6 +1,6 @@
 import { initAnalyticsLinks } from "./analytics.js";
 import { initContent } from "./content.js";
-import { initCatering, initSeasonalCarousel } from "./home-and-catering.js";
+import { initSeasonalCarousel } from "./home-and-catering.js";
 import { initNavigation } from "./navigation.js";
 import { initPickup } from "./pickup.js";
 import { connectPickup, initCart, updateEstimate } from "./shop/cart-view.js";
@@ -20,5 +20,4 @@ initReview(pickup);
 initProducts(pickup);
 initSearch();
 initNavigation(pickup);
-initCatering();
 initSeasonalCarousel();

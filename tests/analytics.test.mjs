@@ -6,10 +6,11 @@ import { serve } from "../scripts/serve.mjs";
 
 let server;
 let browser;
+const isolatedBrowser = process.env.BAKEHOUSE_BROWSER_PER_TEST === "1";
 
 before(async () => {
   server = await serve(process.env.BAKEHOUSE_DIST || "dist");
-  browser = await launchBrowser();
+  if (!isolatedBrowser) browser = await launchBrowser();
 });
 after(async () => {
   await browser?.close();
@@ -17,7 +18,8 @@ after(async () => {
 });
 
 async function storefront(run) {
-  const page = await openPage(browser, viewports[1]);
+  const instance = browser ?? (await launchBrowser());
+  const page = await openPage(instance, viewports[1]);
   const errors = [];
   const outbound = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -42,6 +44,7 @@ async function storefront(run) {
     assert.deepEqual(outbound, []);
   } finally {
     await page.context().close();
+    if (isolatedBrowser) await instance.close();
   }
 }
 
@@ -109,13 +112,16 @@ test("debug search and view events count interactions without copying private UR
     assert.equal((await events()).length, 1);
     await search.press("Enter");
     await page.locator("#v-shop.on").waitFor();
-    await page.locator("#products").getByRole("link", { name: "Rēwena sourdough" }).click();
+    await page
+      .locator("#products")
+      .getByRole("link", { name: "Rēwena sourdough", exact: true })
+      .click();
     await page.locator("#v-product.on").waitFor();
     await page.goBack();
     await page.locator("#v-shop.on").waitFor();
     await search.fill("private@example.test 20 Example Road");
     await search.press("Enter");
-    await page.getByText("No products match your search.").waitFor();
+    await page.getByRole("heading", { name: /^No products found for/ }).waitFor();
 
     const seen = await events();
     assert.deepEqual(
@@ -142,7 +148,9 @@ test("debug search and view events count interactions without copying private UR
 test("debug cart actions capture deltas, selections and a single validated demo checkout", () =>
   storefront(async (page, events, origin) => {
     await page.goto(origin + "/?analytics=debug#p-3");
-    await page.getByLabel("Slicing").selectOption({ label: "Toast slice · $13.00" });
+    await page
+      .getByRole("combobox", { name: /^slicing$/i })
+      .selectOption({ label: "Toast slice · $13.00" });
     await page.getByRole("button", { name: "Add to cart", exact: true }).click();
     const cart = page.getByRole("button", { name: /^Cart \(/ });
     await cart.click();

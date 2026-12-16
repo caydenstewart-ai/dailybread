@@ -1,7 +1,7 @@
 <div class="view" id="v-careers"
   ><section>
     <div class="eyebrow">Careers</div>
-    <h2>We are always looking for people to join our tight-knit whānau.</h2>
+    <h1 class="view-title">We are always looking for people to join our tight-knit whānau.</h1>
     <p class="lead"
       >From pâtisserie &amp; bakery to heading the front of house, we have a spot for everyone!</p
     >
@@ -34,5 +34,10 @@
       class="cph space-top-56 careers-photo"
       id="crimg"
       src="{{gallery.cateringOrders}}"
+      srcset="{{photos.cateringOrders}}"
+      sizes="min(calc(100vw - 40px), 640px)"
+      width="1600"
+      height="1600"
+      decoding="async"
     /> </section
 ></div>

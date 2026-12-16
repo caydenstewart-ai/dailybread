@@ -1,7 +1,7 @@
 <div class="view" id="v-about"
   ><section>
     <div class="eyebrow">Our story</div>
-    <p class="pull">Honest bread, no shortcuts.</p>
+    <h1 class="pull">Honest bread, no shortcuts.</h1>
     <div class="cols">
       <p class="lead"
         >Our sourdough is made from a 600-year-old starter, with high hydration and long
@@ -28,6 +28,9 @@
     <figure class="founder-photo about-founder-photo"
       ><img
         src="{{gallery.founders}}"
+        srcset="{{photos.founders}}"
+        sizes="(max-width: 760px) calc(100vw - 40px), min(90vw, 720px)"
+        decoding="async"
         width="1420"
         height="800"
         alt="Daily Bread founders Josh Helm, Tom Hishon and Patrick Welzenbach in their bakery"

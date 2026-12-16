@@ -90,7 +90,9 @@ async function addRewena(page, origin, quantity = 1) {
   for (let count = 1; count < quantity; count++) {
     await page.getByRole("button", { name: "Increase product quantity" }).click();
   }
-  await page.getByLabel("Slicing").selectOption({ label: "Toast slice · $13.00" });
+  await page
+    .getByRole("combobox", { name: /^slicing$/i })
+    .selectOption({ label: "Toast slice · $13.00" });
   await page.getByRole("button", { name: "Add to cart", exact: true }).click();
   await cart(page).click();
   await page.getByRole("heading", { name: "Your cart" }).waitFor();
@@ -204,6 +206,12 @@ for (const [width, height] of layoutSizes) {
           await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
           route + " overflow",
         );
+        if (route.endsWith("#cart")) {
+          const photo = page.locator(".cart-photo img");
+          await photo.waitFor();
+          const { width, height } = await photo.boundingBox();
+          assert.equal(height, width, "Cart photo must stay square");
+        }
       }
     }));
 }
@@ -211,7 +219,7 @@ for (const [width, height] of layoutSizes) {
 test("browsing a product pickup date preserves both variants and the saved cart date", () =>
   journey(viewports[1], async (page, origin) => {
     await page.goto(origin + "/#p-3");
-    const slicing = page.getByLabel("Slicing");
+    const slicing = page.getByRole("combobox", { name: /^slicing$/i });
     const add = page.getByRole("button", { name: "Add to cart", exact: true });
     for (const label of ["Toast slice · $13.00", "Sandwich slice · $13.00"]) {
       await slicing.selectOption({ label });
@@ -335,7 +343,9 @@ test("removing pickup-only items restores delivery and keeps both slicing varian
   journey(viewports[0], async (page, origin) => {
     await addRewena(page, origin);
     await page.goto(origin + "/#p-3");
-    await page.getByLabel("Slicing").selectOption({ label: "Sandwich slice · $13.00" });
+    await page
+      .getByRole("combobox", { name: /^slicing$/i })
+      .selectOption({ label: "Sandwich slice · $13.00" });
     await page.getByRole("button", { name: "Add to cart", exact: true }).click();
     await page.goto(origin + "/#p-46");
     await page.getByRole("button", { name: "Add preorder to cart" }).click();
@@ -421,7 +431,9 @@ test("keyboard users can reach the main content and review a pickup order", () =
       await page.evaluate(() => document.activeElement.textContent.trim()),
       "Rēwena sourdough",
     );
-    await page.getByLabel("Slicing").selectOption({ label: "Toast slice · $13.00" });
+    await page
+      .getByRole("combobox", { name: /^slicing$/i })
+      .selectOption({ label: "Toast slice · $13.00" });
     await page.getByRole("button", { name: "Add to cart", exact: true }).press("Enter");
     await cart(page).press("Enter");
     await page.getByRole("heading", { name: "Your cart" }).waitFor();
@@ -447,7 +459,7 @@ test("responsive homepage photography stays in the original desktop grid and mob
     const desktopCopy = await copy.boundingBox();
     assert.ok(desktopPhoto.x >= desktopCopy.x + desktopCopy.width - 1);
     assert.ok(desktopPhoto.y <= desktopCopy.y + 1);
-    assert.match(await photo.evaluate((img) => img.currentSrc), /\.webp$/);
+    assert.match(await photo.evaluate((img) => img.currentSrc), /\.(?:avif|webp)$/);
     await page.setViewportSize({ width: 390, height: 844 });
     const mobilePhoto = await photo.boundingBox();
     const mobileCopy = await copy.boundingBox();
@@ -505,7 +517,7 @@ for (const viewport of viewports) {
         }
       });
       await page.goto(origin + "/#p-3");
-      await page.getByLabel("Slicing").selectOption("1");
+      await page.getByRole("combobox", { name: /^slicing$/i }).selectOption("1");
       await addProduct(page).dblclick();
       const feedback = page.locator("#pd .add-feedback");
       assert.match(
@@ -554,7 +566,7 @@ for (const viewport of viewports) {
       await page.locator("#pd").getByRole("link", { name: "Browse the shop" }).click();
       await page.locator("#products .card-link").first().waitFor();
 
-      await page.route("**/product-panettone.jpg", (route) => route.abort());
+      await page.route(/\/product-panettone(?:-\d+)?\.(?:jpg|webp)$/, (route) => route.abort());
       await page.goto(origin + "/#p-46");
       await page.locator("#pd .product-photo").getByText("Photo unavailable").waitFor();
       await page.locator("#pd [data-photo='1']").click();
@@ -671,7 +683,7 @@ for (const viewport of viewports) {
           return write.call(this, key, value);
         };
       });
-      await page.route("**/photo-d93f1ff05ad7.jpg", (route) => route.abort());
+      await page.route(/\/photo-d93f1ff05ad7(?:-\d+)?\.(?:jpg|webp)$/, (route) => route.abort());
       await page.goto(origin + "/#shop-bread");
       const item = page.locator("#products .card").filter({
         has: page.getByRole("heading", { name: "Cheese bun", exact: true }),
@@ -695,3 +707,75 @@ for (const viewport of viewports) {
       assert.match(await page.locator(".review-items").innerText(), /1 × Cheese bun/);
     }));
 }
+
+test("mobile menu and product search expose state and restore keyboard focus", () =>
+  journey(viewports[0], async (page, origin) => {
+    await page.goto(origin);
+    const menu = page.locator(".menu-toggle");
+    await menu.press("Enter");
+    assert.equal(await menu.getAttribute("aria-expanded"), "true");
+    assert.ok(
+      await page.locator("#nav summary").evaluate((summary) => summary === document.activeElement),
+    );
+    await page.keyboard.press("Escape");
+    assert.equal(await menu.getAttribute("aria-expanded"), "false");
+    assert.ok(await menu.evaluate((button) => button === document.activeElement));
+
+    const searchButton = page.getByRole("button", { name: "Search products" });
+    await searchButton.press("Enter");
+    const search = page.getByRole("searchbox", { name: "Search products" });
+    await search.fill("rewena");
+    assert.match(await page.locator("#search-feedback").textContent(), /suggestion/);
+    await search.press("ArrowDown");
+    assert.ok(
+      await page
+        .locator("#suggestions a")
+        .first()
+        .evaluate((a) => a === document.activeElement),
+    );
+    await page.keyboard.press("Escape");
+    assert.ok(await searchButton.evaluate((button) => button === document.activeElement));
+    assert.equal(await searchButton.getAttribute("aria-expanded"), "false");
+  }));
+
+test("the carousel exposes one slide, announces keyboard changes and stops when focused", () =>
+  journey(viewports[0], async (page, origin) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.clock.install({ time: new Date("2026-12-12T22:00:00Z") });
+    await page.goto(origin);
+    const carousel = page.getByRole("region", { name: "Christmas mince tarts" });
+    const track = carousel.locator(".seasonal-track");
+    const pause = carousel.getByRole("button", { name: "Pause slideshow" });
+    await track.focus();
+    assert.equal(await pause.getAttribute("aria-pressed"), "true");
+    await page.clock.fastForward(5100);
+    assert.equal(await track.evaluate((element) => element.scrollLeft), 0);
+    assert.equal(await carousel.getByRole("article").count(), 1);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await track.press("ArrowRight");
+    await page.waitForFunction(() =>
+      document.querySelector("#seasonal-status").textContent.includes("Slide 2 of 3"),
+    );
+    assert.equal(await carousel.getByRole("article").count(), 1);
+    assert.match(await carousel.getByRole("article").textContent(), /Traditional strawberry/);
+    await page.keyboard.press("Tab");
+    assert.ok(
+      await carousel
+        .getByRole("link", { name: /traditional strawberry/ })
+        .evaluate((link) => link === document.activeElement),
+    );
+  }));
+
+test("a direct product visit defers the home hero and still loads it on return", () =>
+  journey(viewports[0], async (page, origin) => {
+    const heroRequests = [];
+    page.on("request", (request) => {
+      if (/\/bakehouse-\d+\.(avif|webp)$/.test(request.url())) heroRequests.push(request);
+    });
+    await page.goto(origin + "/#p-3");
+    await page.locator("#v-product.on .pim").evaluate((photo) => photo.decode());
+    assert.equal(heroRequests.length, 0);
+    await page.getByRole("link", { name: "Daily Bread", exact: true }).click();
+    await page.locator(".front-photo img").evaluate((photo) => photo.decode());
+    assert.equal(heroRequests.length, 1);
+  }));

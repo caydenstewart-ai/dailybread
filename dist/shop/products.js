@@ -1,13 +1,18 @@
 import { analytics } from "../analytics.js";
 import { bakeryCalendar } from "../bakery-calendar.js";
 import { collections, products, productsById } from "../catalogue.js";
-import { contact, gallery } from "../data/business.js";
+import { gallery } from "../data/business.js";
 import { missingPhoto } from "../photo-fallbacks.js";
+import { photoSources } from "../photo-sources.js";
+import { photoAttributes } from "../photos.js";
 import { escapeHtml, money, normalizeSearch, productUrl, query } from "../ui.js";
 import { addLine, addQuantityIssue, quantityIssue, variantFor } from "./cart-model.js";
 import { renderCart } from "./cart-view.js";
 import { addFeedback, showAddFeedback } from "./notices.js";
 
+const cardSizes = "(max-width: 760px) calc((100vw - 52px) / 2), (max-width: 980px) 29vw, 23vw";
+
+const searchContent = new WeakMap();
 const shelfOrder = ["Bread", "Pastry", "Christmas", "Deli", "Drinks", "Retail"];
 
 let collection = "All";
@@ -18,11 +23,15 @@ let checkPickupForAdd = () => "";
 const lastAdd = new WeakMap();
 
 export function matchesSearch(product, term) {
-  const content = normalizeSearch(
-    [product.name, product.category, ...(product.description || []), product.ingredients || ""]
-      .join(" ")
-      .replace(/<[^>]*>/g, " "),
-  );
+  let content = searchContent.get(product);
+  if (content === undefined) {
+    content = normalizeSearch(
+      [product.name, product.category, ...(product.description || []), product.ingredients || ""]
+        .join(" ")
+        .replace(/<[^>]*>/g, " "),
+    );
+    searchContent.set(product, content);
+  }
   return normalizeSearch(term)
     .split(/\s+/)
     .every((word) => content.includes(word));
@@ -79,12 +88,12 @@ function unavailable(product) {
   return ["sold-out", "price-pending"].includes(product.status);
 }
 
-function renderCard(product) {
+function renderCard(product, { heading = "h3", eager = false } = {}) {
   const { id, images, pickupDates, name, category } = product;
   const href = productUrl(id);
   const label = optionLabel(product);
   const image = images?.[0]
-    ? `<img loading="lazy" src="${escapeHtml(images[0])}" alt="">`
+    ? `<img ${eager ? "" : 'loading="lazy" decoding="async"'} ${photoAttributes(images[0], eager ? cardSizes : "auto, " + cardSizes)} alt="">`
     : missingPhoto();
   const imageClass = [
     "img",
@@ -105,9 +114,9 @@ function renderCard(product) {
       ? "Choose " + label
       : "View product";
   const action = needsDetails
-    ? `<a class="add" href="${href}">${detailsLabel}</a>`
-    : `<button type="button" class="add" data-add-product="${id}">Add to cart</button>${addFeedback()}`;
-  return `<div class="card"><a href="${href}" class="card-link"><div class="${imageClass}">${image}</div><h3>${escapeHtml(name)}</h3></a><div class="row"><span>${escapeHtml(category)}${pickupDates ? " · Pickup only" : ""}</span><span>${priceLabel(product, product.price, true)}</span></div>${action}</div>`;
+    ? `<a class="add" href="${href}" aria-label="${detailsLabel} for ${escapeHtml(name)}">${detailsLabel}</a>`
+    : `<button type="button" class="add" data-add-product="${id}" aria-label="Add to cart: ${escapeHtml(name)}">Add to cart</button>${addFeedback()}`;
+  return `<div class="card"><a href="${href}" class="card-link"><div class="${imageClass}">${image}</div><${heading}>${escapeHtml(name)}</${heading}></a><div class="row"><span>${escapeHtml(category)}${pickupDates ? " · Pickup only" : ""}</span><span>${priceLabel(product, product.price, true)}</span></div>${action}</div>`;
 }
 
 export function renderShop(category = "All", term = "") {
@@ -121,21 +130,30 @@ export function renderShop(category = "All", term = "") {
     Object.entries(collections)
       .map(
         ([route, name]) =>
-          `<a class="chip ${name === collection ? "on" : ""}" href="#${route}">${escapeHtml(name)}</a>`,
+          `<a class="chip ${name === collection ? "on" : ""}" ${name === collection && !search ? 'aria-current="page"' : ""} href="#${route}">${escapeHtml(name)}</a>`,
       )
       .join("");
-  const cards = visibleProducts().map(renderCard).join("");
+  const results = visibleProducts();
+  const cards = results
+    .map((product, index) => renderCard(product, { heading: "h2", eager: index < 2 }))
+    .join("");
   const noResults = search
     ? `<div class="recovery-state full-grid" id="no-products">
-        <h3>No products found for “${escapeHtml(search)}”</h3>
+        <h2>No products found for “${escapeHtml(search)}”</h2>
         <p>Check the spelling or try a shorter search.</p>
         <div class="recovery-actions">
           <button type="button" class="btn" data-search-again>Search again</button>
           <a href="#shop">Browse all products</a>
         </div>
       </div>`
-    : `<div class="recovery-state full-grid"><h3>Nothing in this section yet</h3>
+    : `<div class="recovery-state full-grid"><h2>Nothing in this section yet</h2>
         <a href="#shop">Browse all products</a></div>`;
+  const heading = query("#v-shop h1");
+  heading.textContent = search ? "Search the bakery" : "Shop the bakery";
+  const searchDescription = query("#search-results-description");
+  searchDescription.textContent = search
+    ? `${results.length} ${results.length === 1 ? "result" : "results"} for “${search}”`
+    : "";
   query("#products").innerHTML = cards || noResults;
 }
 
@@ -191,7 +209,7 @@ function renderRelated(product) {
     .filter((other) => other.id !== product.id && !unavailable(other))
     .sort((left, right) => similarity(right) - similarity(left))
     .slice(0, 3)
-    .map(renderCard)
+    .map((other) => renderCard(other))
     .join("");
 }
 
@@ -234,16 +252,22 @@ function productPhotos(product, variant, photo) {
   const image = images?.[variantImages ? variant : photo] || images?.[0];
   if (!image)
     return '<div class="product-photo"><span class="photo-fallback">Photo unavailable</span></div>';
+  const label =
+    variantImages && product.options?.[variant] ? name + " · " + product.options[variant][0] : name;
   const thumbnails =
     !variantImages && images.length > 1
       ? `<div class="th">${images
           .map(
             (path, index) =>
-              `<img src="${escapeHtml(path)}" class="${index === photo ? "on" : ""}" data-photo="${index}" role="button" tabindex="0" aria-label="Show photo ${index + 1}" aria-pressed="${index === photo}" alt="">`,
+              `<button type="button" data-photo="${index}" aria-label="Show photo ${index + 1} of ${images.length} for ${escapeHtml(name)}" aria-pressed="${index === photo}"><img ${photoAttributes(path, "(max-width: 760px) 40px, 76px")} alt="" decoding="async"></button>`,
           )
           .join("")}</div>`
       : "";
-  return `<div class="product-photo"><img class="pim" src="${escapeHtml(image)}" alt="${escapeHtml(name)}"></div>${thumbnails}`;
+  const [width, height] = photoSources[image] ?? [1, 1];
+  const ratio = width / height;
+  const mobile = `min(calc(100vw - 36px), ${(27 * ratio).toFixed(2)}svh, ${Math.ceil(216 * ratio)}px)`;
+  const sizes = `(max-width: 760px) ${mobile}, min(48vw, ${(70 * ratio).toFixed(2)}vh, 680px)`;
+  return `<div class="product-photo"><img class="pim" ${photoAttributes(image, sizes)} fetchpriority="high" alt="${escapeHtml(label)}"></div>${thumbnails}`;
 }
 
 function productOptions(product, variant) {
@@ -289,7 +313,7 @@ function renderSelection() {
     ? `<p class="purchase-unavailable">${issue} <a href="#shop">Browse the shop</a></p>`
     : `<button type="button" class="pill" data-add-selection>${purchaseLabel}</button>${addFeedback()}`;
   const quantityControls = canChooseOption
-    ? `<div class="eyebrow">Quantity:</div><div class="qty"><button type="button" aria-label="Decrease product quantity" ${quantity === 1 ? "disabled" : ""} data-quantity="-1">−</button><span aria-live="polite">${quantity}</span><button type="button" aria-label="Increase product quantity" data-quantity="1">+</button></div><p class="quantity-feedback" role="status"></p>`
+    ? `<div class="eyebrow">Quantity:</div><div class="qty"><button type="button" aria-label="Decrease product quantity" ${quantity === 1 ? "disabled" : ""} data-quantity="-1">−</button><output aria-label="Product quantity">${quantity}</output><button type="button" aria-label="Increase product quantity" data-quantity="1">+</button></div><p class="quantity-feedback" role="status"></p>`
     : "";
   const award =
     product.name === "Rēwena sourdough"
@@ -301,7 +325,7 @@ function renderSelection() {
     ? "<small>Sandwich slices are thinner. Toast slices are thicker.</small>"
     : "";
   query("#pd").innerHTML =
-    `<div class="product-navigation">${browseLinks(product)}</div><div class="cols pdg"><div>${productPhotos(product, variant, photo)}</div><div><h2 tabindex="-1">${escapeHtml(product.name)}</h2><p class="pp">${priceLabel(product, price)}</p><p class="tx">Tax included · preview catalogue</p>${preorder ? preorderDetails(preorder) : ""}${quantityControls}${canChooseOption ? productOptions(product, variant) + slicingNote : ""}${purchase}${award}${pickup}${productCopy(product)}</div></div>`;
+    `<div class="product-navigation">${browseLinks(product)}</div><div class="cols pdg"><div>${productPhotos(product, variant, photo)}</div><div><h1 tabindex="-1">${escapeHtml(product.name)}</h1><p class="pp">${priceLabel(product, price)}</p><p class="tx">Tax included · preview catalogue</p>${preorder ? preorderDetails(preorder) : ""}${quantityControls}${canChooseOption ? productOptions(product, variant) + slicingNote : ""}${purchase}${award}${pickup}${productCopy(product)}</div></div>`;
   afterProductRender();
   if (focusSelector) {
     const control = query("#pd " + focusSelector);
@@ -348,6 +372,14 @@ export function initProducts({ mountPickup, preparePickupForAdd }) {
         return;
       }
       selection.quantity = quantity;
+      lastAdd.delete(panel.querySelector("[data-add-selection]"));
+      panel.querySelector(".quantity-feedback").textContent = "";
+      panel.querySelector(".qty output").value = selection.quantity;
+      const decrease = panel.querySelector('[data-quantity="-1"]');
+      decrease.disabled = selection.quantity === 1;
+      if (action === decrease && decrease.disabled)
+        panel.querySelector('[data-quantity="1"]').focus();
+      return;
     }
     renderSelection();
   });
@@ -358,11 +390,5 @@ export function initProducts({ mountPickup, preparePickupForAdd }) {
       event.target.matches("[data-add-product], [data-add-selection]")
     )
       event.preventDefault();
-  });
-  panel.addEventListener("keydown", (event) => {
-    if (event.target.matches("[data-photo]") && ["Enter", " "].includes(event.key)) {
-      event.preventDefault();
-      event.target.click();
-    }
   });
 }

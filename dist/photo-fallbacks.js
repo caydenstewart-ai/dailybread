@@ -11,10 +11,11 @@ function replacePhoto(image) {
   placeholder.className = [image.className, "photo-fallback", compact && "photo-fallback-small"]
     .filter(Boolean)
     .join(" ");
-  if (image.matches("[data-photo]")) {
-    image.hidden = true;
-    if (document.activeElement === image) {
-      image.closest("#pd").querySelector("h2").focus();
+  const thumbnail = image.closest("[data-photo]");
+  if (thumbnail) {
+    thumbnail.hidden = true;
+    if (document.activeElement === thumbnail) {
+      thumbnail.closest("#pd").querySelector("h1").focus();
     }
     return;
   }

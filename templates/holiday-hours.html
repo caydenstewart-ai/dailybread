@@ -19,9 +19,9 @@
     >
     <header>
       <a class="logo" href="/" aria-label="Daily Bread"
-        ><img src="/wordmark.jpg" alt="Daily Bread"
+        ><img src="/wordmark.jpg" width="313" height="200" alt="Daily Bread"
       /></a>
-      <nav id="nav">
+      <nav id="nav" aria-label="Main">
         <details class="shop-nav"
           ><summary>Shop</summary
           ><div
@@ -49,26 +49,21 @@
       <!-- include:views/page-state.html -->
       <section class="cat-page holiday-page">
         <h1>Holiday hours</h1>
-        <p class="lead" id="holiday-season"></p>
+        <p class="lead" id="holiday-season">{{schedule.season}}</p>
         <p
           >Walk-in hours and online pickup are listed separately. Pickup is paused on unconfirmed
           dates.</p
         >
-        <p id="holiday-cutoff"></p>
+        <p id="holiday-cutoff">{{pickupDeadline}}</p>
         <a class="btn ghost" href="/#locations">See regular bakery hours</a>
         <label class="holiday-jump"
           >Jump to a bakery
           <select id="holiday-jump"
-            ><option value="">Choose a bakery</option></select
+            ><option value="">Choose a bakery</option
+            ><!-- holiday:options --></select
           ></label
         >
-        <div class="holiday-grid" id="holiday-grid"></div>
-        <noscript
-          ><p
-            >Turn on JavaScript to see each bakery’s schedule, or see the
-            <a href="{{schedule.source}}">published holiday notice</a>.</p
-          ></noscript
-        >
+        <div class="holiday-grid" id="holiday-grid"><!-- holiday:schedules --></div>
         <p class="holiday-source"
           ><a id="holiday-source" href="{{schedule.source}}"
             >Daily Bread’s published holiday notice</a

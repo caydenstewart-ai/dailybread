@@ -57,6 +57,15 @@
       }
     </script>
 
+    <script>
+      if (!location.hash || location.hash === "#home") {
+        document.documentElement.classList.add("home-entry");
+      } else if (location.hash === "#catering") {
+        document.documentElement.classList.add("catering-entry");
+      } else if (location.hash === "#shop") {
+        document.documentElement.classList.add("shop-entry");
+      }
+    </script>
     <link rel="stylesheet" href="bakery.css" /><link
       rel="modulepreload"
       href="storefront.js" /><link rel="modulepreload" href="catalogue.js"
@@ -71,9 +80,9 @@
     >
     <header>
       <a aria-label="Daily Bread" class="logo" href="#home"
-        ><img alt="Daily Bread" src="wordmark.jpg"
+        ><img alt="Daily Bread" src="wordmark.jpg" width="313" height="200"
       /></a>
-      <nav id="nav"
+      <nav id="nav" aria-label="Main"
         ><details class="shop-nav"
           ><summary>Shop</summary
           ><div
@@ -87,7 +96,7 @@
         ><a href="/holiday-hours">Holiday hours</a><a href="#about">About</a></nav
       >
       <div class="hr"
-        ><div id="lookup"
+        ><div id="lookup" role="search" aria-label="Product search"
           ><button
             type="button"
             id="lookup-toggle"
@@ -99,9 +108,11 @@
             ><input
               aria-label="Search products"
               id="q"
+              aria-controls="suggestions"
               autocomplete="off"
               placeholder="Search products"
-              type="search" /><div id="suggestions" hidden></div></div></div
+              type="search" /><div id="suggestions" hidden></div></div
+          ><p id="search-feedback" class="visually-hidden" role="status"></p></div
         ><button type="button" class="cartbtn">Cart (<span id="n">0</span>)</button></div
       >
       <button
@@ -137,47 +148,85 @@
     ><div class="front-copy"
       ><h1>A bakery,<span class="hero-line"> a deli.</span></h1
       ><p>Long-fermented sourdough, buttery pastries and Supreme coffee across&nbsp;Auckland.</p
-      ><p class="earliest"></p
+      ><p class="earliest"
+        ><span aria-live="polite"></span
+        ><label
+          >Check your bakery
+          <select disabled
+            ><option value="">Choose a bakery</option
+            ><option value="Point Chevalier">Point Chevalier</option><option value="Ponsonby">Ponsonby</option><option value="Belmont">Belmont</option><option value="Britomart">Britomart</option><option value="New Lynn">New Lynn</option><option value="Federal St">Federal St · Mon–Fri</option><option value="Newmarket">Newmarket</option><option value="Botany">Botany</option><option value="Stonefields">Stonefields</option><option value="Takapuna">Takapuna</option></select
+          ></label
+        ></p
       ><div class="actions"
         ><a href="#shop">Shop online</a><a href="#locations">Find a bakery</a></div
       ></div
-    ><picture class="front-photo">
-      <source
-        type="image/webp"
-        srcset="
-          bakehouse-480.webp   480w,
-          bakehouse-800.webp   800w,
-          bakehouse-1200.webp 1200w,
-          bakehouse-1570.webp 1570w
-        "
-        sizes="(max-width: 760px) 100vw, (max-width: 980px) 50vw, (max-width: 1099px) 54vw, 60vw"
-      />
-      <img
-        class="oven"
-        src="bakehouse.jpg"
-        alt="A baker beside shelves of freshly baked loaves"
-        width="1570"
-        height="1068"
-        fetchpriority="high"
-      />
-    </picture>
+    ><template id="home-hero">
+      <picture class="front-photo">
+        <source
+          type="image/avif"
+          srcset="
+            photos/bakehouse-480.avif   480w,
+            photos/bakehouse-720.avif   720w,
+            photos/bakehouse-800.avif   800w,
+            photos/bakehouse-960.avif   960w,
+            photos/bakehouse-1200.avif 1200w,
+            photos/bakehouse-1570.avif 1570w
+          "
+          sizes="(max-width: 760px) 100vw, (max-width: 980px) 50vw, (max-width: 1099px) 54vw, 60vw"
+        />
+        <source
+          type="image/webp"
+          srcset="
+            bakehouse-480.webp   480w,
+            bakehouse-800.webp   800w,
+            bakehouse-1200.webp 1200w,
+            bakehouse-1570.webp 1570w
+          "
+          sizes="(max-width: 760px) 100vw, (max-width: 980px) 50vw, (max-width: 1099px) 54vw, 60vw"
+        />
+        <img
+          class="oven"
+          src="bakehouse.jpg"
+          alt="A baker beside shelves of freshly baked loaves"
+          width="1570"
+          height="1068"
+          fetchpriority="high"
+        />
+      </picture>
+    </template>
+    <script>
+      if (document.documentElement.classList.contains("home-entry")) {
+        const hero = document.getElementById("home-hero");
+        hero.before(hero.content);
+      }
+    </script>
   </section>
   <section class="counter"
-    ><div class="counter-head"><h2>Christmas mince tarts</h2></div
+    ><div class="counter-head"><h2 id="seasonal-heading">Christmas mince tarts</h2></div
     ><!-- [html-validate-disable-next prefer-native-element -- The carousel uses the existing div layout.] --><div
       class="seasonal-carousel"
       role="region"
-      aria-label="Seasonal mince tarts"
+      aria-labelledby="seasonal-heading"
+      aria-roledescription="carousel"
     >
-      <div class="seasonal-track" id="seasonal-track" tabindex="0" aria-label="Tart flavours">
-        <article class="seasonal-preview"
+      <div
+        class="seasonal-track"
+        id="seasonal-track"
+        tabindex="0"
+        role="group"
+        aria-label="Tart flavours"
+      >
+        <article class="seasonal-preview" aria-label="1 of 3" aria-roledescription="slide"
           ><img
             draggable="false"
             src="photo-d86f44a26593.jpg"
-            alt="Pineapple, burnt butter &amp; rum mince tarts"
+            srcset="photos/photo-d86f44a26593-160.webp 160w, photos/photo-d86f44a26593-400.webp 400w, photos/photo-d86f44a26593-480.webp 480w, photos/photo-d86f44a26593-720.webp 720w, photo-d86f44a26593.jpg 950w"
+            sizes="(max-width: 680px) calc(100vw - 40px), 50vw"
+            alt=""
             loading="lazy"
-            width="900"
-            height="600"
+            decoding="async"
+            width="950"
+            height="727"
           />
           <div
             ><small>Seasonal bake</small><h3>Pineapple, burnt butter &amp; rum mince tarts</h3
@@ -185,28 +234,44 @@
             ><a class="btn" href="#p-16">Shop pineapple, burnt butter &amp; rum mince tarts</a></div
           ></article
         >
-        <article class="seasonal-preview"
+        <article
+          class="seasonal-preview"
+          aria-label="2 of 3"
+          aria-roledescription="slide"
+          aria-hidden="true"
+          inert
           ><img
             draggable="false"
             src="photo-150f8b6aff66.jpg"
-            alt="Traditional strawberry mince tarts"
+            srcset="photos/photo-150f8b6aff66-160.webp 160w, photos/photo-150f8b6aff66-400.webp 400w, photos/photo-150f8b6aff66-480.webp 480w, photos/photo-150f8b6aff66-720.webp 720w, photo-150f8b6aff66.jpg 800w"
+            sizes="(max-width: 680px) calc(100vw - 40px), 50vw"
+            alt=""
             loading="lazy"
-            width="900"
-            height="600"
+            decoding="async"
+            width="800"
+            height="508"
           />
           <div
             ><small>Seasonal bake</small><h3>Traditional strawberry mince tarts</h3><p>$25.99</p
             ><a class="btn" href="#p-15">Shop traditional strawberry mince tarts</a></div
           ></article
         >
-        <article class="seasonal-preview"
+        <article
+          class="seasonal-preview"
+          aria-label="3 of 3"
+          aria-roledescription="slide"
+          aria-hidden="true"
+          inert
           ><img
             draggable="false"
             src="photo-945c071a7567.jpg"
-            alt="Plum &amp; rhubarb mince tarts"
+            srcset="photos/photo-945c071a7567-160.webp 160w, photos/photo-945c071a7567-400.webp 400w, photos/photo-945c071a7567-480.webp 480w, photos/photo-945c071a7567-720.webp 720w, photo-945c071a7567.jpg 950w"
+            sizes="(max-width: 680px) calc(100vw - 40px), 50vw"
+            alt=""
             loading="lazy"
-            width="900"
-            height="600"
+            decoding="async"
+            width="950"
+            height="675"
           />
           <div
             ><small>Seasonal bake</small><h3>Plum &amp; rhubarb mince tarts</h3><p>$25.99</p
@@ -214,6 +279,7 @@
           ></article
         >
       </div>
+      <p id="seasonal-status" class="visually-hidden" role="status"></p>
       <div class="seasonal-controls"
         ><button
           type="button"
@@ -237,6 +303,9 @@
     ><figure class="founder-photo"
       ><img
         src="founders-group.jpg"
+        srcset="photos/founders-group-440.webp 440w, photos/founders-group-720.webp 720w, photos/founders-group-1120.webp 1120w, founders-group.jpg 1420w"
+        sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1099px) min(90vw, 720px), min(90vw, 1120px)"
+        decoding="async"
         width="1420"
         height="800"
         alt="Daily Bread co-founders Josh Helm, Tom Hishon and Patrick Welzenbach together in the bakery"
@@ -313,18 +382,28 @@
 </div>
       <div class="view" id="v-shop"
   ><section>
-    <h2>Shop the bakery</h2>
+    <h1 class="view-title" aria-describedby="search-results-description">Shop the bakery</h1>
     <p
       >Preview catalogue · prices in NZD. Preorder by noon, three days ahead.
       <a href="#delivery">Pickup and delivery details</a> ·
       <a href="mailto:orders@dailybread.co.nz">Large orders</a></p
     >
-    <p class="earliest"></p><div class="filters" id="filters"></div>
-    <div class="grid" id="products"></div> </section
+    <p class="earliest"
+      ><span aria-live="polite"></span
+      ><label
+        >Check your bakery
+        <select disabled
+          ><option value="">Choose a bakery</option
+          ><option value="Point Chevalier">Point Chevalier</option><option value="Ponsonby">Ponsonby</option><option value="Belmont">Belmont</option><option value="Britomart">Britomart</option><option value="New Lynn">New Lynn</option><option value="Federal St">Federal St · Mon–Fri</option><option value="Newmarket">Newmarket</option><option value="Botany">Botany</option><option value="Stonefields">Stonefields</option><option value="Takapuna">Takapuna</option></select
+        ></label
+      ></p
+    ><div class="filters" id="filters"></div>
+    <p id="search-results-description" class="visually-hidden"></p
+    ><div class="grid" id="products"></div> </section
 ></div>
       <div class="view" id="v-menu"
   ><section>
-    <div class="eyebrow">In-store menus</div><h2>Eat in at the bakery.</h2>
+    <div class="eyebrow">In-store menus</div><h1 class="view-title">Eat in at the bakery.</h1>
     <h3>Choose your bakery</h3
     ><p
       >Menus are listed here for Britomart, New Lynn, Botany and Stonefields. For the other six
@@ -348,14 +427,27 @@
           rel="noopener"
           >Order catering</a
         ></div
-      ><img
-        loading="lazy"
-        class="cph"
-        src="catering-sandwich-trays.jpg"
-        width="1600"
-        height="1067"
-        alt="Daily Bread sandwich platters packed for a team lunch"
-    /></div>
+      ><picture class="catering-hero-photo">
+        <source
+          type="image/avif"
+          srcset="
+            photos/catering-sandwich-trays-480.avif   480w,
+            photos/catering-sandwich-trays-720.avif   720w,
+            photos/catering-sandwich-trays-960.avif   960w,
+            photos/catering-sandwich-trays-1440.avif 1440w
+          "
+          sizes="(max-width: 700px) calc(100vw - 40px), min(46vw, 654px)" />
+        <img
+          loading="lazy"
+          fetchpriority="high"
+          class="cph"
+          src="catering-sandwich-trays.jpg"
+          srcset="photos/catering-sandwich-trays-480.webp 480w, photos/catering-sandwich-trays-720.webp 720w, photos/catering-sandwich-trays-1040.webp 1040w, photos/catering-sandwich-trays-1440.webp 1440w, catering-sandwich-trays.jpg 1600w"
+          sizes="(max-width: 700px) calc(100vw - 40px), min(46vw, 654px)"
+          width="1600"
+          height="1067"
+          alt="Daily Bread sandwich platters packed for a team lunch" /></picture
+    ></div>
     <dl class="cat-facts"
       ><div><dt>Notice</dt><dd>At least 72 hours · 2pm cut-off</dd></div
       ><div><dt>Collection</dt><dd>Britomart · 13 Galway Street</dd></div
@@ -669,12 +761,18 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
       ><img
         class="cph"
         src="catering-pastry-picnic.jpg"
+        srcset="photos/catering-pastry-picnic-360.webp 360w, catering-pastry-picnic.jpg 480w"
+        sizes="(max-width: 760px) calc(100vw - 40px), min(29vw, 400px)"
+        decoding="async"
         alt="Daily Bread pastries in a picnic box"
         loading="lazy"
         width="480"
         height="480" /><img
         class="cph"
         src="catering-bagged-orders.jpg"
+        srcset="photos/catering-bagged-orders-480.webp 480w, photos/catering-bagged-orders-720.webp 720w, photos/catering-bagged-orders-1080.webp 1080w, photos/catering-bagged-orders-1440.webp 1440w, photos/catering-bagged-orders-1600.webp 1600w"
+        sizes="(max-width: 760px) calc(100vw - 40px), min(29vw, 400px)"
+        decoding="async"
         alt="Labelled Daily Bread catering orders ready for collection"
         loading="lazy"
         width="1600"
@@ -688,7 +786,7 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
       <div class="view" id="v-delivery"
   ><section>
     <div class="eyebrow">Delivery &amp; pick-up</div>
-    <h2>Handmade over 48–72 hours.</h2>
+    <h1 class="view-title">Handmade over 48–72 hours.</h1>
     <p class="lead"
       >Our sourdough and pastries are a slow, handmade process from start to finish, so we ask for
       three days’ notice. Need something in a pinch? Our stores are well stocked and we’re on Uber
@@ -788,11 +886,21 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
         loading="lazy"
         class="cph"
         src="bakehouse.jpg"
+        srcset="
+          bakehouse-480.webp   480w,
+          bakehouse-800.webp   800w,
+          bakehouse-1200.webp 1200w,
+          bakehouse-1570.webp 1570w
+        "
+        sizes="(max-width: 700px) calc(100vw - 40px), 46vw"
+        width="1570"
+        height="1068"
+        decoding="async"
         alt="Freshly baked loaves in the Daily Bread bakehouse" /></div></section
 ></div>
       <div class="view" id="v-faq"
   ><section>
-    <div class="eyebrow">FAQ</div><h2>Frequently asked questions.</h2>
+    <div class="eyebrow">FAQ</div><h1 class="view-title">Frequently asked questions.</h1>
     <div class="space-top-40" id="faqb"></div>
     <p class="lead"
       >Still have a question? Email <a href="mailto:hello@dailybread.co.nz">hello@dailybread.co.nz</a></p
@@ -802,7 +910,7 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
       <div class="view" id="v-about"
   ><section>
     <div class="eyebrow">Our story</div>
-    <p class="pull">Honest bread, no shortcuts.</p>
+    <h1 class="pull">Honest bread, no shortcuts.</h1>
     <div class="cols">
       <p class="lead"
         >Our sourdough is made from a 600-year-old starter, with high hydration and long
@@ -829,6 +937,9 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
     <figure class="founder-photo about-founder-photo"
       ><img
         src="founders-group.jpg"
+        srcset="photos/founders-group-440.webp 440w, photos/founders-group-720.webp 720w, photos/founders-group-1120.webp 1120w, founders-group.jpg 1420w"
+        sizes="(max-width: 760px) calc(100vw - 40px), min(90vw, 720px)"
+        decoding="async"
         width="1420"
         height="800"
         alt="Daily Bread founders Josh Helm, Tom Hishon and Patrick Welzenbach in their bakery"
@@ -950,14 +1061,14 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
 >
       <div class="view" id="v-locations"
   ><section>
-    <div class="eyebrow">Locations</div><h2>10 stores across Auckland.</h2>
+    <div class="eyebrow">Locations</div><h1 class="view-title">10 stores across Auckland.</h1>
     <p class="lead">Where the coffee is Supreme. <a href="#contact">Contact the team</a></p>
     <p>Walk-in opening hours · <a href="/holiday-hours">Check holiday hours</a></p
     ><div class="space-top-40" id="locs"></div> </section
 ></div>
       <div class="view" id="v-contact"
   ><section>
-    <div class="eyebrow">Contact</div><h2>Say hello.</h2>
+    <div class="eyebrow">Contact</div><h1 class="view-title">Say hello.</h1>
     <div class="cols contact-options"
       ><div
         ><div class="eyebrow">Orders &amp; customer care</div
@@ -996,7 +1107,7 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
       <div class="view" id="v-careers"
   ><section>
     <div class="eyebrow">Careers</div>
-    <h2>We are always looking for people to join our tight-knit whānau.</h2>
+    <h1 class="view-title">We are always looking for people to join our tight-knit whānau.</h1>
     <p class="lead"
       >From pâtisserie &amp; bakery to heading the front of house, we have a spot for everyone!</p
     >
@@ -1029,6 +1140,11 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
       class="cph space-top-56 careers-photo"
       id="crimg"
       src="catering-bagged-orders.jpg"
+      srcset="photos/catering-bagged-orders-480.webp 480w, photos/catering-bagged-orders-720.webp 720w, photos/catering-bagged-orders-1080.webp 1080w, photos/catering-bagged-orders-1440.webp 1440w, photos/catering-bagged-orders-1600.webp 1600w"
+      sizes="min(calc(100vw - 40px), 640px)"
+      width="1600"
+      height="1600"
+      decoding="async"
     /> </section
 ></div>
       <div class="view" id="v-cart"
@@ -1076,7 +1192,8 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
         ><div class="pickup-fields"
           ><label
             >Pickup bakery<select id="bakery"
-              ><option value="">Choose a bakery</option></select
+              ><option value="">Choose a bakery</option
+              ><option value="Point Chevalier">Point Chevalier</option><option value="Ponsonby">Ponsonby</option><option value="Belmont">Belmont</option><option value="Britomart">Britomart</option><option value="New Lynn">New Lynn</option><option value="Federal St">Federal St · Mon–Fri</option><option value="Newmarket">Newmarket</option><option value="Botany">Botany</option><option value="Stonefields">Stonefields</option><option value="Takapuna">Takapuna</option></select
             ></label
           ><label
             >Pickup date<select id="pickup-day" disabled
@@ -1109,6 +1226,7 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
   ></div
 >
     </main>
+    <p id="cart-feedback" class="visually-hidden" role="status"></p>
     <footer class="site-footer">
       <div class="footer-brand"
         ><strong>DAILY BREAD</strong><p>A bakery, a deli.</p
