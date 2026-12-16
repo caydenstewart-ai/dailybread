@@ -1,0 +1,62 @@
+# Plan: stable product and variant identifiers
+
+Status: **plan only.** Nothing here is implemented. Steps 1–4 need no Shopify access. Step 5 waits for an approved test store.
+
+## Current state
+
+The catalogue has 47 products, 23 with options, for 92 sellable slots.
+
+| Concern | Today | Where |
+| --- | --- | --- |
+| Product identity | Explicit numeric `id`. Already stable | `dist/catalogue.js`, URLs `#p-<id>` |
+| Variant identity | Position in the `options` array | `dist/catalogue.js`, `variantFor()` in `dist/shop/cart-model.js` |
+| Saved cart | `{ "<productId>_<index>": quantity }` under `dailybread-demo-cart-v2`, with fallback read of `dailybread-demo-cart` | `dist/shop/cart-model.js` |
+| Variant selection and editing | `<option value="<index>">`, index comparisons | `dist/shop/products.js`, `dist/shop/cart-view.js` |
+| Variant photos | `images[index]` when `variantImages` is set | `productPhotos()` in `dist/shop/products.js` |
+| Analytics | Validates by index, reports the display label | `dist/analytics.js` |
+| Saved pickup choice | No variant data. **No migration needed** | `dist/pickup.js` |
+
+The risk: inserting, removing or reordering an option silently changes what an existing saved cart contains and which photo is shown.
+
+## Target
+
+Keep product `id` and `#p-<id>` URLs unchanged. Give each variant a permanent, opaque `id`, unique within its product and never reused:
+
+```js
+options: [
+  { id: "v1", label: "Box of 6", price: 42, image: "photo-7dce7e2a96dd.jpg" },
+  { id: "v2", label: "Box of 12", price: 84, image: "photo-7c9b8e146745.jpg" },
+]
+```
+
+Products without options get one implicit variant, `v1`. IDs must not be derived from labels or prices, since both change. Shopify IDs are a separate mapping and are never the storefront's own key.
+
+## Steps
+
+Each step is a separate PR that passes `pnpm check` and can ship alone.
+
+1. **Lock down current meaning.** Commit a fixture of all 92 `productId_index → product, label, price` mappings and a test that the catalogue matches it. Add browser tests that load saved carts in both existing formats. No production code changes. *About 0.5 day.*
+2. **Add IDs to the catalogue.** Add `id` to every option and a frozen `legacySlots` map (`index → variant id`) captured from step 1. Convert `[label, price]` tuples to objects behind `variantFor()`. Storage stays v2. Assert rendered output is unchanged. *About 1–2 days.*
+3. **Use IDs at runtime.** Move selection, cart editing, photos and analytics validation from index to variant ID. Translate to and from index only at the storage boundary, so storage is still v2 and a rollback is harmless. *About 2 days.*
+4. **Introduce cart v3.** Write `dailybread-demo-cart-v3` as `[{ product, variant, quantity }]`. If v3 is absent, read v2, then legacy, translating through `legacySlots`. Leave v2 in place for at least one season so a rolled-back deployment still finds a cart. *About 2 days.*
+5. **Map to Shopify.** In a separate data file, map `(productId, variantId)` to the Shopify variant GID per environment. Add a check that every purchasable variant maps exactly once and that prices agree. Unmapped variants must fail closed at checkout. *Estimate after test-store access.*
+
+## Migration rules
+
+- The original legacy key has one known reinterpretation: gift card slot 3 is retired and must keep being dropped with the existing notice. Apply that before any slot translation.
+- Unknown product, unknown slot, sold-out or unpriced: drop the line, as today. Never guess from a label or price.
+- Merge duplicate lines after translation and keep the cap of 99.
+- Migration is idempotent and never deletes the source key.
+- A retired variant keeps its ID reserved permanently.
+- Until step 4 has shipped, **do not reorder, insert before or remove any existing option.**
+
+## Rollback
+
+Steps 1–3 revert cleanly. After step 4, reverting returns customers to their last v2 cart, so changes made while v3 was live would be lost. Accept that explicitly before shipping step 4, or dual-write v2 during the first release.
+
+## Decisions needed from Daily Bread before step 5
+
+- Which storefront options are real Shopify variants and which are preparation choices (for example Whole, Sandwich slice and Toast slice, which may share one stock pool and could be line-item properties).
+- How gift card denominations and the Panettone date-limited preorder exist in their store.
+- Whether products that exist only in this catalogue (Stollen, 100% rye) will be created in Shopify or removed from checkout.
+- Existing SKUs, if staff or Fresho rely on them.
