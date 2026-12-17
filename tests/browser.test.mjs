@@ -856,3 +856,50 @@ test("the local delivery review repeats the cart's structured estimate, includin
       "Subtotal $33.00 · Local delivery $12.00 · Estimated total $45.00",
     );
   }));
+
+test("a cart change in another tab closes a stale order review there", () =>
+  journey(viewports[1], async (page, origin) => {
+    await addRewena(page, origin);
+    await pickupBakery(page).selectOption("New Lynn");
+    await pickupDate(page).selectOption("2026-12-19");
+    const other = await page.context().newPage();
+    await other.clock.setFixedTime(new Date("2026-12-12T22:00:00Z"));
+    await other.goto(origin + "/#cart");
+    await other.getByText(/Pickup at New Lynn · Sat, 19 December/).waitFor();
+    await review(other).click();
+    await other.getByRole("dialog").waitFor();
+    assert.match(await other.locator("#review .summary").innerText(), /\$13\.00/);
+    await page.getByRole("button", { name: "Increase quantity" }).click();
+    await other.getByRole("dialog").waitFor({ state: "hidden" });
+    assert.equal(await other.locator("#tot").innerText(), "$26.00");
+    await review(other).click();
+    await other.getByRole("dialog").waitFor();
+    assert.match(await other.locator("#review .summary").innerText(), /\$26\.00/);
+    await page.getByRole("button", { name: /^Remove / }).click();
+    await other.getByRole("dialog").waitFor({ state: "hidden" });
+    await other.getByText("Your cart is empty.").waitFor();
+    await other.close();
+  }));
+
+test("a tampered saved cart restores one capped line and tells the customer what was removed", () =>
+  journey(viewports[0], async (page, origin) => {
+    await page.goto(origin + "/");
+    await page.evaluate(() =>
+      localStorage.setItem(
+        "dailybread-demo-cart-v2",
+        JSON.stringify({ "3_0": 99, "3_00": 99, "41_0": 1, "999_0": 1 }),
+      ),
+    );
+    await page.goto(origin + "/#cart");
+    await page.reload();
+    await page.getByRole("heading", { name: "Your cart" }).waitFor();
+    assert.equal(await page.locator("[data-cart-line]").count(), 1);
+    assert.equal(await page.locator('[data-cart-line="3_0"] .sheet-qty span').innerText(), "99");
+    assert.equal(await page.locator("#n").innerText(), "99");
+    assert.match(
+      await page.locator("#cart-recovery-message").innerText(),
+      /no longer available and were removed/,
+    );
+    const saved = await page.evaluate(() => localStorage.getItem("dailybread-demo-cart-v2"));
+    assert.deepEqual(JSON.parse(saved), { "3_0": 99 });
+  }));
