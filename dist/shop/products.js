@@ -1,12 +1,12 @@
 import { analytics } from "../analytics.js";
 import { bakeryCalendar } from "../bakery-calendar.js";
-import { collections, products, productsById } from "../catalogue.js";
+import { collections, listedVariants, products, productsById } from "../catalogue.js";
 import { gallery } from "../data/business.js";
 import { missingPhoto } from "../photo-fallbacks.js";
 import { photoSources } from "../photo-sources.js";
 import { photoAttributes } from "../photos.js";
 import { escapeHtml, money, normalizeSearch, productUrl, query } from "../ui.js";
-import { addLine, addQuantityIssue, quantityIssue, variantFor } from "./cart-model.js";
+import { addLine, addQuantityIssue, lineIssue, quantityIssue, variantFor } from "./cart-model.js";
 import { renderCart } from "./cart-view.js";
 import { addFeedback, showAddFeedback } from "./notices.js";
 
@@ -49,7 +49,7 @@ export function searchRank(product, term) {
 }
 
 function optionLabel(product) {
-  const first = product.options?.[0]?.[0] || "";
+  const first = product.options?.[0]?.label || "";
   if (/^(box of|6 pack)/i.test(first)) return "box size";
   if (first === "Whole") return "slicing";
   if (first.toLowerCase() === "whole beans") return "coffee grind";
@@ -168,7 +168,7 @@ function preorderOpen(dates) {
 function availabilityIssue(product, variant = 0) {
   if (product.status === "sold-out") return "This item is sold out.";
   if (unavailable(product)) return "This item isn’t available to order.";
-  if (variantFor(product, variant).price == null)
+  if (lineIssue(product.id, variant))
     return product.options
       ? "This option is unavailable to order. Try another option."
       : "This item isn’t available to order.";
@@ -196,7 +196,7 @@ function add(product, variant, quantity, button, event) {
     return;
   }
   lastAdd.set(button, event.timeStamp);
-  addLine(product.id, variant, quantity);
+  if (addLine(product.id, variant, quantity)) return;
   const saved = renderCart();
   analytics.addItems([{ product, variant, quantity }]);
   const { label } = variantFor(product, variant);
@@ -257,7 +257,7 @@ function productPhotos(product, variant, photo) {
   if (!image)
     return '<div class="product-photo"><span class="photo-fallback">Photo unavailable</span></div>';
   const label =
-    variantImages && product.options?.[variant] ? name + " · " + product.options[variant][0] : name;
+    variantImages && product.options ? name + " · " + variantFor(product, variant).label : name;
   const thumbnails =
     !variantImages && images.length > 1
       ? `<div class="th">${images
@@ -276,10 +276,10 @@ function productPhotos(product, variant, photo) {
 
 function productOptions(product, variant) {
   if (!product.options) return "";
-  const options = product.options
+  const options = listedVariants(product)
     .map(
-      ([label, price], index) =>
-        `<option value="${index}" ${index === variant ? "selected" : ""}>${escapeHtml(label)} · ${price == null ? "Price TBC" : money(price)}</option>`,
+      ({ slot, label, price }) =>
+        `<option value="${slot}" ${slot === variant ? "selected" : ""}>${escapeHtml(label)} · ${price == null ? "Price TBC" : money(price)}</option>`,
     )
     .join("");
   return `<label class="variant-label">${optionLabel(product) || "Selection"}<select>${options}</select></label>`;
@@ -325,7 +325,7 @@ function renderSelection() {
       : "";
   const pickup =
     product.digital || preorder || !canChooseOption ? "" : '<div id="product-pickup"></div>';
-  const slicingNote = product.options?.some(([name]) => name === "Toast slice")
+  const slicingNote = product.options?.some(({ label }) => label === "Toast slice")
     ? "<small>Sandwich slices are thinner. Toast slices are thicker.</small>"
     : "";
   query("#pd").innerHTML =

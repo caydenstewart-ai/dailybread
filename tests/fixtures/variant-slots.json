@@ -1,190 +1,237 @@
 {
   "0": {
     "name": "Mixed pastry box",
-    "slots": ["Box of 6", "Box of 12"]
+    "slots": ["Box of 6", "Box of 12"],
+    "ids": ["v1", "v2"]
   },
   "1": {
     "name": "Kibbled Rye",
-    "slots": ["Whole", "Sandwich slice", "Toast slice"]
+    "slots": ["Whole", "Sandwich slice", "Toast slice"],
+    "ids": ["v1", "v2", "v3"]
   },
   "2": {
     "name": "Caraway Loaf",
-    "slots": ["Whole", "Sandwich slice", "Toast slice"]
+    "slots": ["Whole", "Sandwich slice", "Toast slice"],
+    "ids": ["v1", "v2", "v3"]
   },
   "3": {
     "name": "Rēwena sourdough",
-    "slots": ["Whole", "Sandwich slice", "Toast slice"]
+    "slots": ["Whole", "Sandwich slice", "Toast slice"],
+    "ids": ["v1", "v2", "v3"]
   },
   "4": {
     "name": "Croissant box",
-    "slots": ["6 pack", "12 pack"]
+    "slots": ["6 pack", "12 pack"],
+    "ids": ["v1", "v2"]
   },
   "5": {
     "name": "Mixed doughnut box",
-    "slots": ["6 pack mixed", "12 pack mixed"]
+    "slots": ["6 pack mixed", "12 pack mixed"],
+    "ids": ["v1", "v2"]
   },
   "6": {
     "name": "Almighty sparkling water",
-    "slots": ["Peach and ginger", "Passionfruit"]
+    "slots": ["Peach and ginger", "Passionfruit"],
+    "ids": ["v1", "v2"]
   },
   "7": {
     "name": "Oat latte",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "8": {
     "name": "Pain aux raisin",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "9": {
     "name": "White loaf",
-    "slots": ["Whole", "Sandwich slice", "Toast slice"]
+    "slots": ["Whole", "Sandwich slice", "Toast slice"],
+    "ids": ["v1", "v2", "v3"]
   },
   "10": {
     "name": "Daily tote",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "11": {
     "name": "Hazelnut pain au chocolat",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "12": {
     "name": "Frozen pastries",
-    "slots": ["Mix of eight", "Six croissants", "Six pain au chocolat"]
+    "slots": ["Mix of eight", "Six croissants", "Six pain au chocolat"],
+    "ids": ["v1", "v2", "v3"]
   },
   "13": {
     "name": "Doughnut of the day",
-    "slots": ["Strawberry & cream", "Vanilla Custard"]
+    "slots": ["Strawberry & cream", "Vanilla Custard"],
+    "ids": ["v1", "v2"]
   },
   "14": {
     "name": "Sprouted quinoa",
-    "slots": ["Whole", "Sandwich slice", "Toast slice"]
+    "slots": ["Whole", "Sandwich slice", "Toast slice"],
+    "ids": ["v1", "v2", "v3"]
   },
   "15": {
     "name": "Traditional strawberry mince tarts",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "16": {
     "name": "Pineapple, burnt butter & rum fruit mince tarts – NEW FLAVOUR",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "17": {
     "name": "Plum & rhubarb fruit mince tarts – NEW FLAVOUR",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "18": {
     "name": "ĀREPA",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "19": {
     "name": "Ciabatta",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "20": {
     "name": "Orange & almond loaf",
-    "slots": ["One slice", "Half loaf", "Whole loaf"]
+    "slots": ["One slice", "Half loaf", "Whole loaf"],
+    "ids": ["v1", "v2", "v3"]
   },
   "21": {
     "name": "Salted toffee & chocolate cookie — 4 pack",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "22": {
     "name": "ANZAC biscuits — 4 pack",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "23": {
     "name": "Cacao hazelnut muesli",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "24": {
     "name": "Ham & cheese croissant",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "25": {
     "name": "Pioneer sourdough",
-    "slots": ["Whole", "Sandwich slice", "Toast slice"]
+    "slots": ["Whole", "Sandwich slice", "Toast slice"],
+    "ids": ["v1", "v2", "v3"]
   },
   "26": {
     "name": "Hazelnut croissant",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "27": {
     "name": "Cinnamon & brown butter doughnut",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "28": {
     "name": "Cheese bun",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "29": {
     "name": "Cardamom morning bun",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "30": {
     "name": "Potato bun",
-    "slots": ["Single", "6 Pack"]
+    "slots": ["Single", "6 Pack"],
+    "ids": ["v1", "v2"]
   },
   "31": {
     "name": "Peach danish",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "32": {
     "name": "Pain au chocolat",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "33": {
     "name": "Croissant",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "34": {
     "name": "Seeded sourdough",
-    "slots": ["Whole", "Sandwich slice", "Toast slice"]
+    "slots": ["Whole", "Sandwich slice", "Toast slice"],
+    "ids": ["v1", "v2", "v3"]
   },
   "35": {
     "name": "Baguette",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "36": {
     "name": "Fermented oat sourdough",
-    "slots": ["Whole", "Sandwich slice", "Toast slice"]
+    "slots": ["Whole", "Sandwich slice", "Toast slice"],
+    "ids": ["v1", "v2", "v3"]
   },
   "37": {
     "name": "Sesame spelt sourdough",
-    "slots": ["Whole", "Sandwich slice", "Toast slice"]
+    "slots": ["Whole", "Sandwich slice", "Toast slice"],
+    "ids": ["v1", "v2", "v3"]
   },
   "38": {
     "name": "Kūmara sourdough",
-    "slots": ["Whole", "Sandwich slice", "Toast slice"]
+    "slots": ["Whole", "Sandwich slice", "Toast slice"],
+    "ids": ["v1", "v2", "v3"]
   },
   "39": {
     "name": "Daily Bread Gift Card",
-    "slots": ["$10", "$15", "$20", "$30", "$40", "$50", "$100", "$150", "$200"]
+    "slots": ["$10", "$15", "$20", "$30", "$40", "$50", "$100", "$150", "$200"],
+    "ids": ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9"]
   },
   "40": {
     "name": "Daily Roast Blend — 200 g",
-    "slots": ["Whole beans", "Filter ground", "Espresso ground"]
+    "slots": ["Whole beans", "Filter ground", "Espresso ground"],
+    "ids": ["v1", "v2", "v3"]
   },
   "41": {
     "name": "Stacker mug",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "42": {
     "name": "Mixed hazelnut pastry box",
-    "slots": ["Box of 6", "Box of 12"]
+    "slots": ["Box of 6", "Box of 12"],
+    "ids": ["v1", "v2"]
   },
   "43": {
     "name": "Smoked rye sourdough",
-    "slots": ["Whole", "Sandwich slice", "Toast slice"]
+    "slots": ["Whole", "Sandwich slice", "Toast slice"],
+    "ids": ["v1", "v2", "v3"]
   },
   "44": {
     "name": "Stollen (1kg)",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   },
   "45": {
     "name": "100% rye sourdough",
-    "slots": ["Whole", "Sandwich", "Toast"]
+    "slots": ["Whole", "Sandwich", "Toast"],
+    "ids": ["v1", "v2", "v3"]
   },
   "46": {
     "name": "Panettone classico",
-    "slots": [""]
+    "slots": [""],
+    "ids": ["v1"]
   }
 }

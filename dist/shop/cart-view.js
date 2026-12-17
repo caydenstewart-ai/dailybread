@@ -1,6 +1,7 @@
 import { analytics } from "../analytics.js";
 import { delivery } from "../data/business.js";
 import { missingPhoto } from "../photo-fallbacks.js";
+import { listedVariants } from "../catalogue.js";
 import { photoAttributes } from "../photos.js";
 import { escapeHtml, money, query } from "../ui.js";
 import {
@@ -8,6 +9,7 @@ import {
   cartLines,
   cartPickupDates,
   changeVariant,
+  lineKey,
   loadCart,
   isCartStorageEvent,
   removeLine,
@@ -153,12 +155,12 @@ function editVariant(button, line) {
   const form = document.createElement("form");
   const select = document.createElement("select");
   select.setAttribute("aria-label", "Option for " + product.name);
-  for (const [index, [name, price]] of product.options.entries()) {
+  for (const { slot, label, price } of listedVariants(product)) {
     const option = new Option(
-      name + " · " + (price == null ? "Price TBC" : money(price)),
-      index,
+      label + " · " + (price == null ? "Price TBC" : money(price)),
+      slot,
       false,
-      index === variant,
+      slot === variant,
     );
     option.disabled = price == null;
     select.add(option);
@@ -182,8 +184,8 @@ function editVariant(button, line) {
   };
   form.onsubmit = (event) => {
     event.preventDefault();
-    const nextKey = product.id + "_" + select.value;
     const nextVariant = Number(select.value);
+    const nextKey = lineKey(product.id, nextVariant);
     const issue = changeVariant(key, product.id, nextVariant);
     if (issue) {
       feedback.textContent = issue + " Reduce the quantity before changing the option.";
@@ -198,15 +200,22 @@ function editVariant(button, line) {
   };
 }
 
+function showRecovery({ retiredGiftCard, removed }) {
+  if (retiredGiftCard) query("#cart-catalogue-update").hidden = false;
+  if (removed)
+    query("#cart-recovery-message").textContent =
+      "Some saved items are no longer available and were removed from your cart.";
+}
+
 export function initCart() {
   try {
-    if (loadCart(localStorage)) query("#cart-catalogue-update").hidden = false;
+    showRecovery(loadCart(localStorage));
   } catch {
     // Some browsers block access to the localStorage property itself.
   }
   window.addEventListener("storage", (event) => {
     if (!isCartStorageEvent(event)) return;
-    if (loadCart(event.storageArea)) query("#cart-catalogue-update").hidden = false;
+    showRecovery(loadCart(event.storageArea));
     const review = query("#review");
     if (review.open) review.close();
     renderCart({ fromStorage: true });

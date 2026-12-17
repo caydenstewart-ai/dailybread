@@ -11,8 +11,8 @@ export const products = [
     variantImages: 1,
     images: ["photo-7dce7e2a96dd.jpg", "photo-7c9b8e146745.jpg"],
     options: [
-      ["Box of 6", 42],
-      ["Box of 12", 84],
+      { id: "v1", slot: 0, label: "Box of 6", price: 42 },
+      { id: "v2", slot: 1, label: "Box of 12", price: 84 },
     ],
     description: [
       "Grab a box of our most popular pastries. Available in packs of 6 or 12.",
@@ -29,9 +29,9 @@ export const products = [
     showDeliveryLink: 1,
     images: ["photo-57d61c24aeb6.jpg"],
     options: [
-      ["Whole", 12],
-      ["Sandwich slice", 12],
-      ["Toast slice", 12],
+      { id: "v1", slot: 0, label: "Whole", price: 12 },
+      { id: "v2", slot: 1, label: "Sandwich slice", price: 12 },
+      { id: "v3", slot: 2, label: "Toast slice", price: 12 },
     ],
     description: [
       "Our version of the classic kibble rye loaf. Perfect for toast or a hearty sandwich.",
@@ -47,9 +47,9 @@ export const products = [
     showDeliveryLink: 1,
     images: ["photo-03531d22208c.jpg"],
     options: [
-      ["Whole", 13],
-      ["Sandwich slice", 13],
-      ["Toast slice", 13],
+      { id: "v1", slot: 0, label: "Whole", price: 13 },
+      { id: "v2", slot: 1, label: "Sandwich slice", price: 13 },
+      { id: "v3", slot: 2, label: "Toast slice", price: 13 },
     ],
     description: [
       "A square caraway rye loaf, with a deep rye flavour. Perfect for the best reuben in town.",
@@ -66,9 +66,9 @@ export const products = [
     showDeliveryLink: 1,
     images: ["photo-553df383c812.jpg"],
     options: [
-      ["Whole", 13],
-      ["Sandwich slice", 13],
-      ["Toast slice", 13],
+      { id: "v1", slot: 0, label: "Whole", price: 13 },
+      { id: "v2", slot: 1, label: "Sandwich slice", price: 13 },
+      { id: "v3", slot: 2, label: "Toast slice", price: 13 },
     ],
     description: [
       "Our Rēwena sourdough is inspired by the traditional Māori bread made using a fermented potato starter, giving it a unique tangy flavour and dense, chewy texture. We’ve added native horopito for a slight pepperiness.",
@@ -87,8 +87,8 @@ export const products = [
     showDeliveryLink: 1,
     images: ["photo-dcd4b9dfc843.jpg", "photo-99f4eca66b86.jpg"],
     options: [
-      ["6 pack", 39],
-      ["12 pack", 78],
+      { id: "v1", slot: 0, label: "6 pack", price: 39 },
+      { id: "v2", slot: 1, label: "12 pack", price: 78 },
     ],
     description: [
       "Flaky butter croissants for the breakfast table or morning tea. Choose a box of 6 or 12.",
@@ -105,8 +105,8 @@ export const products = [
     showDeliveryLink: 1,
     images: ["photo-057f2fb34dc0.jpg", "photo-50a1115b7ce9.jpg"],
     options: [
-      ["6 pack mixed", 45],
-      ["12 pack mixed", 88],
+      { id: "v1", slot: 0, label: "6 pack mixed", price: 45 },
+      { id: "v2", slot: 1, label: "12 pack mixed", price: 88 },
     ],
     description: ["An assorted box of doughnuts, available in packs of 6 or 12."],
     ingredients: "",
@@ -120,8 +120,8 @@ export const products = [
     openDetails: 1,
     images: ["photo-3cc2b657b4cb.jpg", "photo-5a6af8100080.jpg"],
     options: [
-      ["Peach and ginger", 4.5],
-      ["Passionfruit", 4.5],
+      { id: "v1", slot: 0, label: "Peach and ginger", price: 4.5 },
+      { id: "v2", slot: 1, label: "Passionfruit", price: 4.5 },
     ],
     description: ["No-sugar sparkling water, 330mL."],
     ingredients: "",
@@ -154,9 +154,9 @@ export const products = [
     showDeliveryLink: 1,
     images: ["photo-fb8e67d37f2d.jpg", "photo-dc06f7c221a7.jpg"],
     options: [
-      ["Whole", 8],
-      ["Sandwich slice", 8],
-      ["Toast slice", 8],
+      { id: "v1", slot: 0, label: "Whole", price: 8 },
+      { id: "v2", slot: 1, label: "Sandwich slice", price: 8 },
+      { id: "v3", slot: 2, label: "Toast slice", price: 8 },
     ],
     description: [
       "Our spin on a classic white tin loaf. Soft, fluffy and your perfect BBQ companion.",
@@ -194,9 +194,9 @@ export const products = [
     showDeliveryLink: 1,
     images: ["photo-62600fdb6db9.jpg", "photo-ce89be388b4f.jpg", "photo-930970622e35.jpg"],
     options: [
-      ["Mix of eight", 28],
-      ["Six croissants", 21],
-      ["Six pain au chocolat", 23],
+      { id: "v1", slot: 0, label: "Mix of eight", price: 28 },
+      { id: "v2", slot: 1, label: "Six croissants", price: 21 },
+      { id: "v3", slot: 2, label: "Six pain au chocolat", price: 23 },
     ],
     description: [
       "Frozen croissants and pain au chocolat. Choose a mix of 8 (4 croissants and 4 pain au chocolat, 780 g), 6 croissants (540 g) or 6 pain au chocolat (630 g).",
@@ -216,8 +216,8 @@ export const products = [
     ],
     ingredients: "Ingredients: flour, milk, egg, sugar, butter, yeast, sea salt.",
     options: [
-      ["Strawberry & cream", 8],
-      ["Vanilla Custard", 8],
+      { id: "v1", slot: 0, label: "Strawberry & cream", price: 8 },
+      { id: "v2", slot: 1, label: "Vanilla Custard", price: 8 },
     ],
   },
   {
@@ -228,9 +228,9 @@ export const products = [
     showDeliveryLink: 1,
     images: ["photo-41b7b1908164.jpg"],
     options: [
-      ["Whole", 16],
-      ["Sandwich slice", 16],
-      ["Toast slice", 16],
+      { id: "v1", slot: 0, label: "Whole", price: 16 },
+      { id: "v2", slot: 1, label: "Sandwich slice", price: 16 },
+      { id: "v3", slot: 2, label: "Toast slice", price: 16 },
     ],
     description: [
       "Soft and buttery built from alternate cereals and seeds. Suitable for those navigating gluten intolerance.",
@@ -307,9 +307,9 @@ export const products = [
     showDeliveryLink: 1,
     images: ["photo-172416dc6b7d.jpg"],
     options: [
-      ["One slice", 7],
-      ["Half loaf", 28],
-      ["Whole loaf", 57],
+      { id: "v1", slot: 0, label: "One slice", price: 7 },
+      { id: "v2", slot: 1, label: "Half loaf", price: 28 },
+      { id: "v3", slot: 2, label: "Whole loaf", price: 57 },
     ],
     description: ["Orange and almond loaf by the slice, half loaf or whole loaf."],
     ingredients: "Ingredients: Orange, egg, sugar, almond meal, baking powder.",
@@ -364,9 +364,9 @@ export const products = [
     showDeliveryLink: 1,
     images: ["photo-07e82307b784.jpg", "photo-7ac6b226b8c5.jpg"],
     options: [
-      ["Whole", 13],
-      ["Sandwich slice", 13],
-      ["Toast slice", 13],
+      { id: "v1", slot: 0, label: "Whole", price: 13 },
+      { id: "v2", slot: 1, label: "Sandwich slice", price: 13 },
+      { id: "v3", slot: 2, label: "Toast slice", price: 13 },
     ],
     description: [
       "A traditional, white open crumb sourdough with a golden crust. Handmade fresh every day using a 22 generation, 600 year old starter.",
@@ -427,8 +427,8 @@ export const products = [
     showDeliveryLink: 1,
     images: ["photo-f19c4b870a7a.jpg"],
     options: [
-      ["Single", 2],
-      ["6 Pack", 12],
+      { id: "v1", slot: 0, label: "Single", price: 2 },
+      { id: "v2", slot: 1, label: "6 Pack", price: 12 },
     ],
     description: [
       "We’ve taken our burger bun up a notch. Potato is the magic ingredient, bringing an amazing texture and mouthfeel. A soft, buttery and now potato-y burger bun.",
@@ -477,9 +477,9 @@ export const products = [
     showDeliveryLink: 1,
     images: ["photo-d608fb2fc2e5.jpg", "photo-3d154cee5066.jpg"],
     options: [
-      ["Whole", 13],
-      ["Sandwich slice", 13],
-      ["Toast slice", 13],
+      { id: "v1", slot: 0, label: "Whole", price: 13 },
+      { id: "v2", slot: 1, label: "Sandwich slice", price: 13 },
+      { id: "v3", slot: 2, label: "Toast slice", price: 13 },
     ],
     description: [
       "An aromatic, seedy sourdough with whole sunflower, caraway, sesame, pumpkin and poppy seeds. Great for sandwiches.",
@@ -510,9 +510,9 @@ export const products = [
     showDeliveryLink: 1,
     images: ["photo-b369273ed669.jpg", "photo-18b2d59bc169.jpg"],
     options: [
-      ["Whole", 13],
-      ["Sandwich slice", 13],
-      ["Toast slice", 13],
+      { id: "v1", slot: 0, label: "Whole", price: 13 },
+      { id: "v2", slot: 1, label: "Sandwich slice", price: 13 },
+      { id: "v3", slot: 2, label: "Toast slice", price: 13 },
     ],
     description: [
       "Our fermented oat sourdough loaf is bound with oats, adding a rich custard texture and flavour to the crumb.",
@@ -528,9 +528,9 @@ export const products = [
     showDeliveryLink: 1,
     images: ["photo-e3cd9cf92edd.jpg", "photo-cc87d4932e02.jpg"],
     options: [
-      ["Whole", 13],
-      ["Sandwich slice", 13],
-      ["Toast slice", 13],
+      { id: "v1", slot: 0, label: "Whole", price: 13 },
+      { id: "v2", slot: 1, label: "Sandwich slice", price: 13 },
+      { id: "v3", slot: 2, label: "Toast slice", price: 13 },
     ],
     description: [
       "Super soft with a fine crumb and light crust, then covered with sesame seed.",
@@ -548,9 +548,9 @@ export const products = [
     showDeliveryLink: 1,
     images: ["photo-454ffa035a87.jpg", "photo-792715a0d2f6.jpg"],
     options: [
-      ["Whole", 13],
-      ["Sandwich slice", 13],
-      ["Toast slice", 13],
+      { id: "v1", slot: 0, label: "Whole", price: 13 },
+      { id: "v2", slot: 1, label: "Sandwich slice", price: 13 },
+      { id: "v3", slot: 2, label: "Toast slice", price: 13 },
     ],
     description: [
       "Our wholemeal kūmara sourdough undergoes a two day fermentation process. Distinguished by its earthy, open crumb and a dark crust.",
@@ -569,15 +569,15 @@ export const products = [
     images: ["gift-card.jpg"],
     description: ["Choose an amount for a gift card delivered by email."],
     options: [
-      ["$10", 10],
-      ["$15", 15],
-      ["$20", 20],
-      ["$30", 30],
-      ["$40", 40],
-      ["$50", 50],
-      ["$100", 100],
-      ["$150", 150],
-      ["$200", 200],
+      { id: "v1", slot: 0, label: "$10", price: 10 },
+      { id: "v2", slot: 1, label: "$15", price: 15 },
+      { id: "v3", slot: 2, label: "$20", price: 20 },
+      { id: "v4", slot: 3, label: "$30", price: 30 },
+      { id: "v5", slot: 4, label: "$40", price: 40 },
+      { id: "v6", slot: 5, label: "$50", price: 50 },
+      { id: "v7", slot: 6, label: "$100", price: 100 },
+      { id: "v8", slot: 7, label: "$150", price: 150 },
+      { id: "v9", slot: 8, label: "$200", price: 200 },
     ],
   },
   {
@@ -587,9 +587,9 @@ export const products = [
     category: "Deli",
     images: ["photo-8fa64cf585a0.jpg"],
     options: [
-      ["Whole beans", 14],
-      ["Filter ground", 14],
-      ["Espresso ground", 14],
+      { id: "v1", slot: 0, label: "Whole beans", price: 14 },
+      { id: "v2", slot: 1, label: "Filter ground", price: 14 },
+      { id: "v3", slot: 2, label: "Espresso ground", price: 14 },
     ],
     description: ["Daily Roast Blend — choose whole beans, filter ground, or espresso ground."],
   },
@@ -610,8 +610,8 @@ export const products = [
     status: "from",
     images: ["photo-f0edadf48d39.jpg", "photo-2a684d5f28f5.jpg"],
     options: [
-      ["Box of 6", 54],
-      ["Box of 12", 108],
+      { id: "v1", slot: 0, label: "Box of 6", price: 54 },
+      { id: "v2", slot: 1, label: "Box of 12", price: 108 },
     ],
     description: ["Mixed hazelnut pastries, available in boxes of six or twelve."],
   },
@@ -623,9 +623,9 @@ export const products = [
     showDeliveryLink: 1,
     images: ["photo-1d565d46c89a.jpg", "photo-9f363f1f6339.jpg"],
     options: [
-      ["Whole", 13],
-      ["Sandwich slice", 13],
-      ["Toast slice", 13],
+      { id: "v1", slot: 0, label: "Whole", price: 13 },
+      { id: "v2", slot: 1, label: "Sandwich slice", price: 13 },
+      { id: "v3", slot: 2, label: "Toast slice", price: 13 },
     ],
     description: [
       "Smoky sourdough with a thick, burnished crust. Laced with sprouted rye berries.",
@@ -656,9 +656,9 @@ export const products = [
     category: "Bread",
     images: ["product-100-rye.jpg"],
     options: [
-      ["Whole", 10],
-      ["Sandwich", 10],
-      ["Toast", 10],
+      { id: "v1", slot: 0, label: "Whole", price: 10 },
+      { id: "v2", slot: 1, label: "Sandwich", price: 10 },
+      { id: "v3", slot: 2, label: "Toast", price: 10 },
     ],
     description: [
       "A smaller German-style rye sourdough loaf with a tangy flavour. Daily Bread recommends slicing it thinly.",
@@ -687,6 +687,26 @@ export const products = [
   },
 ];
 export const productsById = Object.fromEntries(products.map((product) => [product.id, product]));
+
+// Variant identity. `id` is the permanent internal identity used for future commerce mapping.
+// `slot` is the number saved in existing carts (`<productId>_<slot>`). Array order is display
+// order only. Never change or reuse an `id` or `slot`; to withdraw an option, mark it
+// `retired: true` so saved carts drop it instead of reinterpreting it. See VARIANT-MIGRATION.md.
+export function variantsOf(product) {
+  return product.options ?? [{ id: "v1", slot: 0, label: "", price: product.price }];
+}
+
+export function listedVariants(product) {
+  return variantsOf(product).filter((variant) => !variant.retired);
+}
+
+export function variantBySlot(product, slot) {
+  return variantsOf(product).find((variant) => variant.slot === slot);
+}
+
+export function variantById(product, id) {
+  return variantsOf(product).find((variant) => variant.id === id);
+}
 
 export const collections = {
   shop: "All",

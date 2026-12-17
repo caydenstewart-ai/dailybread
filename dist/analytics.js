@@ -1,5 +1,5 @@
 import { schedule } from "./bakery-schedule.js";
-import { collections, products, productsById } from "./catalogue.js";
+import { collections, products, productsById, variantBySlot } from "./catalogue.js";
 import { cafeMenus } from "./data/menus.js";
 import { variantFor } from "./shop/cart-model.js";
 import { normalizeSearch } from "./ui.js";
@@ -39,12 +39,7 @@ function commerce(lines) {
   const items = lines.flatMap(({ product, variant, quantity }) => {
     const catalogueItem = Number.isSafeInteger(product?.id) && productsById[product.id];
     if (!catalogueItem || !Number.isSafeInteger(quantity) || quantity < 1) return [];
-    if (
-      !Number.isSafeInteger(variant) ||
-      variant < 0 ||
-      (catalogueItem.options ? !catalogueItem.options[variant] : variant !== 0)
-    )
-      return [];
+    if (!Number.isSafeInteger(variant) || !variantBySlot(catalogueItem, variant)) return [];
     const { price, label } = variantFor(catalogueItem, variant);
     return [
       {
