@@ -826,3 +826,33 @@ for (const viewport of viewports) {
       assert.equal(await page.evaluate(() => window.injected), undefined);
     }));
 }
+
+test("the local delivery review repeats the cart's structured estimate, including gift cards", () =>
+  journey(viewports[1], async (page, origin) => {
+    await page.goto(origin + "/#p-3");
+    await addProduct(page).click();
+    await page.goto(origin + "/#p-39");
+    await addProduct(page).click();
+    await page.goto(origin + "/#cart");
+    await page.getByRole("radio", { name: "Local delivery" }).check();
+    await postcodeField(page).fill("0600");
+    await page.getByRole("button", { name: "Check", exact: true }).click();
+    // $13 bread and one $10 gift card is under the minimum. A second card meets it, because
+    // gift cards currently count towards delivery thresholds (an unconfirmed policy).
+    assert.match(await page.locator("#tax-note").innerText(), /0600 has a \$25 minimum/);
+    await page.goto(origin + "/#p-39");
+    await addProduct(page).click();
+    await page.goto(origin + "/#cart");
+    await page.getByRole("radio", { name: "Local delivery" }).check();
+    await postcodeField(page).fill("0600");
+    await page.getByRole("button", { name: "Check", exact: true }).click();
+    assert.match(await page.locator("#delivery-cost").innerText(), /\$12\.00[\s\S]*\$45\.00/);
+    const date = page.getByLabel("Local delivery date");
+    await date.selectOption((await datesOf(date))[0]);
+    await review(page).click();
+    await page.getByRole("dialog").waitFor();
+    assert.equal(
+      await page.locator("#review .summary").innerText(),
+      "Subtotal $33.00 · Local delivery $12.00 · Estimated total $45.00",
+    );
+  }));

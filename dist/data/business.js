@@ -16,6 +16,9 @@ export const links = {
 export const delivery = {
   minimum: 25,
   freeAbove: 120,
+  // Unconfirmed policy: emailed gift cards currently count towards the local delivery minimum
+  // and free-delivery threshold, as they always have here. Ask Daily Bread before changing it.
+  giftCardsCountTowardsThresholds: true,
   nationwideFreeAbove: 150,
   nationwideRates: { northIsland: 20, southIsland: 25 },
   leadDays: 3,

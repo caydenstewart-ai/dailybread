@@ -1,8 +1,8 @@
 import { analytics } from "../analytics.js";
 import { money, query } from "../ui.js";
-import { cartLines, totalFor } from "./cart-model.js";
+import { cartLines } from "./cart-model.js";
 import { cartMethod, getPostcode } from "./cart-view.js";
-import { findZone, localDeliveryProblem } from "./delivery.js";
+import { orderSummary } from "./order.js";
 
 export function initReview(pickup) {
   const dialog = query("#review");
@@ -11,16 +11,15 @@ export function initReview(pickup) {
   const notes = dialog.querySelector(".review-notes");
   const items = dialog.querySelector(".review-items");
 
-  function validLocalDelivery(total) {
+  function validLocalDelivery(order) {
     const postcode = query("#postcode-form input");
     if (!postcode.validity.valid || getPostcode() !== postcode.value) {
       postcode.focus();
       postcode.reportValidity();
       return false;
     }
-    const problem = localDeliveryProblem(findZone(getPostcode()), total);
-    if (problem) {
-      analytics.deliveryFailure(problem, "order_review");
+    if (order.deliveryProblem) {
+      analytics.deliveryFailure(order.deliveryProblem, "order_review");
       query("#postcode-pickup").focus();
       return false;
     }
@@ -33,13 +32,13 @@ export function initReview(pickup) {
     const entries = cartLines();
     if (!entries.length) return;
     const method = cartMethod(entries);
-    const total = totalFor(entries);
+    const order = orderSummary(entries, { method, postcode: getPostcode() });
     if (method === "pickup" && !pickup.validate()) return;
-    if (method === "local" && !validLocalDelivery(total)) return;
+    if (method === "local" && !validLocalDelivery(order)) return;
     if (["local", "shipping"].includes(method) && !pickup.validateDeliveryDate(method)) return;
 
     const isTotal = method === "pickup" || method === "digital";
-    summary.textContent = (isTotal ? "Total " : "Subtotal ") + money(total);
+    summary.textContent = (isTotal ? "Total " : "Subtotal ") + money(order.itemsTotal);
     if (method === "pickup") fulfilment.textContent = pickup.describe();
     else if (method === "digital") fulfilment.textContent = "Gift card by email";
     else {
@@ -50,9 +49,12 @@ export function initReview(pickup) {
       fulfilment.textContent = label + " · " + pickup.deliveryDateLabel(method);
     }
 
-    const costs = query("#delivery-cost");
-    if (method === "local" && costs.textContent)
-      summary.textContent += " · " + costs.innerText.replace(/\s+/g, " ");
+    if (order.deliveryPriced)
+      summary.textContent +=
+        " · Local delivery " +
+        money(order.deliveryFee) +
+        " · Estimated total " +
+        money(order.total);
     const noteText = query(".sheet-foot textarea").value.trim();
     notes.hidden = !noteText;
     notes.textContent = noteText ? "Order notes: " + noteText : "";

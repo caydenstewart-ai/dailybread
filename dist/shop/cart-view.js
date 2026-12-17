@@ -16,7 +16,8 @@ import {
   saveCart,
   totalFor,
 } from "./cart-model.js";
-import { deliveryQuote, feeFor, findZone, localDeliveryProblem } from "./delivery.js";
+import { deliveryQuote, findZone, localDeliveryProblem } from "./delivery.js";
+import { deliveryThresholdTotal, orderSummary } from "./order.js";
 
 const productList = new Intl.ListFormat("en-NZ");
 let checkedPostcode = "";
@@ -31,7 +32,7 @@ export function cartMethod(entries = cartLines(), pickupOnly = cartPickupDates(e
   return pickupOnly ? "pickup" : query("[name=method]:checked").value;
 }
 
-export function updateEstimate(total = totalFor(), entries = cartLines()) {
+export function updateEstimate(entries = cartLines()) {
   const pickupOnly = cartPickupDates(entries) !== null;
   const method = cartMethod(entries, pickupOnly);
   query("#cart-pickup-restriction").hidden = !pickupOnly;
@@ -69,10 +70,10 @@ export function updateEstimate(total = totalFor(), entries = cartLines()) {
     local: "Local delivery subtotal",
   };
   query("#subtotal-label").textContent = labels[method];
-  const priced = method === "local" && !localDeliveryProblem(zone, total);
-  const fee = priced ? feeFor(zone, total) : 0;
+  const order = orderSummary(entries, { method, postcode: checkedPostcode });
+  const priced = order.deliveryPriced;
   query("#delivery-cost").innerHTML = priced
-    ? `<div class="sheet-sub"><span>Local delivery</span><span>${money(fee)}</span></div><div class="sheet-sub"><strong>Estimated total</strong><strong>${money(total + fee)}</strong></div>`
+    ? `<div class="sheet-sub"><span>Local delivery</span><span>${money(order.deliveryFee)}</span></div><div class="sheet-sub"><strong>Estimated total</strong><strong>${money(order.total)}</strong></div>`
     : "";
   let deliveryNote = "Check your postcode for delivery.";
   if (checkedPostcode) {
@@ -119,10 +120,10 @@ export function renderCart({ fromStorage = false } = {}) {
   const heading = query(".sheet-head");
   for (const column of heading.querySelectorAll("span")) column.hidden = !count;
   query("#cart-options").hidden = !count;
-  updateEstimate(total, entries);
+  updateEstimate(entries);
   query("#n").textContent = count;
   query("#tot").textContent = money(total);
-  updatePostcodeResult(total);
+  updatePostcodeResult(entries);
   query("#fd").textContent =
     `Local delivery from $${delivery.zones[0].fee}. Minimum order $${delivery.minimum}. Free over $${delivery.freeAbove}.`;
   onCartChange({ fromStorage });
@@ -134,7 +135,8 @@ export function renderCart({ fromStorage = false } = {}) {
   return saved;
 }
 
-function updatePostcodeResult(total = totalFor()) {
+function updatePostcodeResult(entries = cartLines()) {
+  const total = deliveryThresholdTotal(entries);
   const zone = findZone(checkedPostcode);
   const message = checkedPostcode
     ? deliveryQuote(zone, total)
@@ -232,7 +234,10 @@ export function initCart() {
     checkedPostcode = postcode.value;
     updateEstimate();
     updatePostcodeResult();
-    const problem = localDeliveryProblem(findZone(checkedPostcode), totalFor());
+    const problem = localDeliveryProblem(
+      findZone(checkedPostcode),
+      deliveryThresholdTotal(cartLines()),
+    );
     if (problem) analytics.deliveryFailure(problem, "cart_postcode");
   };
   postcode.oninput = () => {
