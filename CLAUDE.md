@@ -24,9 +24,9 @@ pnpm format           # only before committing; do not reformat unrelated files
 | --- | --- | --- |
 | Authored HTML | `templates/` | `dist/*.html` and `dist/_headers` are generated. Never edit them by hand |
 | Business settings | `dist/data/business.js`, `dist/bakery-schedule.js`, `dist/data/public-holidays.js` | The only place for prices, fees, cutoffs, hours, closures |
-| Rules as pure functions | `dist/bakery-calendar.js`, `dist/shop/delivery.js`, `dist/shop/cart-model.js` | No DOM. Unit-tested. Change rules here, not in views |
+| Rules as pure functions | `dist/bakery-calendar.js`, `dist/shop/delivery.js`, `dist/shop/cart-model.js`, `dist/shop/order.js` | No DOM. Unit-tested. Change rules here, not in views. Cart lines are only changed through cart-model functions; `orderSummary()` is the one order calculation |
 | Rendering and events | `dist/shop/*-view.js`, `products.js`, `review.js`, `pickup.js`, `navigation.js`, `content.js` | Escape visitor text or use `textContent` |
-| Catalogue | `dist/catalogue.js` | Explicit product IDs. **Variant slots are positional and saved in carts. Never reorder, insert before or remove an option.** `tests/fixtures/variant-slots.json` enforces this |
+| Catalogue | `dist/catalogue.js` | Explicit product IDs. Options are `{ id, slot, label, price }`. **`id` and `slot` are permanent; `slot` is saved in carts. Never change, reuse or remove one; mark withdrawn options `retired: true`.** `tests/fixtures/variant-slots.json` enforces this |
 | Security headers | `scripts/headers.mjs` | Hashes derived from built HTML. CSP stays report-only until approved |
 | Styles | `dist/bakery.css` | One layered cascade. Do not reorder or merge rules without screenshot comparison |
 
