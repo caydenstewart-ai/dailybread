@@ -6,6 +6,7 @@ import { contact, delivery, gallery, links } from "../dist/data/business.js";
 import { productsById } from "../dist/catalogue.js";
 import { photoSources } from "../dist/photo-sources.js";
 import { escapeHtml } from "../dist/ui.js";
+import { headersFile } from "./headers.mjs";
 import { holidayContent } from "./holiday-content.mjs";
 import { crawlerFiles, pages, seoHead, siteOrigin } from "./seo.mjs";
 
@@ -59,6 +60,7 @@ async function writeOutput(file, contents) {
   }
 }
 
+const builtPages = {};
 for (const [file, page] of Object.entries(pages)) {
   let html = await readFile(join("templates", file), "utf8");
   if (!html.includes("<!-- seo:head -->"))
@@ -80,8 +82,10 @@ for (const [file, page] of Object.entries(pages)) {
     return escapeHtml(value);
   });
   if (!settings.pickupDeadline) html = html.replace('<p id="holiday-cutoff"></p>', "");
+  builtPages[file] = html;
   await writeOutput(file, html);
 }
+await writeOutput("_headers", headersFile(builtPages));
 for (const [file, contents] of Object.entries(crawlerFiles(origin, publish))) {
   await writeOutput(file, contents);
 }

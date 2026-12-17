@@ -17,8 +17,26 @@ const types = {
   ".xml": "application/xml; charset=utf-8",
 };
 
+// Apply the catch-all block of the build's `_headers` file, as Cloudflare Pages does.
+export function readHeaders(text) {
+  const headers = {};
+  let applies = false;
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    if (!line.startsWith(" ")) applies = line.trim() === "/*";
+    else if (applies) {
+      const colon = line.indexOf(":");
+      headers[line.slice(0, colon).trim()] = line.slice(colon + 1).trim();
+    }
+  }
+  return headers;
+}
+
 export async function serve(root = "dist", port = 0) {
   const directory = resolve(root);
+  const sharedHeaders = readHeaders(
+    await readFile(resolve(directory, "_headers"), "utf8").catch(() => ""),
+  );
   const server = createServer(async (request, response) => {
     try {
       const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
@@ -28,6 +46,7 @@ export async function serve(root = "dist", port = 0) {
       const contents = await readFile(file);
       response
         .writeHead(200, {
+          ...sharedHeaders,
           "Content-Type": types[extname(file)] ?? "application/octet-stream",
           "X-Content-Type-Options": "nosniff",
         })
@@ -36,6 +55,7 @@ export async function serve(root = "dist", port = 0) {
       const fallback = await readFile(resolve(directory, "404.html")).catch(() => undefined);
       response
         .writeHead(404, {
+          ...sharedHeaders,
           "Content-Type": types[".html"],
           "X-Content-Type-Options": "nosniff",
         })

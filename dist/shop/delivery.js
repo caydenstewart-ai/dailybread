@@ -17,14 +17,22 @@ export function feeFor(zone, total) {
   return total > delivery.freeAbove ? 0 : zone.fee;
 }
 
+// The single rule for whether a local delivery order can proceed. The reasons double as
+// analytics failure names, so the cart, quote and order review always agree.
+export function localDeliveryProblem(zone, total) {
+  if (!zone) return "out_of_area";
+  return total < delivery.minimum ? "below_minimum" : "";
+}
+
 export function deliveryQuote(zone, total) {
-  if (!zone) return "This postcode is outside our local delivery area.";
+  if (localDeliveryProblem(zone, total) === "out_of_area")
+    return "This postcode is outside our local delivery area.";
   const fee = feeFor(zone, total);
   return (
     zone.name +
     " delivery · " +
     (fee ? money(fee) : "Free") +
-    (total < delivery.minimum
+    (localDeliveryProblem(zone, total)
       ? ". Local delivery has a $" +
         delivery.minimum +
         " minimum. Add more to your cart or choose pickup."

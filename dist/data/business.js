@@ -17,6 +17,7 @@ export const delivery = {
   minimum: 25,
   freeAbove: 120,
   nationwideFreeAbove: 150,
+  nationwideRates: { northIsland: 20, southIsland: 25 },
   leadDays: 3,
   cutoff: "12:00",
   bookingDays: 28,

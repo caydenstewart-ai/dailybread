@@ -1,0 +1,50 @@
+# Daily Bread Bakehouse: agent and developer guide
+
+Static storefront for an Auckland bakery. Demo cart only: no backend, payments or Shopify yet. Read `AGENTS.md` for the standing project rules. This file adds the working map.
+
+## Git safety
+
+- Before editing: `pwd`, `git remote -v`, `git branch --show-current`, `git status`, `git worktree list`. Never reset, stash, rebase or force-push work you did not start.
+- Work on an `engineering/*` or `feat/*` branch. No pushes, pull requests, merges, deploys, Cloudflare or GitHub settings changes without the owner's approval.
+- Photography work lives on its own branch. Do not mix it into engineering commits.
+
+## Commands
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build            # regenerate dist/*.html and dist/_headers from templates/ and data
+pnpm check            # everything CI runs: build is current, format, lint, HTML, links, secrets, tests, axe
+pnpm test             # unit and browser tests; set BAKEHOUSE_CHROMIUM=<chrome path> if Playwright's browser is not installed
+pnpm format           # only before committing; do not reformat unrelated files
+```
+
+## Architecture
+
+| Concern | Location | Notes |
+| --- | --- | --- |
+| Authored HTML | `templates/` | `dist/*.html` and `dist/_headers` are generated. Never edit them by hand |
+| Business settings | `dist/data/business.js`, `dist/bakery-schedule.js`, `dist/data/public-holidays.js` | The only place for prices, fees, cutoffs, hours, closures |
+| Rules as pure functions | `dist/bakery-calendar.js`, `dist/shop/delivery.js`, `dist/shop/cart-model.js` | No DOM. Unit-tested. Change rules here, not in views |
+| Rendering and events | `dist/shop/*-view.js`, `products.js`, `review.js`, `pickup.js`, `navigation.js`, `content.js` | Escape visitor text or use `textContent` |
+| Catalogue | `dist/catalogue.js` | Explicit product IDs. **Variant slots are positional and saved in carts. Never reorder, insert before or remove an option.** `tests/fixtures/variant-slots.json` enforces this |
+| Security headers | `scripts/headers.mjs` | Hashes derived from built HTML. CSP stays report-only until approved |
+| Styles | `dist/bakery.css` | One layered cascade. Do not reorder or merge rules without screenshot comparison |
+
+Pickup, delivery and catering rules are deliberately independent settings. Use Auckland time for anything date-dependent.
+
+## Key rules
+
+- Pickup: order before 12:00 Auckland, 3 days ahead, 28-day window. Federal St is weekdays only and closed on public holidays.
+- Delivery: $25 minimum (inclusive), free over $120, zones in `business.js`, closure days in `delivery.closedMonthDays`.
+- Browser data is untrusted. Saved carts and pickup choices are validated on load.
+- Do not claim production readiness. See `PRODUCTION-READINESS.md`.
+
+## Workflow
+
+1. Read the relevant file and test first. Change one thing.
+2. Add or update a deterministic test with a fixed Auckland date. Reproduce a bug before fixing it.
+3. `pnpm build && pnpm format && pnpm check`. Report failures and skipped checks honestly.
+4. Small commits with a category prefix (`test:`, `refactor:`, `security:`, `docs:`).
+5. Ask for independent review of the real diff before merging.
+
+Routine tasks (hours, closures, products, photos, delivery rules, rollback) are in `MAINTENANCE.md`. Release and rollback are in `ROLLBACK.md`.

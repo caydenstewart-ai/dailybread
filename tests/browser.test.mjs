@@ -20,9 +20,18 @@ async function journey(viewport, run) {
   const page = await openPage(instance, viewport);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  // The server sends the built security headers, so any violation of the report-only policy fails.
+  const violations = [];
+  await page.exposeFunction("reportPolicyViolation", (violation) => violations.push(violation));
+  await page.addInitScript(() =>
+    document.addEventListener("securitypolicyviolation", (event) =>
+      globalThis.reportPolicyViolation(event.violatedDirective + " " + event.blockedURI),
+    ),
+  );
   try {
     await run(page, server.origin);
     assert.deepEqual(errors, []);
+    assert.deepEqual(violations, []);
   } finally {
     await page.context().close();
     if (isolatedBrowser) await instance.close();
@@ -790,3 +799,30 @@ test("a direct product visit defers the home hero and still loads it on return",
     await page.locator(".front-photo img").evaluate((photo) => photo.decode());
     assert.equal(heroRequests.length, 1);
   }));
+
+for (const viewport of viewports) {
+  test(`${viewport.name} treats hostile search text and saved browser data as plain data`, () =>
+    journey(viewport, async (page, origin) => {
+      const markup = '<img src=x onerror="window.injected=1"><script>window.injected=1</script>';
+      await page.addInitScript(() => {
+        localStorage.setItem(
+          "dailybread-demo-pickup",
+          JSON.stringify({ bakery: "<img src=x onerror=window.injected=1>", date: "2026-12-20" }),
+        );
+        localStorage.setItem(
+          "dailybread-demo-cart-v2",
+          JSON.stringify({ "<img src=x>_0": 1, __proto__: 1, "3_<b>": 1, "3_0": 2 }),
+        );
+      });
+      await page.goto(origin + "/#search?" + new URLSearchParams({ q: markup }));
+      await page.getByRole("heading", { name: /No products found/ }).waitFor();
+      assert.equal(await page.locator("#products img, #products script").count(), 0);
+      assert.match(await page.locator("#v-shop").innerText(), /<img src=x onerror/);
+
+      await page.goto(origin + "/#cart");
+      assert.equal(await page.locator("#items img[src='x'], #items script").count(), 0);
+      assert.match(await cart(page).innerText(), /\(\s*2\s*\)/);
+      assert.equal(await page.locator("#bakery").inputValue(), "");
+      assert.equal(await page.evaluate(() => window.injected), undefined);
+    }));
+}

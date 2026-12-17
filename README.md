@@ -13,7 +13,7 @@ pnpm build
 pnpm serve
 ```
 
-Open `http://127.0.0.1:4173`. The local server binds to loopback, serves `/holiday-hours` from `holiday-hours.html`, and leaves the product and shop routes as hashes. Use `BAKEHOUSE_CHROMIUM` with an absolute browser executable path if Chromium is already installed separately.
+Open `http://127.0.0.1:4173`. The local server binds to loopback, serves `/holiday-hours` from `holiday-hours.html`, and leaves the product and shop routes as hashes. Use `BAKEHOUSE_CHROMIUM` with an absolute browser executable path if Chromium is already installed separately. The preview server also sends the headers from `dist/_headers`.
 
 ## Run checks
 
@@ -24,7 +24,7 @@ pnpm check
 pnpm audit:deps
 ```
 
-`pnpm check` checks the generated HTML is current, verifies formatting and JavaScript, validates HTML, verifies local links and image references, scans the static build for known credential patterns, and runs the unit, browser, responsive and axe checks. Browser checks use a fixed Auckland date to make seasonal availability repeatable. The dependency audit queries the registry. The local link check inventories external destinations without issuing requests to them.
+`pnpm check` checks the generated HTML and security headers are current, verifies formatting and JavaScript, validates HTML, verifies local links and image references, scans the static build for known credential patterns, and runs the unit, browser, responsive and axe checks. Browser checks use a fixed Auckland date to make seasonal availability repeatable. The dependency audit queries the registry. The local link check inventories external destinations without issuing requests to them.
 
 To compare against an earlier release, export its `dist/` to a separate directory and run the capture script against both directories using the same browser and machine.
 
@@ -69,6 +69,14 @@ The public build generates `dist/sitemap.xml` from the home and Holiday Hours ca
 ## Analytics and commerce reporting
 
 Analytics is off by default. The [analytics guide](ANALYTICS.md) covers local debugging, event definitions, production consent review and the future Shopify handoff. The [monthly commerce report](MONTHLY-COMMERCE-REPORT.md) is the owner template for reporting after data is available.
+
+## Status and limitations
+
+This is a demonstration storefront, **not a production shop.** The cart ends at a local review. There is no Shopify connection, payment, inventory, server-side validation or monitoring, and no Shopify access has been granted. [Production readiness](PRODUCTION-READINESS.md) lists what is outstanding, which rules Daily Bread must still confirm, and the plan for gating merges. Safari, Firefox and physical devices have not been tested.
+
+## Documentation map
+
+[CLAUDE.md](CLAUDE.md) for developers and AI agents · [MAINTENANCE.md](MAINTENANCE.md) routine edits · [ROLLBACK.md](ROLLBACK.md) release and rollback · [SECURITY-HEADERS.md](SECURITY-HEADERS.md) · [VARIANT-MIGRATION.md](VARIANT-MIGRATION.md) · [PRODUCTION-READINESS.md](PRODUCTION-READINESS.md) · [SHOPIFY-PILOT.md](SHOPIFY-PILOT.md) · [ANALYTICS.md](ANALYTICS.md) · [AUDIT.md](AUDIT.md)
 
 ## Deployment handoff
 
