@@ -1,6 +1,6 @@
 # Daily Bread Bakehouse: agent and developer guide
 
-Static storefront for an Auckland bakery. Demo cart only: no backend, payments or Shopify yet. Read `AGENTS.md` for the standing project rules. This file adds the working map.
+Static storefront for an Auckland bakery. Demo cart by default. Inside the Shopify theme (`shopify/README.md`) the same code uses the Shopify cart, prices and checkout for the products listed in the theme's Live product IDs setting. Read `AGENTS.md` for the standing project rules. This file adds the working map.
 
 ## Git safety
 

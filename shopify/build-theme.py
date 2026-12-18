@@ -44,7 +44,7 @@ for page,name,js in [('index','index','storefront'),('holiday-hours','index.holi
  b=re.sub(r'"(?:photos/|[\w-]+\.)(?:[^"\n]*)"',sub,b).replace('"/holiday-hours"','"/?view=holiday"')
  f=a/(js+'.js');f.write_text(b);subprocess.run(['node','--check',str(f)],check=True)
 import json
-(t/'config/settings_schema.json').write_text(json.dumps([{"name":"theme_info","theme_name":"Daily Bread","theme_version":"0.2.0-dev","theme_author":"Daily Bread"},{"name":"Commerce","settings":[{"type":"text","id":"live_product_ids","label":"Live product IDs","info":"Comma-separated catalogue IDs sold through Shopify. Every other product shows as unavailable.","default":"3"}]}],indent=1))
+(t/'config/settings_schema.json').write_text(json.dumps([{"name":"theme_info","theme_name":"Daily Bread","theme_version":"0.2.0-dev","theme_author":"Daily Bread","theme_documentation_url":"https://dailybread.co.nz","theme_support_email":"hello@dailybread.co.nz"},{"name":"Commerce","settings":[{"type":"text","id":"live_product_ids","label":"Live product IDs","info":"Comma-separated catalogue IDs sold through Shopify. Every other product shows as unavailable.","default":"3"}]}],indent=1))
 (t/'config/settings_data.json').write_text(json.dumps({"current":{"live_product_ids":"3"}},indent=1))
 for f in (R/'shopify/snippets').glob('*.liquid'):shutil.copy(f,t/'snippets'/f.name)
 (t/'templates/404.liquid').write_text('<a href="/">Return to Daily Bread</a>')
