@@ -4011,3 +4011,26 @@ main:has(> #page-state:not([hidden])) > .holiday-page {
   inset: 0;
   height: 100%;
 }
+
+/* Shopify cart: loading and error states. Appended last so the existing cascade is untouched. */
+#items[aria-busy="true"] {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+#items[aria-busy="true"] button {
+  cursor: progress;
+}
+.add[aria-busy="true"],
+#checkout[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.7;
+}
+#review form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#review .review-error {
+  color: #9b1c1c;
+  font-weight: 600;
+}

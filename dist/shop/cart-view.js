@@ -12,8 +12,12 @@ import {
   lineKey,
   loadCart,
   isCartStorageEvent,
+  isShopify,
+  loadShopifyCart,
+  refreshShopifyCart,
   removeLine,
   saveCart,
+  takeNotice,
   totalFor,
 } from "./cart-model.js";
 import { cleanPostcode, deliveryQuote, findZone, localDeliveryProblem } from "./delivery.js";
@@ -26,6 +30,27 @@ let pickupName = () => "";
 let onCartChange = () => {};
 
 export const getPostcode = () => checkedPostcode;
+
+// Runs a cart change with the cart shown as busy. Shopify mode changes are network requests, so
+// the lines are dimmed and their buttons disabled until Shopify answers. Returns the issue text.
+async function busy(change) {
+  // The demo cart changes instantly, so there is nothing to wait for.
+  if (!isShopify()) return change();
+  const items = query("#items");
+  items.setAttribute("aria-busy", "true");
+  for (const button of items.querySelectorAll("button")) button.disabled = true;
+  try {
+    return await change();
+  } finally {
+    items.removeAttribute("aria-busy");
+  }
+}
+
+// Shows the cart after a Shopify change, whether or not it worked: after a failure or a stock
+// limit the cart may still have changed, and the page must show what Shopify holds.
+const showIssue = (issue) => {
+  query("#cart-quantity-message").textContent = issue || takeNotice();
+};
 
 export function cartMethod(entries = cartLines(), pickupOnly = cartPickupDates(entries) !== null) {
   if (entries.length && entries.every(({ product }) => product.digital)) return "digital";
@@ -157,14 +182,17 @@ function editVariant(button, line) {
   const form = document.createElement("form");
   const select = document.createElement("select");
   select.setAttribute("aria-label", "Option for " + product.name);
-  for (const { slot, label, price } of listedVariants(product)) {
+  for (const { slot, label, price, unavailable } of listedVariants(product)) {
     const option = new Option(
-      label + " · " + (price == null ? "Price TBC" : money(price)),
+      label +
+        " · " +
+        (price == null ? "Price TBC" : money(price)) +
+        (unavailable ? " · Sold out" : ""),
       slot,
       false,
       slot === variant,
     );
-    option.disabled = price == null;
+    option.disabled = price == null || Boolean(unavailable);
     select.add(option);
   }
   const save = document.createElement("button");
@@ -184,16 +212,24 @@ function editVariant(button, line) {
     button.hidden = false;
     button.focus();
   };
-  form.onsubmit = (event) => {
+  form.onsubmit = async (event) => {
     event.preventDefault();
     const nextVariant = Number(select.value);
     const nextKey = lineKey(product.id, nextVariant);
-    const issue = changeVariant(key, product.id, nextVariant);
+    save.disabled = true;
+    const issue = await busy(() => changeVariant(key, product.id, nextVariant));
     if (issue) {
-      feedback.textContent = issue + " Reduce the quantity before changing the option.";
+      if (isShopify()) {
+        renderCart();
+        showIssue(issue);
+      } else {
+        feedback.textContent = issue + " Reduce the quantity before changing the option.";
+      }
+      save.disabled = false;
       return;
     }
     renderCart();
+    showIssue("");
     if (nextVariant !== variant) {
       analytics.removeItems([line], "variant_change");
       analytics.addItems([{ ...line, variant: nextVariant }], "variant_change");
@@ -202,7 +238,8 @@ function editVariant(button, line) {
   };
 }
 
-function showRecovery({ retiredGiftCard, removed }) {
+function showRecovery({ retiredGiftCard, removed, error }) {
+  if (error) query("#cart-recovery-message").textContent = error;
   if (retiredGiftCard) query("#cart-catalogue-update").hidden = false;
   if (removed)
     query("#cart-recovery-message").textContent =
@@ -210,10 +247,38 @@ function showRecovery({ retiredGiftCard, removed }) {
 }
 
 export function initCart() {
-  try {
-    showRecovery(loadCart(localStorage));
-  } catch {
-    // Some browsers block access to the localStorage property itself.
+  if (isShopify()) {
+    // Orders are real here, so drop the demo wording.
+    query(".preview-label").hidden = true;
+    query("#demo-check").textContent = "Review order";
+    const items = query("#items");
+    items.setAttribute("aria-busy", "true");
+    items.innerHTML =
+      '<div class="cart-empty recovery-state"><p role="status">Loading your cart…</p></div>';
+    const refresh = async (load) => {
+      showRecovery(await load());
+      items.removeAttribute("aria-busy");
+      renderCart();
+    };
+    refresh(loadShopifyCart);
+    // Shopify keeps one cart per browser. Re-read it when a tab is shown again, so a cart
+    // changed in another tab or restored from the back button is never out of date.
+    const stale = () =>
+      !document.hidden &&
+      !items.hasAttribute("aria-busy") &&
+      refresh(() =>
+        refreshShopifyCart()
+          .then((removed) => ({ removed }))
+          .catch(() => ({})),
+      );
+    document.addEventListener("visibilitychange", stale);
+    window.addEventListener("pageshow", (event) => event.persisted && stale());
+  } else {
+    try {
+      showRecovery(loadCart(localStorage));
+    } catch {
+      // Some browsers block access to the localStorage property itself.
+    }
   }
   window.addEventListener("storage", (event) => {
     if (!isCartStorageEvent(event)) return;
@@ -256,17 +321,24 @@ export function initCart() {
     query('[name="method"][value="pickup"]').click();
     query("#bakery").focus();
   });
-  query("#remove-pickup-only").addEventListener("click", () => {
+  query("#remove-pickup-only").addEventListener("click", async () => {
     const removed = cartLines().filter(({ product }) => product.pickupDates);
-    for (const { key } of removed) removeLine(key);
+    const issue = await busy(async () => {
+      for (const { key } of removed) {
+        const problem = await removeLine(key);
+        if (problem) return problem;
+      }
+      return "";
+    });
     renderCart();
+    if (issue) showIssue(issue);
     analytics.removeItems(removed, "remove_pickup_only");
     const remaining = cartLines();
     if (!remaining.length) query(".cart-empty a").focus();
     else if (cartMethod(remaining) === "digital") query("#demo-check").focus();
     else query('[name="method"][value="local"]').focus();
   });
-  query("#items").addEventListener("click", (event) => {
+  query("#items").addEventListener("click", async (event) => {
     const button = event.target.closest("[data-action]");
     const key = button?.closest("[data-cart-line]")?.dataset.cartLine;
     if (!key) return;
@@ -282,8 +354,12 @@ export function initCart() {
     }
     if (action === "remove") {
       const next = rows[index + 1] || rows[index - 1];
-      removeLine(key);
+      const problem = await busy(() => removeLine(key));
       renderCart();
+      if (problem) {
+        showIssue(problem);
+        return;
+      }
       query("#cart-feedback").replaceChildren(line.product.name + " removed from cart.");
       analytics.removeItems([line]);
       if (next) query(`[data-cart-line="${next.key}"] [data-action="remove"]`).focus();
@@ -291,12 +367,13 @@ export function initCart() {
       return;
     }
     const delta = action === "increase" ? 1 : -1;
-    const issue = adjustQuantity(key, delta);
+    const issue = await busy(() => adjustQuantity(key, delta));
+    if (isShopify()) renderCart();
     if (issue) {
       query("#cart-quantity-message").textContent = issue;
       return;
     }
-    renderCart();
+    if (!isShopify()) renderCart();
     if (delta > 0) analytics.addItems([{ ...line, quantity: 1 }], "quantity_change");
     else if (line.quantity > 1)
       analytics.removeItems([{ ...line, quantity: 1 }], "quantity_change");

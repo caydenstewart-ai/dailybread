@@ -1259,8 +1259,15 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
     <dialog id="review" aria-labelledby="review-title"
       ><h2 id="review-title">Order preview</h2><ul class="review-items"></ul><p class="summary"></p
       ><p class="fulfilment"></p><p class="review-notes" hidden></p
-      ><p>This is a demo. No payment is taken or order placed.</p
-      ><form method="dialog"><button type="submit" class="btn">Back to cart</button></form></dialog
+      ><p class="review-demo">This is a demo. No payment is taken or order placed.</p
+      ><p class="review-live" hidden>
+        Your pickup or delivery choice and notes are sent with your order. Payment is taken at
+        checkout. </p
+      ><p class="review-error" role="alert" hidden></p
+      ><form method="dialog"
+        ><button type="button" class="btn" id="checkout" hidden>Continue to checkout</button
+        ><button type="submit" class="btn">Back to cart</button></form
+      ></dialog
     >
     <script>
   {

@@ -6,7 +6,15 @@ import { missingPhoto } from "../photo-fallbacks.js";
 import { photoSources } from "../photo-sources.js";
 import { photoAttributes } from "../photos.js";
 import { escapeHtml, money, normalizeSearch, productUrl, query } from "../ui.js";
-import { addLine, addQuantityIssue, lineIssue, quantityIssue, variantFor } from "./cart-model.js";
+import {
+  addLine,
+  addQuantityIssue,
+  lineIssue,
+  quantityIssue,
+  isShopify,
+  takeNotice,
+  variantFor,
+} from "./cart-model.js";
 import { renderCart } from "./cart-view.js";
 import { addFeedback, showAddFeedback } from "./notices.js";
 
@@ -177,7 +185,7 @@ function availabilityIssue(product, variant = 0) {
   return "";
 }
 
-function add(product, variant, quantity, button, event) {
+async function add(product, variant, quantity, button, event) {
   // Treat a second press in the same gesture as one add. Quantity is set separately.
   if (event.detail > 1 || event.timeStamp - (lastAdd.get(button) ?? -Infinity) < 500) return;
   const unavailable = availabilityIssue(product, variant);
@@ -196,13 +204,32 @@ function add(product, variant, quantity, button, event) {
     return;
   }
   lastAdd.set(button, event.timeStamp);
-  if (addLine(product.id, variant, quantity)) return;
+  // Shopify mode sends the change to Shopify, so show the button as busy until it answers.
+  const original = button.innerHTML;
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  if (isShopify()) button.textContent = "Adding…";
+  let failed;
+  try {
+    failed = await addLine(product.id, variant, quantity);
+  } finally {
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+    button.innerHTML = original;
+  }
+  if (failed) {
+    // After a failure the Shopify cart may still have changed, so show what it holds.
+    if (isShopify()) renderCart();
+    showAddFeedback(button, failed, "#cart");
+    return;
+  }
   const saved = renderCart();
   analytics.addItems([{ product, variant, quantity }]);
-  const { label } = variantFor(product, variant);
-  const name = quantity + " × " + product.name + (label ? " · " + label : "");
-  const storageNote = saved ? "" : " Your cart is only saved in this tab.";
-  showAddFeedback(button, name + " added to cart." + storageNote, "#cart");
+  const { label: optionLabel } = variantFor(product, variant);
+  const name = quantity + " × " + product.name + (optionLabel ? " · " + optionLabel : "");
+  const storageNote = saved ? "" : "Your cart is only saved in this tab.";
+  const message = [name + " added to cart.", takeNotice(), storageNote].filter(Boolean).join(" ");
+  showAddFeedback(button, message, "#cart");
 }
 
 function renderRelated(product) {
@@ -278,8 +305,8 @@ function productOptions(product, variant) {
   if (!product.options) return "";
   const options = listedVariants(product)
     .map(
-      ({ slot, label, price }) =>
-        `<option value="${slot}" ${slot === variant ? "selected" : ""}>${escapeHtml(label)} · ${price == null ? "Price TBC" : money(price)}</option>`,
+      ({ slot, label, price, unavailable }) =>
+        `<option value="${slot}" ${slot === variant ? "selected" : ""}>${escapeHtml(label)} · ${price == null ? "Price TBC" : money(price)}${unavailable ? " · Sold out" : ""}</option>`,
     )
     .join("");
   return `<label class="variant-label">${optionLabel(product) || "Selection"}<select>${options}</select></label>`;

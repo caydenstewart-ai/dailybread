@@ -560,6 +560,11 @@ export function initPickup() {
     validate,
     validateDeliveryDate,
     describe: () => pickupDescription(bakery.value, pickupDay.value),
+    // The raw choice, with ISO dates, for order details. Display text stays in describe().
+    selection: (method) =>
+      method === "pickup"
+        ? { bakery: bakery.value, date: pickupDay.value }
+        : { date: fulfilmentDates[method]?.select.value ?? "" },
     deliveryDateLabel: (method) => fulfilmentDates[method].select.selectedOptions[0].textContent,
   };
 }
