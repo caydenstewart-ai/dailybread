@@ -7,8 +7,8 @@ import { faqSections } from "./data/faq.js";
 import { cafeMenus } from "./data/menus.js";
 import { initCatering } from "./home-and-catering.js";
 import { photoAttributes } from "./photos.js";
-import { findZone } from "./shop/delivery.js";
-import { directionsUrl, escapeHtml, money, query } from "./ui.js";
+import { cleanPostcode, findZone } from "./shop/delivery.js";
+import { cleanField, directionsUrl, escapeHtml, money, query } from "./ui.js";
 
 let menuKey = "b";
 export const activeMenu = () => menuKey;
@@ -102,6 +102,7 @@ function initDeliveryInformation() {
   const result = query("#delivery-postcode-result");
   const alternative = query("#delivery-pickup-alternative");
   postcode.addEventListener("input", () => {
+    cleanField(postcode, cleanPostcode);
     postcode.removeAttribute("aria-invalid");
     result.textContent = "";
     alternative.hidden = true;

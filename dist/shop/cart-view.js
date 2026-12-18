@@ -3,7 +3,7 @@ import { delivery } from "../data/business.js";
 import { missingPhoto } from "../photo-fallbacks.js";
 import { listedVariants } from "../catalogue.js";
 import { photoAttributes } from "../photos.js";
-import { escapeHtml, money, query } from "../ui.js";
+import { cleanField, escapeHtml, money, query } from "../ui.js";
 import {
   adjustQuantity,
   cartLines,
@@ -16,7 +16,7 @@ import {
   saveCart,
   totalFor,
 } from "./cart-model.js";
-import { deliveryQuote, findZone, localDeliveryProblem } from "./delivery.js";
+import { cleanPostcode, deliveryQuote, findZone, localDeliveryProblem } from "./delivery.js";
 import { deliveryThresholdTotal, orderSummary } from "./order.js";
 
 const productList = new Intl.ListFormat("en-NZ");
@@ -241,6 +241,7 @@ export function initCart() {
     if (problem) analytics.deliveryFailure(problem, "cart_postcode");
   };
   postcode.oninput = () => {
+    cleanField(postcode, cleanPostcode);
     postcode.removeAttribute("aria-invalid");
     checkedPostcode = postcode.validity.valid ? postcode.value : "";
     updateEstimate();

@@ -9,6 +9,10 @@ export function deliveryDates(now = bakeryCalendar.aucklandNow()) {
   ).filter((date) => !delivery.closedMonthDays.includes(date.slice(5)));
 }
 
+// Postcodes are four digits. Remove spaces a customer typed or pasted (including non-breaking
+// spaces) before validating, so " 0602" and "06 02" check the same as "0602".
+export const cleanPostcode = (value) => value.replace(/\s+/g, "");
+
 export function findZone(postcode) {
   return delivery.zones.find((zone) => zone.postcodes.split(" ").includes(postcode));
 }

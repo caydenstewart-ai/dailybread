@@ -20,11 +20,18 @@ Branch `engineering/phase-2-production-readiness`, from `origin/main` at `4945f9
 | `refactor: shared DOM-free order summary…` | Phase 4. `dist/shop/order.js` `orderSummary()` feeds cart estimate, postcode check and review. Review no longer reads `innerText`. Gift cards counting towards delivery minimum and free threshold is preserved behind `delivery.giftCardsCountTowardsThresholds` (**unconfirmed policy**) |
 | `test: fulfilment…` | Phase 5. Scenarios A–E and pickup in F were already covered. Added: stale review closes when another tab changes the cart, tampered saved cart end to end. No fulfilment bugs reproduced |
 
-Tests: 85 → 100, all passing. Screenshots (15 pages × 2 viewports) match the baseline except `phone-shop`, which also differs between two baseline captures (non-deterministic image loading).
+| `fix: accept postcodes with typed or pasted spaces` (local, not pushed) | Owner reports. Leading or inner spaces (" 0602", "06 02", non-breaking) failed in cart and Delivery page because `maxlength="4"` truncated before validation. Spaces are now removed on input; validation stays four digits. Repeat baguette adds and disclosure toggles already worked; tests added for all three |
+
+Tests: 85 → 106, all passing. Screenshots (15 pages × 2 viewports) match the baseline except `phone-shop`, which also differs between two baseline captures (non-deterministic image loading).
+
+## Push status
+
+Pushing any branch triggers a Cloudflare Pages preview build (GitHub check runs on `feat/*` and `engineering/*` heads show "Preview URL" / "Branch Preview URL" deployments, plus a "Workers Builds: dailybread" run). The four Phase 2 commits were **not pushed** pending owner approval of a preview deployment.
 
 ## Business decision needed
 
-- Should emailed gift cards count towards the $25 local delivery minimum and the $120 free-delivery threshold? Today they do.
+- Should emailed gift cards count towards the $25 local delivery minimum and the $120 free-delivery threshold? Today they do. Owner preference: they should not; awaiting Daily Bread confirmation before changing `delivery.giftCardsCountTowardsThresholds`.
+- Product and card add buttons ignore a second press within 500 ms (double-tap guard). Keep, shorten or remove?
 
 ## Remaining
 

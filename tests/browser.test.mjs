@@ -903,3 +903,99 @@ test("a tampered saved cart restores one capped line and tells the customer what
     const saved = await page.evaluate(() => localStorage.getItem("dailybread-demo-cart-v2"));
     assert.deepEqual(JSON.parse(saved), { "3_0": 99 });
   }));
+
+for (const viewport of viewports) {
+  test(`${viewport.name} merges repeat baguette adds into one line that survives refresh`, () =>
+    journey(viewport, async (page, origin) => {
+      const tap = (locator) => (viewport.hasTouch ? locator.tap() : locator.click());
+      await page.goto(origin + "/#shop-bread");
+      const card = page.locator('main [data-add-product="35"]');
+      await tap(card);
+      await page.waitForTimeout(600);
+      await tap(card);
+      await page.goto(origin + "/#p-35");
+      const add = page.locator("#pd [data-add-selection]");
+      await tap(add);
+      // A second press within half a second is treated as the same gesture (double-tap guard).
+      await tap(add);
+      await page.reload();
+      await page.goto(origin + "/#cart");
+      assert.equal(await page.locator("[data-cart-line]").count(), 1);
+      assert.equal(await page.locator('[data-cart-line="35_0"] .sheet-qty span').innerText(), "3");
+    }));
+
+  test(`${viewport.name} disclosure controls open, close and reopen without changing the method`, () =>
+    journey(viewport, async (page, origin) => {
+      const tap = (locator) => (viewport.hasTouch ? locator.tap() : locator.click());
+      const method = () =>
+        page.evaluate(() => document.querySelector("[name=method]:checked").value);
+      const threeTaps = async (summary, details) => {
+        const states = [];
+        for (let count = 0; count < 3; count++) {
+          await tap(summary);
+          states.push(await details.evaluate((element) => element.open));
+        }
+        assert.deepEqual(states, [true, false, true]);
+      };
+      await page.goto(origin + "/#p-35");
+      await threeTaps(page.locator("#product-pickup summary"), page.locator("details.collect"));
+      assert.equal(await method(), "pickup");
+      await page.locator("#pd [data-add-selection]").click();
+      await page.goto(origin + "/#cart");
+      await page.getByRole("radio", { name: "Local delivery" }).check();
+      await threeTaps(page.locator(".cart-notes summary"), page.locator(".cart-notes"));
+      assert.equal(await method(), "local");
+      if (viewport.hasTouch) await tap(page.locator(".menu-toggle"));
+      await threeTaps(page.locator("#nav .shop-nav summary"), page.locator("#nav .shop-nav"));
+      assert.equal(await method(), "local");
+    }));
+
+  test(`${viewport.name} typed or pasted postcodes with spaces check the same zone in cart and Delivery page`, () =>
+    journey(viewport, async (page, origin) => {
+      await page.goto(origin + "/");
+      await page.evaluate(() =>
+        localStorage.setItem("dailybread-demo-cart-v2", JSON.stringify({ "3_0": 4 })),
+      );
+      await page.goto(origin + "/#cart");
+      await page.reload();
+      await page.getByRole("radio", { name: "Local delivery" }).check();
+      const cases = [
+        ["0602", /Central delivery · \$12\.00/, "$64.00"],
+        [" 0604 ", /West delivery · \$17\.00/, "$69.00"],
+        ["06 22", /Neighbouring delivery · \$7\.00/, "$59.00"],
+        ["\u00a00602", /Central delivery · \$12\.00/, "$64.00"],
+        ["2013", /outside our local delivery area/, ""],
+      ];
+      const field = postcodeField(page);
+      for (const [index, [entry, quote, total]] of cases.entries()) {
+        await field.fill("");
+        await field.click();
+        if (index % 2) await field.pressSequentially(entry);
+        else await page.keyboard.insertText(entry);
+        await page.getByRole("button", { name: "Check", exact: true }).click();
+        assert.match(await page.locator("#postcode-result").innerText(), quote, entry);
+        const cost = await page.locator("#delivery-cost").innerText();
+        if (total) assert.match(cost, new RegExp(total.replace("$", "\\$")), entry);
+        else assert.equal(cost, "", entry);
+      }
+      await field.fill("06021");
+      await page.getByRole("button", { name: "Check", exact: true }).click();
+      await page.getByText("Enter a four-digit NZ postcode.").first().waitFor();
+
+      await page.goto(origin + "/#delivery");
+      const checker = page.locator("#delivery-postcode");
+      const result = page.locator("#delivery-postcode-result");
+      for (const [entry, expected] of [
+        [" 0602", /Central local delivery costs \$12\.00/],
+        ["06 04", /West local delivery costs \$17\.00/],
+        ["0622 ", /Neighbouring local delivery costs \$7\.00/],
+        ["2013", /outside our local delivery area/],
+      ]) {
+        await checker.fill("");
+        await checker.click();
+        await page.keyboard.insertText(entry);
+        await page.getByRole("button", { name: "Check postcode" }).click();
+        assert.match(await result.innerText(), expected, entry);
+      }
+    }));
+}
