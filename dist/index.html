@@ -383,11 +383,11 @@
       <div class="view" id="v-shop"
   ><section>
     <h1 class="view-title" aria-describedby="search-results-description">Shop the bakery</h1>
-    <p
+    <!-- demo-only:shop-intro --><p
       >Preview catalogue · prices in NZD. Preorder by noon, three days ahead.
       <a href="#delivery">Pickup and delivery details</a> ·
       <a href="mailto:orders@dailybread.co.nz">Large orders</a></p
-    >
+    ><!-- /demo-only:shop-intro -->
     <p class="earliest"
       ><span aria-live="polite"></span
       ><label
@@ -1216,9 +1216,12 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
         ><div
           ><div class="sheet-sub"
             ><strong id="subtotal-label">Subtotal</strong><strong id="tot"></strong></div
-          ><div id="delivery-cost"></div><small id="tax-note">Tax included.</small
-          ><p class="preview-label">Demo checkout · no payment or order</p
-          ><button type="button" id="demo-check" class="pill">Review order · demo</button></div
+          ><div id="delivery-cost"></div
+          ><small id="tax-note">Tax included.</small><!-- demo-only:cart-checkout --><p
+            class="preview-label"
+            >Demo checkout · no payment or order</p
+          ><button type="button" id="demo-check" class="pill">Review order · demo</button
+          ><!-- /demo-only:cart-checkout --></div
         ></div
       ></div
     ></section
@@ -1256,19 +1259,12 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
       <a href="#account">Sign in</a></footer
     >
 
-    <dialog id="review" aria-labelledby="review-title"
+    <!-- demo-only:review-dialog --><dialog id="review" aria-labelledby="review-title"
       ><h2 id="review-title">Order preview</h2><ul class="review-items"></ul><p class="summary"></p
       ><p class="fulfilment"></p><p class="review-notes" hidden></p
-      ><p class="review-demo">This is a demo. No payment is taken or order placed.</p
-      ><p class="review-live" hidden>
-        Your pickup or delivery choice and notes are sent with your order. Payment is taken at
-        checkout. </p
-      ><p class="review-error" role="alert" hidden></p
-      ><form method="dialog"
-        ><button type="button" class="btn" id="checkout" hidden>Continue to checkout</button
-        ><button type="submit" class="btn">Back to cart</button></form
-      ></dialog
-    >
+      ><p>This is a demo. No payment is taken or order placed.</p
+      ><form method="dialog"><button type="submit" class="btn">Back to cart</button></form></dialog
+    ><!-- /demo-only:review-dialog -->
     <script>
   {
     const state = document.querySelector("#page-state");

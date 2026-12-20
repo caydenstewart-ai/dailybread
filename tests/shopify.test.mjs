@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { products, productsById } from "../dist/catalogue.js";
+import { delivery } from "../dist/data/business.js";
+import { deliveryEligibility } from "../dist/shop/delivery.js";
 import {
   addLine,
   adjustQuantity,
@@ -273,4 +275,29 @@ test("order details are written to the cart and stale ones are cleared", async (
   assert.equal("Pickup location" in fake.state.attributes, false);
   assert.equal(fake.state.attributes["Delivery postcode"], "0600");
   assert.throws(() => checkoutAttributes({ method: "teleport" }));
+});
+
+test("restricted products stay unavailable even when listed as live", () => {
+  // 46 is a seasonal pickup-only preorder and 39 is the gift card.
+  const config = { ...shopifyConfig(), live: [3, 46, 39, 9999] };
+  const mapping = buildMapping(config, products);
+  assert.deepEqual([...mapping.live], [3]);
+  assert.equal(
+    mapping.problems.filter((problem) => /restricted or unknown/.test(problem)).length,
+    3,
+  );
+  const catalogue = structuredClone(products);
+  applyShopifyData(catalogue, mapping);
+  for (const id of [46, 39]) {
+    assert.equal(catalogue.find((product) => product.id === id).status, "price-pending");
+  }
+});
+
+test("local delivery eligibility never quotes a fee", () => {
+  const zone = delivery.zones[0];
+  assert.match(deliveryEligibility(undefined, 50), /outside our local delivery area/);
+  assert.match(deliveryEligibility(zone, delivery.minimum - 1), /minimum/);
+  const ok = deliveryEligibility(zone, delivery.minimum);
+  assert.match(ok, /is in our local delivery area/);
+  assert.doesNotMatch(ok, /\$/);
 });

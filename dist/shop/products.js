@@ -318,7 +318,7 @@ function productCopy(product) {
     (product.description || []).map((paragraph) => `<p>${paragraph}</p>`).join("") +
     (product.ingredients ? `<p class="ing">${product.ingredients}</p>` : "") +
     (product.notes || []).map((note) => `<p>${note}</p>`).join("") +
-    (product.showDeliveryLink
+    (product.showDeliveryLink && !isShopify()
       ? `<p>Check the <a href="#delivery">delivery areas and fees</a> before you check out.</p>`
       : "")
   );
@@ -351,12 +351,14 @@ function renderSelection() {
       ? '<p class="product-award"><a href="https://indd.adobe.com/view/141ba661-c06d-4777-af51-eb867fbedfea" target="_blank" rel="noopener">Best Artisan Bread 2025</a><span>Head baker Rhys Harvey took first place with his rēwena at Baking New Zealand’s Artisan Bread Competition.</span></p>'
       : "";
   const pickup =
-    product.digital || preorder || !canChooseOption ? "" : '<div id="product-pickup"></div>';
+    product.digital || preorder || !canChooseOption || isShopify()
+      ? ""
+      : '<div id="product-pickup"></div>';
   const slicingNote = product.options?.some(({ label }) => label === "Toast slice")
     ? "<small>Sandwich slices are thinner. Toast slices are thicker.</small>"
     : "";
   query("#pd").innerHTML =
-    `<div class="product-navigation">${browseLinks(product)}</div><div class="cols pdg"><div>${productPhotos(product, variant, photo)}</div><div><h1 tabindex="-1">${escapeHtml(product.name)}</h1><p class="pp">${priceLabel(product, price)}</p><p class="tx">Tax included · preview catalogue</p>${preorder ? preorderDetails(preorder) : ""}${quantityControls}${canChooseOption ? productOptions(product, variant) + slicingNote : ""}${purchase}${award}${pickup}${productCopy(product)}</div></div>`;
+    `<div class="product-navigation">${browseLinks(product)}</div><div class="cols pdg"><div>${productPhotos(product, variant, photo)}</div><div><h1 tabindex="-1">${escapeHtml(product.name)}</h1><p class="pp">${priceLabel(product, price)}</p><p class="tx">Tax included${isShopify() ? "" : " · preview catalogue"}</p>${preorder ? preorderDetails(preorder) : ""}${quantityControls}${canChooseOption ? productOptions(product, variant) + slicingNote : ""}${purchase}${award}${pickup}${productCopy(product)}</div></div>`;
   afterProductRender();
   if (focusSelector) {
     const control = query("#pd " + focusSelector);

@@ -17,6 +17,7 @@ let lines = new Map();
 // race. Without `useShopify` every function below behaves as the original synchronous demo.
 let backend = null;
 let livePrices = new Map();
+let liveNote = "";
 let queue = Promise.resolve();
 let notice = "";
 
@@ -25,6 +26,9 @@ export function useShopify(client, mapping) {
 }
 
 export const isShopify = () => backend !== null;
+
+// The customer's note as Shopify holds it, so a note from an earlier visit is kept, not erased.
+export const cartNote = () => liveNote;
 
 // A message about the last change that succeeded only in part, such as a stock limit. Read once.
 export function takeNotice() {
@@ -237,6 +241,7 @@ function applyCart(cart) {
   }
   lines = next;
   livePrices = prices;
+  liveNote = cart.note ?? "";
   return unknown;
 }
 
@@ -358,6 +363,7 @@ function shopifyChangeVariant(key, id, slot) {
 // Writes the fulfilment choice and order notes to the cart so they reach the order. Shopify
 // stores them but does not enforce them.
 export function saveCheckoutDetails({ attributes, note }) {
+  // Either part may be left out: update.js changes only what it is sent.
   return run(async () => {
     try {
       await backend.client.update({ attributes, note });

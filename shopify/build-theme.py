@@ -32,6 +32,14 @@ pat=re.compile(r'(?<![\w./-])/?('+'|'.join(map(re.escape,sorted(imgs,key=len,rev
 </head><body>{{ content_for_layout }}</body></html>''')
 for page,name,js in [('index','index','storefront'),('holiday-hours','index.holiday','holiday-hours')]:
  s=(d/(page+'.html')).read_text().split('<body>')[1].split('</body>')[0]
+ # Blocks marked demo-only are the static demo's own checkout and wording. The theme replaces each
+ # with shopify/views/<name>.html, or drops it when no such file exists.
+ def swap(m):
+  f=R/'shopify/views'/(m[1]+'.html')
+  return f.read_text().rstrip('\n') if f.exists() else ''
+ s,swapped=re.subn(r'<!-- demo-only:([\w-]+) -->.*?<!-- /demo-only:\1 -->',swap,s,flags=re.S)
+ assert page!='index' or swapped==3,swapped
+ assert 'demo-only' not in s
  s=pat.sub(lambda m:url(imgs[m[1]].name),s).replace('/holiday-hours"','/?view=holiday"').replace('/'+js+'.js',url(js+'.js'))
  (t/'templates'/(name+'.liquid')).write_text(s)
  b=subprocess.check_output([a_.esbuild,str(d/(js+'.js')),'--bundle','--format=esm']).decode()

@@ -12,15 +12,23 @@ import {
   lineKey,
   loadCart,
   isCartStorageEvent,
+  cartNote,
   isShopify,
   loadShopifyCart,
   refreshShopifyCart,
   removeLine,
   saveCart,
+  saveCheckoutDetails,
   takeNotice,
   totalFor,
 } from "./cart-model.js";
-import { cleanPostcode, deliveryQuote, findZone, localDeliveryProblem } from "./delivery.js";
+import {
+  cleanPostcode,
+  deliveryEligibility,
+  deliveryQuote,
+  findZone,
+  localDeliveryProblem,
+} from "./delivery.js";
 import { deliveryThresholdTotal, orderSummary } from "./order.js";
 
 const productList = new Intl.ListFormat("en-NZ");
@@ -94,9 +102,10 @@ export function updateEstimate(entries = cartLines()) {
     shipping: "Nationwide shipping subtotal",
     local: "Local delivery subtotal",
   };
-  query("#subtotal-label").textContent = labels[method];
+  // Shopify sets pickup, delivery and shipping charges at checkout, so the cart shows a subtotal.
+  query("#subtotal-label").textContent = isShopify() ? "Subtotal" : labels[method];
   const order = orderSummary(entries, { method, postcode: checkedPostcode });
-  const priced = order.deliveryPriced;
+  const priced = order.deliveryPriced && !isShopify();
   query("#delivery-cost").innerHTML = priced
     ? `<div class="sheet-sub"><span>Local delivery</span><span>${money(order.deliveryFee)}</span></div><div class="sheet-sub"><strong>Estimated total</strong><strong>${money(order.total)}</strong></div>`
     : "";
@@ -113,7 +122,9 @@ export function updateEstimate(entries = cartLines()) {
     shipping: "Tax included. Shipping calculated at checkout.",
     local: "Tax included. " + deliveryNote,
   };
-  query("#tax-note").textContent = taxNotes[method];
+  query("#tax-note").textContent = isShopify()
+    ? "Tax included. Fulfilment options and any charges are confirmed at checkout."
+    : taxNotes[method];
   query("#notes-label").textContent = method === "pickup" ? "Pickup notes" : "Order notes";
   query(".sheet-foot textarea").placeholder =
     method === "pickup" ? "Add pickup instructions" : "Add delivery instructions";
@@ -149,8 +160,9 @@ export function renderCart({ fromStorage = false } = {}) {
   query("#n").textContent = count;
   query("#tot").textContent = money(total);
   updatePostcodeResult(entries);
-  query("#fd").textContent =
-    `Local delivery from $${delivery.zones[0].fee}. Minimum order $${delivery.minimum}. Free over $${delivery.freeAbove}.`;
+  query("#fd").textContent = isShopify()
+    ? ""
+    : `Local delivery from $${delivery.zones[0].fee}. Minimum order $${delivery.minimum}. Free over $${delivery.freeAbove}.`;
   onCartChange({ fromStorage });
   if (fromStorage) return true;
   const saved = saveCart();
@@ -164,7 +176,7 @@ function updatePostcodeResult(entries = cartLines()) {
   const total = deliveryThresholdTotal(entries);
   const zone = findZone(checkedPostcode);
   const message = checkedPostcode
-    ? deliveryQuote(zone, total)
+    ? (isShopify() ? deliveryEligibility : deliveryQuote)(zone, total)
     : query("#postcode-form input").hasAttribute("aria-invalid")
       ? "Enter a four-digit NZ postcode."
       : "";
@@ -248,9 +260,6 @@ function showRecovery({ retiredGiftCard, removed, error }) {
 
 export function initCart() {
   if (isShopify()) {
-    // Orders are real here, so drop the demo wording.
-    query(".preview-label").hidden = true;
-    query("#demo-check").textContent = "Review order";
     const items = query("#items");
     items.setAttribute("aria-busy", "true");
     items.innerHTML =
@@ -259,6 +268,8 @@ export function initCart() {
       showRecovery(await load());
       items.removeAttribute("aria-busy");
       renderCart();
+      const notes = query(".sheet-foot textarea");
+      if (document.activeElement !== notes) notes.value = cartNote();
     };
     refresh(loadShopifyCart);
     // Shopify keeps one cart per browser. Re-read it when a tab is shown again, so a cart
@@ -271,6 +282,10 @@ export function initCart() {
           .then((removed) => ({ removed }))
           .catch(() => ({})),
       );
+    // Keep the note on the Shopify cart as it is typed, so it survives a reload.
+    query(".sheet-foot textarea").addEventListener("change", (event) =>
+      saveCheckoutDetails({ note: event.target.value.trim() }),
+    );
     document.addEventListener("visibilitychange", stale);
     window.addEventListener("pageshow", (event) => event.persisted && stale());
   } else {
@@ -335,7 +350,7 @@ export function initCart() {
     analytics.removeItems(removed, "remove_pickup_only");
     const remaining = cartLines();
     if (!remaining.length) query(".cart-empty a").focus();
-    else if (cartMethod(remaining) === "digital") query("#demo-check").focus();
+    else if (cartMethod(remaining) === "digital") query("#demo-check, #checkout").focus();
     else query('[name="method"][value="local"]').focus();
   });
   query("#items").addEventListener("click", async (event) => {

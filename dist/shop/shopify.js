@@ -27,13 +27,22 @@ export function buildMapping(config, catalogue) {
   const byVariantId = new Map();
   const bySlot = new Map();
   const problems = [];
-  const live = new Set((config.live ?? []).map(Number));
+  const byId = new Map(catalogue.map((product) => [product.id, product]));
+  // Seasonal preorders (limited pickup dates) and gift cards have rules the Shopify cart cannot
+  // enforce yet, so listing them in the theme setting never makes them purchasable.
+  const live = new Set(
+    (config.live ?? []).map(Number).filter((id) => {
+      const product = byId.get(id);
+      const allowed = product && !product.pickupDates && !product.digital;
+      if (!allowed) problems.push(`Product ${id} is restricted or unknown and stays unavailable.`);
+      return allowed;
+    }),
+  );
   if (config.truncated) {
     // Shopify listed only part of the catalogue, so nothing can be trusted to be complete.
     problems.push("Shopify product list was truncated.");
     return { byVariantId, bySlot, problems, live };
   }
-  const byId = new Map(catalogue.map((product) => [product.id, product]));
   for (const shopifyProduct of config.products ?? []) {
     for (const variant of shopifyProduct.variants ?? []) {
       const match = skuPattern.exec(variant.sku ?? "");

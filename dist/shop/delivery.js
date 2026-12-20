@@ -28,6 +28,20 @@ export function localDeliveryProblem(zone, total) {
   return total < delivery.minimum ? "below_minimum" : "";
 }
 
+// Eligibility only, with no fee. In the Shopify theme checkout sets delivery charges.
+export function deliveryEligibility(zone, total) {
+  const problem = localDeliveryProblem(zone, total);
+  if (problem === "out_of_area") return "This postcode is outside our local delivery area.";
+  if (problem) {
+    return (
+      "Local delivery has a $" +
+      delivery.minimum +
+      " minimum. Add more to your cart or choose pickup."
+    );
+  }
+  return zone.name + " is in our local delivery area.";
+}
+
 export function deliveryQuote(zone, total) {
   if (localDeliveryProblem(zone, total) === "out_of_area")
     return "This postcode is outside our local delivery area.";

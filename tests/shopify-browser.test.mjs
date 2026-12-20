@@ -3,10 +3,11 @@ import { after, before, test } from "node:test";
 import { launchBrowser, openPage, viewports } from "../scripts/browser.mjs";
 import { serve } from "../scripts/serve.mjs";
 import { createFakeShopify, rewenaVariants, shopifyConfig } from "./helpers/fake-shopify.mjs";
+import { themeHtml } from "./helpers/theme-html.mjs";
 
 // Drives the real storefront in a browser against a fake Shopify Ajax cart, the same way the
-// theme runs it: `window.dbShopify` is what the Liquid snippet publishes. Live Shopify behaviour
-// is checked separately on an unpublished development theme.
+// theme runs it: the page is the theme's HTML (demo-only blocks swapped out) and `window.dbShopify`
+// is what the Liquid snippet publishes. Live Shopify behaviour is checked on a development theme.
 let server;
 let browser;
 before(async () => {
@@ -18,13 +19,23 @@ after(async () => {
   await server?.close();
 });
 
-async function shop(viewport, run, { variants = rewenaVariants, delay = 0 } = {}) {
+async function shop(viewport, run, { variants = rewenaVariants, delay = 0, seed } = {}) {
   const fake = createFakeShopify(variants);
+  seed?.(fake);
   const page = await openPage(browser, viewport);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.clock.setFixedTime(new Date("2026-12-12T23:00:00Z"));
   await page.addInitScript((config) => (globalThis.dbShopify = config), shopifyConfig(variants));
+  await page.route(
+    (url) => url.pathname === "/",
+    async (route) => {
+      const response = await route.fetch();
+      const headers = { ...response.headers() };
+      delete headers["content-length"];
+      await route.fulfill({ status: 200, headers, body: themeHtml(await response.text()) });
+    },
+  );
   await page.route(/\/cart(\/(add|change|update))?\.js$/, async (route) => {
     const request = route.request();
     if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
@@ -60,12 +71,30 @@ const addProduct = (page) =>
   page.locator("#pd").getByRole("button", { name: "Add to cart", exact: true });
 const slicing = (page) => page.getByRole("combobox", { name: /^slicing$/i });
 const total = (page) => page.locator("#tot");
+const checkout = (page) => page.getByRole("button", { name: "Checkout", exact: true });
+const lineQuantity = (page, key) => page.locator(`[data-cart-line="${key}"] .sheet-qty span`);
+const firstDate = async (page) => {
+  const dates = await page
+    .locator("#pickup-day option")
+    .evaluateAll((options) => options.map((option) => option.value).filter(Boolean));
+  assert.ok(dates.length);
+  return dates[0];
+};
+const choosePickup = async (page) => {
+  await page.locator("#bakery").selectOption("New Lynn");
+  const date = await firstDate(page);
+  await page.locator("#pickup-day").selectOption(date);
+  return date;
+};
 
 for (const viewport of viewports) {
   test(`${viewport.name} sells all three Rēwena variants through the Shopify cart to checkout`, () =>
     shop(viewport, async (page, origin, fake) => {
       await page.goto(origin + "/#p-3");
       await page.locator("#v-product.on").waitFor();
+      // The theme has no demo wording and no product-page pickup picker.
+      assert.equal(await page.getByText(/preview catalogue/i).count(), 0);
+      assert.equal(await page.locator("#product-pickup").count(), 0);
       for (const slot of ["0", "1", "2"]) {
         await slicing(page).selectOption(slot);
         await addProduct(page).click();
@@ -73,25 +102,23 @@ for (const viewport of viewports) {
           .locator("#pd .add-feedback")
           .getByText(/added to cart/)
           .waitFor();
+        await page.waitForTimeout(550); // the page treats presses under 500 ms apart as one
       }
       assert.deepEqual(
         [...fake.state.items],
-        [
-          [rewenaVariants[0].id, 1],
-          [rewenaVariants[1].id, 1],
-          [rewenaVariants[2].id, 1],
-        ],
+        rewenaVariants.slice(0, 3).map((variant) => [variant.id, 1]),
       );
 
       await page.goto(origin + "/#cart");
       for (const key of ["3_0", "3_1", "3_2"])
         await page.locator(`[data-cart-line="${key}"]`).waitFor();
       assert.equal(await total(page).innerText(), "$39.00");
-      assert.equal(
-        await page.getByRole("button", { name: "Review order", exact: true }).count(),
-        1,
-      );
-      assert.equal(await page.getByText("Review order · demo").count(), 0);
+      // No review popup, demo label or fee estimate. One Checkout button.
+      assert.equal(await page.locator("#review").count(), 0);
+      assert.equal(await page.locator("#v-cart").getByText(/demo/i).count(), 0);
+      assert.equal(await checkout(page).count(), 1);
+      assert.equal(await page.locator("#subtotal-label").innerText(), "Subtotal");
+      assert.match(await page.locator("#tax-note").innerText(), /confirmed at checkout/);
 
       // Quantity, stock limit, variant change, removal.
       const whole = page.locator('[data-cart-line="3_0"]');
@@ -106,7 +133,7 @@ for (const viewport of viewports) {
       await toast.getByRole("combobox").selectOption("0");
       await toast.getByRole("button", { name: "Save" }).click();
       await page.locator('[data-cart-line="3_2"]').waitFor({ state: "detached" });
-      assert.equal(await whole.locator(".sheet-qty span").innerText(), "4");
+      assert.equal(await lineQuantity(page, "3_0").innerText(), "4");
       await page
         .locator('[data-cart-line="3_1"]')
         .getByRole("button", { name: /^Remove/ })
@@ -117,35 +144,145 @@ for (const viewport of viewports) {
       // Persistence: a reload shows the same Shopify cart.
       await page.reload();
       await page.locator('[data-cart-line="3_0"]').waitFor();
-      assert.equal(await page.locator('[data-cart-line="3_0"] .sheet-qty span').innerText(), "4");
+      assert.equal(await lineQuantity(page, "3_0").innerText(), "4");
       assert.equal(await total(page).innerText(), "$52.00");
 
-      // Checkout handoff carries the pickup choice and notes.
-      await page.locator("#bakery").selectOption("New Lynn");
-      const dates = await page
-        .locator("#pickup-day option")
-        .evaluateAll((options) => options.map((option) => option.value).filter(Boolean));
-      assert.ok(dates.length);
-      await page.locator("#pickup-day").selectOption(dates[0]);
+      // One click on Checkout goes straight to Shopify with the choices saved on the cart.
+      const date = await choosePickup(page);
       await page.locator(".cart-notes summary").click();
       await page.locator(".sheet-foot textarea").fill("Sliced thin please");
-      await page.getByRole("button", { name: "Review order", exact: true }).click();
-      await page.getByRole("button", { name: "Continue to checkout" }).click();
+      await checkout(page).click();
       await page.waitForURL("**/checkout");
       assert.deepEqual(fake.state.attributes, {
         Fulfilment: "Pickup",
         "Pickup location": "New Lynn",
-        "Requested date": dates[0],
+        "Requested date": date,
       });
       assert.equal(fake.state.note, "Sliced thin please");
     }));
 }
 
+test("keeps the existing pickup, delivery and postcode rules, without quoting fees", () =>
+  shop(viewports[1], async (page, origin, fake) => {
+    await page.goto(origin + "/#p-3");
+    await page.locator("#v-product.on").waitFor();
+    await addProduct(page).click();
+    await page
+      .locator("#pd .add-feedback")
+      .getByText(/added to cart/)
+      .waitFor();
+    await page.goto(origin + "/#cart");
+    await page.locator('[data-cart-line="3_0"]').waitFor();
+    // Pickup needs a bakery and date: Checkout stops and nothing is sent to Shopify.
+    await checkout(page).click();
+    await page.getByText("Choose a bakery for pickup.").waitFor();
+    assert.equal(
+      fake.state.requests.some((request) => request.path.includes("update")),
+      false,
+    );
+    // Local delivery checks the postcode zone, but shows no fee or estimated total.
+    await page.getByRole("radio", { name: "Local delivery" }).check();
+    await page.getByRole("textbox", { name: "Delivery postcode" }).fill("9999");
+    await page.locator("#postcode-form").getByRole("button", { name: "Check" }).click();
+    await page.getByText("This postcode is outside our local delivery area.").waitFor();
+    await checkout(page).click();
+    assert.equal(page.url().includes("/checkout"), false);
+    assert.equal(await page.getByText(/Estimated total|Local delivery \$|from \$\d/i).count(), 0);
+    assert.equal(
+      fake.state.requests.some((request) => request.path.includes("update")),
+      false,
+    );
+  }));
+
+test("clears old fulfilment details, keeps other attributes, and keeps the customer's note", () =>
+  shop(
+    viewports[1],
+    async (page, origin, fake) => {
+      await page.goto(origin + "/#p-3");
+      await page.locator("#v-product.on").waitFor();
+      await addProduct(page).click();
+      await page
+        .locator("#pd .add-feedback")
+        .getByText(/added to cart/)
+        .waitFor();
+      await page.goto(origin + "/#cart");
+      await page.locator('[data-cart-line="3_0"]').waitFor();
+      await page.locator(".cart-notes summary").click();
+      // The note from an earlier visit is shown, not erased.
+      assert.equal(await page.locator(".sheet-foot textarea").inputValue(), "Earlier note");
+      const date = await choosePickup(page);
+      await checkout(page).click();
+      await page.waitForURL("**/checkout");
+      assert.deepEqual(fake.state.attributes, {
+        "Gift wrap": "yes",
+        Fulfilment: "Pickup",
+        "Pickup location": "New Lynn",
+        "Requested date": date,
+      });
+      assert.equal(fake.state.note, "Earlier note");
+    },
+    {
+      seed: ({ state }) => {
+        state.attributes = {
+          "Gift wrap": "yes",
+          Fulfilment: "Local delivery",
+          "Delivery postcode": "0600",
+          "Requested date": "2026-12-01",
+        };
+        state.note = "Earlier note";
+      },
+    },
+  ));
+
+test("a price or stock change since the customer last looked stops checkout once", () =>
+  shop(viewports[1], async (page, origin, fake) => {
+    await page.goto(origin + "/#p-3");
+    await page.locator("#v-product.on").waitFor();
+    await addProduct(page).click();
+    await page
+      .locator("#pd .add-feedback")
+      .getByText(/added to cart/)
+      .waitFor();
+    await page.goto(origin + "/#cart");
+    await page.locator('[data-cart-line="3_0"]').waitFor();
+    await choosePickup(page);
+    assert.equal(await total(page).innerText(), "$13.00");
+    fake.store.get(rewenaVariants[0].id).price = 1500;
+    await checkout(page).click();
+    await page.getByText(/Your cart changed/).waitFor();
+    assert.equal(await total(page).innerText(), "$15.00");
+    assert.equal(page.url().includes("/checkout"), false);
+    assert.equal(
+      fake.state.requests.some((request) => request.path.includes("update")),
+      false,
+    );
+    await checkout(page).click();
+    await page.waitForURL("**/checkout");
+  }));
+
+test("Checkout works from the keyboard", () =>
+  shop(viewports[1], async (page, origin, fake) => {
+    await page.goto(origin + "/#p-3");
+    await page.locator("#v-product.on").waitFor();
+    await addProduct(page).click();
+    await page
+      .locator("#pd .add-feedback")
+      .getByText(/added to cart/)
+      .waitFor();
+    await page.goto(origin + "/#cart");
+    await page.locator('[data-cart-line="3_0"]').waitFor();
+    await choosePickup(page);
+    await checkout(page).focus();
+    assert.equal(await page.evaluate(() => document.activeElement.id), "checkout");
+    await page.keyboard.press("Enter");
+    await page.waitForURL("**/checkout");
+    assert.equal(fake.state.attributes.Fulfilment, "Pickup");
+  }));
+
 test("shows loading and error states without losing the cart", () =>
   shop(viewports[1], async (page, origin, fake) => {
     await page.goto(origin + "/#p-3");
     await page.locator("#v-product.on").waitFor();
-    fake.state.fail = null;
     const button = addProduct(page);
     await button.click();
     await page

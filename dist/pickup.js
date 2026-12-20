@@ -527,7 +527,7 @@ export function initPickup() {
 
   function validate() {
     if (draft) {
-      invalidated = "Save or cancel your changes before reviewing your order.";
+      invalidated = "Save or cancel your changes before continuing.";
       showPickupSummary();
       savePickup.focus();
       return false;

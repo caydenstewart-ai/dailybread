@@ -60,3 +60,16 @@ theme was not touched.
   empty delivery postcode was dropped, so sending `""` clears an attribute.
 - Not verified live: the hosted checkout page (blocked by the storefront password in the test
   browser), stock-limit behaviour (inventory is untracked), a sold-out variant, and any order.
+
+## Simplified checkout (feat/shopify-simplification)
+
+In the theme the cart keeps the pickup, delivery, postcode and date controls and their rules
+(noon cutoff, three-day lead time, holidays). The review popup, demo wording, fee estimates and the
+product-page pickup picker are gone. One **Checkout** button runs the same checks, re-reads the
+cart, saves the choices and notes on the cart and opens Shopify checkout. Demo-only HTML is wrapped
+in `<!-- demo-only:NAME -->` markers in `templates/`; `build-theme.py` replaces each block with
+`shopify/views/NAME.html` or drops it. Only products that are not seasonal preorders or gift cards
+can be listed as live.
+
+Cart attributes do **not** choose pickup or shipping in Shopify checkout. Pickup depends on Shopify
+location, inventory and market settings: see the pickup notes in the project report.
