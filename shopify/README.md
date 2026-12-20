@@ -44,3 +44,19 @@ stored in the repository.
    against Shopify admin prices.
 3. Checkout opens with the same lines and prices. Do not submit payment without approval.
 4. Cart attributes and note appear on the checkout's order (use a test order only with approval).
+
+## Verified on the development store (2026-12-20)
+
+Unpublished theme `daily-bread-shopify-dev` on `daily-bread-zi6dpgnd.myshopify.com`, previewed through
+`shopify theme dev` (admin sign-in, so no storefront password was typed into the page). The live
+theme was not touched.
+
+- Products start as **draft with zero sales channels**, which hides them from Liquid and the
+  storefront. Each product must be Active and on the Online Store channel before it can be listed.
+- Rēwena (`DB-3-0/1/2`, Whole, Sandwich slice, Toast slice, NZD 13.00) mapped by SKU and sold:
+  add of each variant, quantity change, variant change (Toast slice to Whole, merged), removal,
+  reload persistence. Page totals matched `/cart.js` throughout.
+- Pickup location, requested date and the note reached the cart (`attributes` and `note`). The
+  empty delivery postcode was dropped, so sending `""` clears an attribute.
+- Not verified live: the hosted checkout page (blocked by the storefront password in the test
+  browser), stock-limit behaviour (inventory is untracked), a sold-out variant, and any order.
