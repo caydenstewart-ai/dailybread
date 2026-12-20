@@ -4034,3 +4034,16 @@ main:has(> #page-state:not([hidden])) > .holiday-page {
   color: #9b1c1c;
   font-weight: 600;
 }
+
+/* Shop cards that cannot be ordered say so in words, not only through a missing button. */
+.card-status {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card-unavailable .img {
+  opacity: 0.6;
+}

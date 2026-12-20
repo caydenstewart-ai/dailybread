@@ -30,6 +30,7 @@ import {
   localDeliveryProblem,
 } from "./delivery.js";
 import { deliveryThresholdTotal, orderSummary } from "./order.js";
+import { customerNote } from "./shopify.js";
 
 const productList = new Intl.ListFormat("en-NZ");
 let checkedPostcode = "";
@@ -123,7 +124,7 @@ export function updateEstimate(entries = cartLines()) {
     local: "Tax included. " + deliveryNote,
   };
   query("#tax-note").textContent = isShopify()
-    ? "Tax included. Fulfilment options and any charges are confirmed at checkout."
+    ? "Tax included. Checkout recalculates delivery eligibility and price using your final address, and confirms the fulfilment options and charges."
     : taxNotes[method];
   query("#notes-label").textContent = method === "pickup" ? "Pickup notes" : "Order notes";
   query(".sheet-foot textarea").placeholder =
@@ -269,7 +270,7 @@ export function initCart() {
       items.removeAttribute("aria-busy");
       renderCart();
       const notes = query(".sheet-foot textarea");
-      if (document.activeElement !== notes) notes.value = cartNote();
+      if (document.activeElement !== notes) notes.value = customerNote(cartNote());
     };
     refresh(loadShopifyCart);
     // Shopify keeps one cart per browser. Re-read it when a tab is shown again, so a cart

@@ -193,6 +193,29 @@ export const attributeKeys = [
   "Delivery postcode",
 ];
 
+// The note is the most visible place on a Shopify order (admin Notes, packing slips), so the
+// fulfilment request is repeated there under a marked block. The customer's own text stays above
+// it and is what the cart's notes box shows; the block is rebuilt at every checkout.
+const noteMarker = "— Daily Bread fulfilment request (not confirmed by Shopify) —";
+
+export function fulfilmentSummary({ method, bakery = "", date = "", postcode = "" }) {
+  return (
+    {
+      pickup: `Pickup at ${bakery}, requested date ${date}`,
+      local: `Local delivery to ${postcode}, requested date ${date}`,
+      shipping: `Nationwide shipping, requested dispatch date ${date}`,
+    }[method] ?? ""
+  );
+}
+
+export function customerNote(note = "") {
+  return note.split(noteMarker)[0].trim();
+}
+
+export function composeNote(customer, summary) {
+  return [customer.trim(), summary && `${noteMarker}\n${summary}`].filter(Boolean).join("\n\n");
+}
+
 export function checkoutAttributes({ method, bakery = "", date = "", postcode = "" }) {
   const values = {
     pickup: { Fulfilment: "Pickup", "Pickup location": bakery, "Requested date": date },

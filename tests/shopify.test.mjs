@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { products, productsById } from "../dist/catalogue.js";
 import { delivery } from "../dist/data/business.js";
+import { composeNote, customerNote, fulfilmentSummary } from "../dist/shop/shopify.js";
 import { deliveryEligibility } from "../dist/shop/delivery.js";
 import {
   addLine,
@@ -300,4 +301,23 @@ test("local delivery eligibility never quotes a fee", () => {
   const ok = deliveryEligibility(zone, delivery.minimum);
   assert.match(ok, /is in our local delivery area/);
   assert.doesNotMatch(ok, /\$/);
+});
+
+test("the fulfilment request is repeated in the order note without touching the customer's text", () => {
+  const summary = fulfilmentSummary({ method: "pickup", bakery: "New Lynn", date: "2026-12-30" });
+  assert.equal(summary, "Pickup at New Lynn, requested date 2026-12-30");
+  const note = composeNote("No seeds, thanks", summary);
+  assert.match(
+    note,
+    /^No seeds, thanks\n\n— Daily Bread fulfilment request \(not confirmed by Shopify\) —\nPickup at New Lynn/,
+  );
+  assert.equal(customerNote(note), "No seeds, thanks");
+  // Rebuilding never stacks blocks, and an empty note or a gift card gets no block text.
+  assert.equal(composeNote(customerNote(note), summary), note);
+  assert.equal(composeNote("", ""), "");
+  assert.equal(fulfilmentSummary({ method: "digital" }), "");
+  assert.match(
+    fulfilmentSummary({ method: "local", postcode: "0600", date: "2026-12-30" }),
+    /Local delivery to 0600, requested date 2026-12-30/,
+  );
 });

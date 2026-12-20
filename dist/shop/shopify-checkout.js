@@ -8,7 +8,7 @@ import {
 } from "./cart-model.js";
 import { cartMethod, getPostcode, renderCart } from "./cart-view.js";
 import { orderSummary } from "./order.js";
-import { checkoutAttributes } from "./shopify.js";
+import { checkoutAttributes, composeNote, fulfilmentSummary } from "./shopify.js";
 
 // The one Checkout button in the Shopify cart. It runs the same pickup, delivery and date checks
 // as the demo's order review, then goes straight to Shopify checkout. There is no review popup.
@@ -48,6 +48,7 @@ export function initShopifyCheckout(pickup) {
     if (method === "local" && !validLocalDelivery(order)) return;
     if (["local", "shipping"].includes(method) && !pickup.validateDeliveryDate(method)) return;
     const choice = method === "digital" ? {} : pickup.selection(method);
+    const request = { method, bakery: choice.bakery, date: choice.date, postcode: getPostcode() };
 
     const label = button.textContent;
     fail("");
@@ -66,13 +67,8 @@ export function initShopifyCheckout(pickup) {
         return;
       }
       const failed = await saveCheckoutDetails({
-        attributes: checkoutAttributes({
-          method,
-          bakery: choice.bakery,
-          date: choice.date,
-          postcode: getPostcode(),
-        }),
-        note: query(".sheet-foot textarea").value.trim(),
+        attributes: checkoutAttributes(request),
+        note: composeNote(query(".sheet-foot textarea").value, fulfilmentSummary(request)),
       });
       if (failed) {
         fail(failed);

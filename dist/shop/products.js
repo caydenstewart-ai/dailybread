@@ -128,7 +128,10 @@ function renderCard(product, { heading = "h3", eager = false } = {}) {
   const action = needsDetails
     ? `<a class="add" href="${href}" aria-label="${detailsLabel} for ${escapeHtml(name)}">${detailsLabel}</a>`
     : `<button type="button" class="add" data-add-product="${id}" aria-label="Add to cart: ${escapeHtml(name)}">Add to cart</button>${addFeedback()}`;
-  return `<div class="card"><a href="${href}" class="card-link"><div class="${imageClass}">${image}</div><${heading}>${escapeHtml(name)}</${heading}></a><div class="row"><span>${escapeHtml(category)}${pickupDates ? " · Pickup only" : ""}</span><span>${priceLabel(product, product.price, true)}</span></div>${action}</div>`;
+  const status = unavailable(product)
+    ? `<p class="card-status">${product.status === "sold-out" ? "Sold out" : "Not available to order yet"}</p>`
+    : "";
+  return `<div class="card${status ? " card-unavailable" : ""}"><a href="${href}" class="card-link"><div class="${imageClass}">${image}</div><${heading}>${escapeHtml(name)}</${heading}></a><div class="row"><span>${escapeHtml(category)}${pickupDates ? " · Pickup only" : ""}</span><span>${priceLabel(product, product.price, true)}</span></div>${status}${action}</div>`;
 }
 
 export function renderShop(category = "All", term = "") {

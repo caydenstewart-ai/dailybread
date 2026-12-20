@@ -73,3 +73,11 @@ can be listed as live.
 
 Cart attributes do **not** choose pickup or shipping in Shopify checkout. Pickup depends on Shopify
 location, inventory and market settings: see the pickup notes in the project report.
+
+### Fulfilment request on the order
+
+Checkout saves the choice twice for staff: as cart attributes (`Fulfilment`, `Pickup location`,
+`Requested date`, `Delivery postcode`) and as a marked block under the customer's note
+(`composeNote` in `dist/shop/shopify.js`). Neither is shown in Shopify checkout, and neither makes
+Shopify offer pickup or enforce a date. Showing the date to the customer after checkout needs the
+order confirmation email edited in Admin (`{{ attributes }}` / `{{ note }}`) or a checkout app.

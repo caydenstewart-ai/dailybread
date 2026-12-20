@@ -39,7 +39,10 @@ export function deliveryEligibility(zone, total) {
       " minimum. Add more to your cart or choose pickup."
     );
   }
-  return zone.name + " is in our local delivery area.";
+  return (
+    zone.name +
+    " is in our local delivery area. Checkout checks this again with your final address."
+  );
 }
 
 export function deliveryQuote(zone, total) {

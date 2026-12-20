@@ -67,6 +67,7 @@ async function shop(viewport, run, { variants = rewenaVariants, delay = 0, seed 
   }
 }
 
+const marker = "— Daily Bread fulfilment request (not confirmed by Shopify) —";
 const addProduct = (page) =>
   page.locator("#pd").getByRole("button", { name: "Add to cart", exact: true });
 const slicing = (page) => page.getByRole("combobox", { name: /^slicing$/i });
@@ -118,7 +119,10 @@ for (const viewport of viewports) {
       assert.equal(await page.locator("#v-cart").getByText(/demo/i).count(), 0);
       assert.equal(await checkout(page).count(), 1);
       assert.equal(await page.locator("#subtotal-label").innerText(), "Subtotal");
-      assert.match(await page.locator("#tax-note").innerText(), /confirmed at checkout/);
+      assert.match(
+        await page.locator("#tax-note").innerText(),
+        /recalculates delivery eligibility and price using your final address/,
+      );
 
       // Quantity, stock limit, variant change, removal.
       const whole = page.locator('[data-cart-line="3_0"]');
@@ -158,7 +162,10 @@ for (const viewport of viewports) {
         "Pickup location": "New Lynn",
         "Requested date": date,
       });
-      assert.equal(fake.state.note, "Sliced thin please");
+      assert.equal(
+        fake.state.note,
+        `Sliced thin please\n\n${marker}\nPickup at New Lynn, requested date ${date}`,
+      );
     }));
 }
 
@@ -219,7 +226,10 @@ test("clears old fulfilment details, keeps other attributes, and keeps the custo
         "Pickup location": "New Lynn",
         "Requested date": date,
       });
-      assert.equal(fake.state.note, "Earlier note");
+      assert.equal(
+        fake.state.note,
+        `Earlier note\n\n${marker}\nPickup at New Lynn, requested date ${date}`,
+      );
     },
     {
       seed: ({ state }) => {
@@ -229,7 +239,7 @@ test("clears old fulfilment details, keeps other attributes, and keeps the custo
           "Delivery postcode": "0600",
           "Requested date": "2026-12-01",
         };
-        state.note = "Earlier note";
+        state.note = `Earlier note\n\n${marker}\nLocal delivery to 0600, requested date 2026-12-01`;
       },
     },
   ));
@@ -340,3 +350,24 @@ test("a sold-out variant cannot be added and nothing is substituted", () =>
     },
     { variants: rewenaVariants.map((variant, index) => ({ ...variant, available: index !== 2 })) },
   ));
+
+test("shop cards say when a product cannot be ordered yet", () =>
+  shop(viewports[1], async (page, origin) => {
+    await page.goto(origin + "/#shop");
+    await page.locator("#products .card").first().waitFor();
+    const live = page.locator("#products .card", { hasText: "Rēwena sourdough" });
+    assert.equal(await live.locator(".card-status").count(), 0);
+    const pending = page.locator("#products .card-unavailable");
+    assert.ok((await pending.count()) > 10);
+    for (const status of await pending.locator(".card-status").allTextContents())
+      assert.equal(status, "Not available to order yet");
+    assert.equal(
+      await pending
+        .first()
+        .locator(".row")
+        .innerText()
+        .then((text) => /Price TBC/.test(text)),
+      true,
+    );
+    assert.equal(await pending.first().locator("[data-add-product]").count(), 0);
+  }));
