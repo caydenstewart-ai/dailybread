@@ -1,5 +1,8 @@
 import { contact } from "./data/business.js";
 
+// The last day Christmas products are on sale (Auckland). See season.js.
+const christmasLastDay = "2026-12-24";
+
 // IDs are part of existing product links and saved carts. Keep them stable.
 export const products = [
   {
@@ -246,6 +249,7 @@ export const products = [
     name: "Traditional strawberry mince tarts",
     price: 25.99,
     category: "Christmas",
+    availableUntil: christmasLastDay,
     showDeliveryLink: 1,
     images: ["photo-150f8b6aff66.jpg", "photo-4b274fc3edc9.jpg"],
     description: [
@@ -260,6 +264,7 @@ export const products = [
     name: "Pineapple, burnt butter & rum fruit mince tarts – NEW FLAVOUR",
     price: 25.99,
     category: "Christmas",
+    availableUntil: christmasLastDay,
     images: ["photo-d86f44a26593.jpg", "photo-9c356f614ccd.jpg", "photo-64190e6d80a1.jpg"],
     description: ["New flavour — pineapple, burnt butter & rum fruit mince tarts."],
     ingredients:
@@ -270,6 +275,7 @@ export const products = [
     name: "Plum & rhubarb fruit mince tarts – NEW FLAVOUR",
     price: 25.99,
     category: "Christmas",
+    availableUntil: christmasLastDay,
     images: ["photo-945c071a7567.jpg", "photo-f969f9b6126e.jpg"],
     description: ["New flavour — plum & rhubarb fruit mince tarts."],
     ingredients:
@@ -639,6 +645,7 @@ export const products = [
     name: "Stollen (1kg)",
     price: 65,
     category: "Christmas",
+    availableUntil: christmasLastDay,
     images: ["product-stollen.webp", "product-stollen-detail.jpg", "product-stollen-sliced.jpg"],
     description: [
       "Traditional German Christmas fruit bread with marzipan, spices and rum-soaked fruit.",
@@ -672,6 +679,7 @@ export const products = [
     name: "Panettone classico",
     price: 55,
     category: "Christmas",
+    availableUntil: christmasLastDay,
     images: [
       "product-panettone.jpg",
       "product-panettone-detail.jpg",

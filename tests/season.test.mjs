@@ -1,0 +1,107 @@
+import assert from "node:assert/strict";
+import { after, before, mock, test } from "node:test";
+import { products, productsById } from "../dist/catalogue.js";
+import { seasonEnded } from "../dist/season.js";
+import { cartLines, lineIssue, loadCart } from "../dist/shop/cart-model.js";
+import { launchBrowser, openPage, viewports } from "../scripts/browser.mjs";
+import { serve } from "../scripts/serve.mjs";
+
+// Midnight at the end of 24 December in Auckland (UTC+13).
+const lastMinute = new Date("2026-12-24T10:59:00Z");
+const firstMinute = new Date("2026-12-24T11:00:00Z");
+const christmas = products.filter(({ category }) => category === "Christmas");
+
+let server;
+let browser;
+before(async () => {
+  server = await serve(process.env.BAKEHOUSE_DIST || "dist");
+  browser = await launchBrowser();
+});
+after(async () => {
+  await browser?.close();
+  await server?.close();
+});
+
+async function visit(now, run) {
+  const page = await openPage(browser, viewports[1]);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.clock.setFixedTime(now);
+  try {
+    await run(page, server.origin);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.context().close();
+  }
+}
+
+test("every Christmas product has a last day, and only products with one can end", () => {
+  assert.ok(christmas.length);
+  for (const product of christmas) {
+    assert.equal(seasonEnded(product, "2026-12-24"), false, product.name);
+    assert.equal(seasonEnded(product, "2026-12-25"), true, product.name);
+  }
+  assert.equal(seasonEnded(productsById[3], "2099-01-01"), false);
+});
+
+test("a finished product cannot be ordered and leaves saved carts", () => {
+  const storage = {
+    getItem: (key) => (key === "dailybread-demo-cart-v2" ? '{"15_0":2,"3_0":1}' : null),
+  };
+  mock.timers.enable({ apis: ["Date"], now: lastMinute });
+  try {
+    assert.equal(lineIssue(15, 0), "");
+    assert.equal(loadCart(storage).removed, 0);
+    mock.timers.setTime(firstMinute.getTime());
+    assert.equal(lineIssue(15, 0), "unavailable");
+    assert.equal(loadCart(storage).removed, 1);
+    assert.deepEqual(
+      cartLines().map(({ key }) => key),
+      ["3_0"],
+    );
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test("Christmas content shows through its last day", () =>
+  visit(lastMinute, async (page, origin) => {
+    await page.goto(origin);
+    await page.getByRole("heading", { name: "Christmas mince tarts" }).waitFor();
+    await page.goto(origin + "/#shop");
+    await page.locator("#filters").getByRole("link", { name: "Christmas" }).waitFor();
+    await page.goto(origin + "/#p-44");
+    await page.locator("#pd [data-add-selection]").waitFor();
+    await page.goto(origin + "/holiday-hours");
+    assert.match(await page.locator("#holiday-cutoff").innerText(), /21 Dec/);
+  }));
+
+test("Christmas content disappears from the next day", () =>
+  visit(firstMinute, async (page, origin) => {
+    await page.goto(origin);
+    await page.getByRole("heading", { name: "Bakery favourites" }).waitFor();
+    assert.equal(await page.getByRole("heading", { name: "Christmas mince tarts" }).count(), 0);
+    assert.equal(await page.locator("#feat .card").count(), 4);
+
+    await page.getByRole("searchbox", { name: "Search products" }).fill("mince tarts");
+    await page.locator("#suggestions").getByText("No matching products.").waitFor();
+
+    await page.goto(origin + "/#shop");
+    await page.locator("#products .card").first().waitFor();
+    assert.equal(await page.locator("#filters").getByText("Christmas").count(), 0);
+    assert.equal(await page.locator("#products").getByText("Christmas").count(), 0);
+    await page.goto(origin + "/#shop-christmas");
+    await page.locator("#products").getByRole("link", { name: "Browse all products" }).waitFor();
+
+    // Old links still explain what happened, without a way to order.
+    for (const { id } of christmas) {
+      await page.goto(origin + "/#p-" + id);
+      await page
+        .locator("#pd .purchase-unavailable")
+        .getByText("This seasonal item has finished for the year.")
+        .waitFor();
+      assert.equal(await page.locator("#pd [data-add-selection]").count(), 0);
+    }
+    await page.goto(origin + "/holiday-hours");
+    await page.locator("#holiday-cutoff").waitFor({ state: "hidden" });
+  }));

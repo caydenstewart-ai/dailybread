@@ -38,6 +38,7 @@ Local delivery prices, minimum, postcodes, nationwide shipping rates and dispatc
 
 - Change product names, prices, descriptions, photos, categories and variants in `dist/catalogue.js`. Keep the record's explicit numeric ID and the historical meaning of variant indices. Add products with a new ID. Record discontinued options without assigning an old index to a different product or denomination without a cart migration.
 - A seasonal pickup-only product lists confirmed product-level dates in `pickupDates`. The picker intersects those dates with the location schedule and the Auckland cutoff. Removing the item removes its restrictions from the cart.
+- A seasonal product's `availableUntil` is its last day on sale, as an Auckland date. The next day it leaves the shop, search and saved carts, its page says it has finished, and the home page tart feature is hidden. The Christmas products share `christmasLastDay` at the top of `dist/catalogue.js`; update it each season.
 - Edit café menu entries in `dist/data/menus.js`, the catering menu snapshot and its enquiry controls in `templates/views/catering.html`, and FAQ answers in `dist/data/faq.js`. The catering paragraphs with deliberate line breaks have a formatting guard because those breaks are visible.
 - Treat rich text in product descriptions, FAQ answers and location notes as authored HTML. Keep fragments minimal and never populate them with visitor input, remote data or secrets. The current checkout does not transmit pickup selections or order notes.
 

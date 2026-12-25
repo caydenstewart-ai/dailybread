@@ -34,6 +34,8 @@ import { customerNote } from "./shopify.js";
 
 const productList = new Intl.ListFormat("en-NZ");
 let checkedPostcode = "";
+// Why the Shopify cart is not known yet: "loading", "failed" or "" once it has been read.
+let cartUnread = "";
 const methods = () => document.querySelectorAll("[name=method]");
 let pickupName = () => "";
 let onCartChange = () => {};
@@ -147,13 +149,21 @@ function renderLine({ key, product, label, price, quantity }) {
   return `<div class="ci" data-cart-line="${key}"><div class="cart-photo">${photo ? `<img loading="lazy" decoding="async" ${photoAttributes(photo, "(max-width: 760px) 62px, 100px")} alt="">` : missingPhoto(true)}</div><div class="cart-product"><strong id="${nameId}">${name}</strong>${variant}<button data-action="remove" class="remove-item" aria-label="Remove ${name} from cart" title="Remove from cart"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7"/></svg></button></div><div class="sheet-qty"><button ${quantity === 1 ? "disabled" : ""} aria-label="Decrease quantity" aria-describedby="${description}" data-action="decrease">−</button><span>${quantity}</span><button aria-label="Increase quantity" aria-describedby="${description}" data-action="increase">+</button></div><strong class="line-price">${money(price * quantity)}</strong></div>`;
 }
 
+// An unread cart must never be described as empty: the customer may have items in it.
+function emptyCart() {
+  if (cartUnread === "loading")
+    return '<div class="cart-empty recovery-state"><p role="status">Loading your cart…</p></div>';
+  if (cartUnread === "failed")
+    return '<div class="cart-empty recovery-state"><h2>We couldn’t load your cart.</h2><p>Reload the page to try again.</p><a class="btn" href="#shop">Browse the shop</a></div>';
+  return '<div class="cart-empty recovery-state"><h2>Your cart is empty.</h2><p>Find sourdough, pastries and more in the shop.</p><a class="btn" href="#shop">Browse the shop</a></div>';
+}
+
 export function renderCart({ fromStorage = false } = {}) {
   const entries = cartLines();
   const total = totalFor(entries);
   const count = entries.reduce((quantity, line) => quantity + line.quantity, 0);
-  query("#items").innerHTML =
-    entries.map(renderLine).join("") ||
-    '<div class="cart-empty recovery-state"><h2>Your cart is empty.</h2><p>Find sourdough, pastries and more in the shop.</p><a class="btn" href="#shop">Browse the shop</a></div>';
+  if (count) cartUnread = "";
+  query("#items").innerHTML = entries.map(renderLine).join("") || emptyCart();
   const heading = query(".sheet-head");
   for (const column of heading.querySelectorAll("span")) column.hidden = !count;
   query("#cart-options").hidden = !count;
@@ -263,10 +273,15 @@ export function initCart() {
   if (isShopify()) {
     const items = query("#items");
     items.setAttribute("aria-busy", "true");
-    items.innerHTML =
-      '<div class="cart-empty recovery-state"><p role="status">Loading your cart…</p></div>';
+    cartUnread = "loading";
     const refresh = async (load) => {
-      showRecovery(await load());
+      const report = await load();
+      const failed = Boolean(report.error || report.unread);
+      // A later read worked, so the message from the failed one no longer applies.
+      if (!failed && cartUnread === "failed") query("#cart-recovery-message").textContent = "";
+      if (!failed) cartUnread = "";
+      else if (cartUnread) cartUnread = "failed";
+      showRecovery(report);
       items.removeAttribute("aria-busy");
       renderCart();
       const notes = query(".sheet-foot textarea");
@@ -281,7 +296,7 @@ export function initCart() {
       refresh(() =>
         refreshShopifyCart()
           .then((removed) => ({ removed }))
-          .catch(() => ({})),
+          .catch(() => ({ unread: true })),
       );
     // Keep the note on the Shopify cart as it is typed, so it survives a reload.
     query(".sheet-foot textarea").addEventListener("change", (event) =>

@@ -1,8 +1,17 @@
 import { analytics, initAnalyticsLinks } from "./analytics.js";
+import { bakeryCalendar } from "./bakery-calendar.js";
 import { initHeader } from "./header.js";
 
 initHeader();
 initAnalyticsLinks();
+
+// The page is built once for the season, so drop order deadlines for pickup dates that have passed.
+const cutoff = document.querySelector("#holiday-cutoff");
+if (cutoff) {
+  const { aucklandNow, pickupDeadlineLabels } = bakeryCalendar;
+  cutoff.textContent = pickupDeadlineLabels(aucklandNow().date).join(" ");
+  cutoff.hidden = !cutoff.textContent;
+}
 
 const jump = document.querySelector("#holiday-jump");
 jump.addEventListener("change", () => {

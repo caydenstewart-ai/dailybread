@@ -5,6 +5,7 @@ import { gallery } from "../data/business.js";
 import { missingPhoto } from "../photo-fallbacks.js";
 import { photoSources } from "../photo-sources.js";
 import { photoAttributes } from "../photos.js";
+import { seasonEnded } from "../season.js";
 import { escapeHtml, money, normalizeSearch, productUrl, query } from "../ui.js";
 import {
   addLine,
@@ -72,6 +73,7 @@ function optionLabel(product) {
 function visibleProducts() {
   return products
     .filter((product) => {
+      if (seasonEnded(product)) return false;
       const { name, category } = product;
       const inCollection =
         collection === "Boxes & gifts"
@@ -97,7 +99,7 @@ function priceLabel(product, price = product.price, card = false) {
 }
 
 function unavailable(product) {
-  return ["sold-out", "price-pending"].includes(product.status);
+  return ["sold-out", "price-pending"].includes(product.status) || seasonEnded(product);
 }
 
 function renderCard(product, { heading = "h3", eager = false } = {}) {
@@ -134,6 +136,12 @@ function renderCard(product, { heading = "h3", eager = false } = {}) {
   return `<div class="card${status ? " card-unavailable" : ""}"><a href="${href}" class="card-link"><div class="${imageClass}">${image}</div><${heading}>${escapeHtml(name)}</${heading}></a><div class="row"><span>${escapeHtml(category)}${pickupDates ? " · Pickup only" : ""}</span><span>${priceLabel(product, product.price, true)}</span></div>${status}${action}</div>`;
 }
 
+// A collection whose products have all finished for the season is left out of the filters.
+function hasProducts(name) {
+  const listed = products.filter(({ category }) => category === name);
+  return !listed.length || listed.some((product) => !seasonEnded(product));
+}
+
 export function renderShop(category = "All", term = "") {
   collection = category;
   search = term;
@@ -143,6 +151,7 @@ export function renderShop(category = "All", term = "") {
   query("#filters").innerHTML =
     clearSearch +
     Object.entries(collections)
+      .filter(([, name]) => hasProducts(name))
       .map(
         ([route, name]) =>
           `<a class="chip ${name === collection ? "on" : ""}" ${name === collection && !search ? 'aria-current="page"' : ""} href="#${route}">${escapeHtml(name)}</a>`,
@@ -177,6 +186,7 @@ function preorderOpen(dates) {
 }
 
 function availabilityIssue(product, variant = 0) {
+  if (seasonEnded(product)) return "This seasonal item has finished for the year.";
   if (product.status === "sold-out") return "This item is sold out.";
   if (unavailable(product)) return "This item isn’t available to order.";
   if (lineIssue(product.id, variant))
@@ -338,7 +348,7 @@ function renderSelection() {
         ? `[data-photo="${active.dataset.photo}"]`
         : "";
   const { price } = variantFor(product, variant);
-  const preorder = product.pickupDates;
+  const preorder = seasonEnded(product) ? undefined : product.pickupDates;
   const noSlots = preorder && !preorderOpen(preorder);
   const issue = availabilityIssue(product, variant);
   const canChooseOption = !unavailable(product) && !noSlots;

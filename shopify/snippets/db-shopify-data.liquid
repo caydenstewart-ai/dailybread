@@ -4,20 +4,23 @@
   (DB-<productId>-<slot>) and fails closed on anything it cannot match. Only products listed in the
   "Live product IDs" theme setting are published. Draft or unpublished products are not visible to
   Liquid at all, so they stay unavailable.
-  collections.all lists at most 50 products per request, so `truncated` is set rather than guessing.
+  Without paginate Shopify lists only 50 products. `seen` counts what Shopify really returned, so if
+  the list is ever incomplete `truncated` is set and the script sells nothing rather than guessing.
 {%- endcomment -%}
 {%- liquid
   assign live = settings.live_product_ids | remove: ' ' | split: ','
   assign emitted = false
+  assign seen = 0
 -%}
+{%- paginate collections.all.products by 250 %}
 <script>
 window.dbShopify = {
   "root": {{ routes.root_url | json }},
   "currency": {{ cart.currency.iso_code | json }},
   "live": {{ live | json }},
-  "truncated": {% if collections.all.products_count > 50 %}true{% else %}false{% endif %},
   "products": [
   {%- for product in collections.all.products -%}
+    {%- assign seen = seen | plus: 1 -%}
     {%- assign parts = product.variants.first.sku | split: '-' -%}
     {%- if parts[0] == 'DB' and live contains parts[1] -%}
       {%- if emitted %},{% endif -%}
@@ -29,6 +32,8 @@ window.dbShopify = {
       ]}
     {%- endif -%}
   {%- endfor -%}
-  ]
+  ],
+  "truncated": {% if seen < collections.all.products_count %}true{% else %}false{% endif %}
 };
 </script>
+{%- endpaginate -%}

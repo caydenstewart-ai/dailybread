@@ -99,7 +99,10 @@ test("malformed or hostile stored data is ignored without throwing", () => {
 });
 
 test("invalid quantities are dropped and large ones are capped", () => {
-  const [a, b, c, d, e] = products.filter((product) => !product.options).map(({ id }) => id);
+  // Only products that can be ordered on any date: not seasonal, sold out or unpriced.
+  const [a, b, c, d, e] = products
+    .filter((product) => !product.options && !product.availableUntil && !product.status)
+    .map(({ id }) => id);
   const saved = {
     [a + "_0"]: 0,
     [b + "_0"]: -2,

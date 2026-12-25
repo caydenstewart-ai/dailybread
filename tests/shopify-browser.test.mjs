@@ -371,3 +371,34 @@ test("shop cards say when a product cannot be ordered yet", () =>
     );
     assert.equal(await pending.first().locator("[data-add-product]").count(), 0);
   }));
+
+test("a cart that is still loading or cannot be read is never called empty", () =>
+  shop(
+    viewports[0],
+    async (page, origin) => {
+      const items = page.locator("#items");
+      await page.goto(origin + "/#cart");
+      await items.getByText("Loading your cart…").waitFor();
+      assert.doesNotMatch(await items.innerText(), /empty/);
+      await page.locator('[data-cart-line="3_0"]').waitFor();
+      assert.equal(await lineQuantity(page, "3_0").innerText(), "2");
+
+      await page.route(/\/cart\.js$/, (route) => route.abort("failed"));
+      await page.reload();
+      await items.getByText("We couldn’t load your cart.").waitFor();
+      assert.doesNotMatch(await items.innerText(), /empty/);
+
+      // Coming back to the tab reads the cart again and clears the error.
+      await page.unroute(/\/cart\.js$/);
+      await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+      await page.locator('[data-cart-line="3_0"]').waitFor();
+      assert.equal(await page.locator("#cart-recovery-message").textContent(), "");
+    },
+    { delay: 400, seed: (fake) => fake.state.items.set(rewenaVariants[0].id, 2) },
+  ));
+
+test("an empty Shopify cart is called empty once it has been read", () =>
+  shop(viewports[0], async (page, origin) => {
+    await page.goto(origin + "/#cart");
+    await page.getByRole("heading", { name: "Your cart is empty." }).waitFor();
+  }));

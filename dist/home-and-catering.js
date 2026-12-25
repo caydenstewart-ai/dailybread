@@ -1,3 +1,5 @@
+import { productsById } from "./catalogue.js";
+import { seasonEnded } from "./season.js";
 export function initCatering() {
   const dishQuery = document.querySelector("#dish-query");
   const categories = [...document.querySelectorAll(".cat-group")];
@@ -37,6 +39,13 @@ export function initSeasonalCarousel() {
 
   const slides = [...track.children];
   const carousel = track.closest(".seasonal-carousel");
+  // Do not advertise bakes that have finished for the season. Bakery favourites shares the section.
+  const featured = slides.map((slide) => productsById[slide.querySelector("a").hash.slice(3)]);
+  if (featured.some((product) => !product || seasonEnded(product))) {
+    document.querySelector("#seasonal-heading").closest(".counter-head").remove();
+    carousel.remove();
+    return;
+  }
   const status = carousel.querySelector("#seasonal-status");
   const controls = document.querySelector(".seasonal-controls");
   const playback = controls.querySelector("[data-seasonal-playback]");

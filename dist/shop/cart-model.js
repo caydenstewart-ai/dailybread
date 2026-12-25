@@ -1,4 +1,5 @@
 import { products, productsById, variantBySlot } from "../catalogue.js";
+import { seasonEnded } from "../season.js";
 import { errorMessage } from "./shopify.js";
 
 // The cart model owns cart lines, their identity and their limits. Views call these functions
@@ -60,7 +61,8 @@ export function variantFor(product, slot = 0) {
 export function lineIssue(productId, slot) {
   const product = productsById[productId];
   if (!product || lineKey(productId, slot) === "") return "unknown_product";
-  if (["sold-out", "price-pending"].includes(product.status)) return "unavailable";
+  if (["sold-out", "price-pending"].includes(product.status) || seasonEnded(product))
+    return "unavailable";
   const variant = variantBySlot(product, slot);
   if (!variant) return "unknown_variant";
   if (variant.retired) return "retired_variant";

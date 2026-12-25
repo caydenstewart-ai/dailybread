@@ -34,8 +34,41 @@ const catalogue = [
   },
 ];
 
-async function render({ live = "3", items = catalogue, count = items.length } = {}) {
-  const output = await new Liquid().parseAndRender(template, {
+// Stand-in for Shopify's paginate tag: inside it a collection lists one page of products, up to the
+// requested size or `limit`, whichever is smaller. Outside it Shopify lists 50.
+function engine(limit) {
+  const liquid = new Liquid();
+  liquid.registerTag("paginate", {
+    parse(token, remaining) {
+      this.size = Number(/^collections\.all\.products by (\d+)$/.exec(token.args.trim())[1]);
+      this.templates = [];
+      const stream = this.liquid.parser
+        .parseStream(remaining)
+        .on("tag:endpaginate", () => stream.stop())
+        .on("template", (part) => this.templates.push(part))
+        .on("end", () => {
+          throw new Error("paginate is not closed");
+        });
+      stream.start();
+    },
+    *render(context, emitter) {
+      const { products: all, products_count } = context.environments.collections.all;
+      const page = all.slice(0, Math.min(this.size, limit));
+      context.push({ collections: { all: { products: page, products_count } } });
+      yield this.liquid.renderer.renderTemplates(this.templates, context, emitter);
+      context.pop();
+    },
+  });
+  return liquid;
+}
+
+async function render({
+  live = "3",
+  items = catalogue,
+  count = items.length,
+  pageLimit = 250,
+} = {}) {
+  const output = await engine(pageLimit).parseAndRender(template, {
     settings: { live_product_ids: live },
     routes: { root_url: "/" },
     cart: { currency: { iso_code: "NZD" } },
@@ -81,8 +114,24 @@ test("no live products still yields valid data", async () => {
   assert.deepEqual(data.products, []);
 });
 
-test("a truncated Shopify list disables every product", async () => {
-  const data = await render({ count: 51 });
+const filler = (count) =>
+  Array.from({ length: count }, (_, index) => ({
+    id: 8000 + index,
+    handle: "filler-" + index,
+    title: "Filler " + index,
+    variants: [variant(9000 + index, "", "Default Title", 100)],
+  }));
+
+test("a shop with more than 50 products keeps selling", async () => {
+  // The live product is last, so it is only found if every product is read.
+  const data = await render({ items: [...filler(60), ...catalogue] });
+  assert.equal(data.truncated, false);
+  const mapping = buildMapping(data, products);
+  assert.equal(mapping.bySlot.size, 3);
+});
+
+test("an incomplete Shopify list disables every product", async () => {
+  const data = await render({ items: [...catalogue, ...filler(60)], pageLimit: 50 });
   assert.equal(data.truncated, true);
   const mapping = buildMapping(data, products);
   assert.equal(mapping.bySlot.size, 0);

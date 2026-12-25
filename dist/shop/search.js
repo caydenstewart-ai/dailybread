@@ -1,6 +1,7 @@
 import { analytics } from "../analytics.js";
 import { products } from "../catalogue.js";
 import { photoSources } from "../photo-sources.js";
+import { seasonEnded } from "../season.js";
 import { normalizeSearch, productUrl } from "../ui.js";
 import { matchesSearch, searchRank } from "./products.js";
 
@@ -18,7 +19,7 @@ export function initSearch() {
     feedback.textContent = "";
     if (!term) return;
     const matches = products
-      .filter((product) => matchesSearch(product, term))
+      .filter((product) => !seasonEnded(product) && matchesSearch(product, term))
       .sort((left, right) => searchRank(left, term) - searchRank(right, term));
     resultCount = matches.length;
     const count = Math.min(resultCount, 6);
