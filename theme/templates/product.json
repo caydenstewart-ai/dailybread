@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {
+        "award_link": "https://indd.adobe.com/view/141ba661-c06d-4777-af51-eb867fbedfea"
+      }
+    }
+  },
+  "order": ["main"]
+}

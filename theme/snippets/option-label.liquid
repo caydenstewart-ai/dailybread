@@ -1,0 +1,25 @@
+{%- comment -%} What a product's options choose between, worded as on the original site. {%- endcomment -%}
+{%- liquid
+  assign first = product.variants.first.title
+  assign lower = first | downcase
+  assign start = lower | slice: 0, 6
+  if start == 'box of' or start == '6 pack'
+    echo 'box size'
+  elsif first == 'Whole'
+    echo 'slicing'
+  elsif lower == 'whole beans'
+    echo 'coffee grind'
+  elsif first == 'One slice'
+    echo 'portion'
+  elsif first == 'Peach and ginger' or first == 'Strawberry & cream'
+    echo 'flavour'
+  elsif first == 'Mix of eight'
+    echo 'pastry selection'
+  elsif first == 'Single'
+    echo 'pack size'
+  elsif product.gift_card?
+    echo 'gift value'
+  elsif product.options.first != 'Title'
+    echo product.options.first | downcase | escape
+  endif
+-%}

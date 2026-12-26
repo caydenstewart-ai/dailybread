@@ -28,3 +28,19 @@ shopify theme check --path theme
 | Footer text, Explore links, bakery list | Footer > Footer |
 
 The footer bakery list does not apply holiday closures. It shows usual hours only, as before.
+
+## Product pages
+
+Name, price, options, photos and description come from the product in Shopify admin. Extra
+product fields (Settings > Custom data > Products), all optional:
+
+| Namespace and key | Type | Shows |
+| --- | --- | --- |
+| `custom.ingredients` | Multi-line text | Ingredients line under the description |
+| `custom.notes` | Multi-line text | Notes such as "Vegan" |
+| `custom.available_until` | Date | Last day on sale (store time zone should be Auckland) |
+
+The award badge is set in the theme editor on a product page (Product section).
+
+Previous and next links appear only when the product is opened from a collection. The theme does
+not yet enforce pickup or delivery dates; that arrives with the cart page. Do not publish before then.

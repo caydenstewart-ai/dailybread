@@ -1,0 +1,42 @@
+{%- comment -%} One product card. Pass `product`. {%- endcomment -%}
+{%- capture ended %}{% render 'season-ended', product: product %}{% endcapture -%}
+{%- capture label %}{% render 'option-label', product: product %}{% endcapture -%}
+{%- liquid
+  assign status = ''
+  if ended == 'true' or product.available == false
+    assign status = 'Sold out'
+  elsif product.price == 0
+    assign status = 'Not available to order yet'
+  endif
+-%}
+<div class="card{% if status != '' %} card-unavailable{% endif %}">
+  <a href="{{ product.url }}" class="card-link">
+    <div class="img{% if product.featured_image %} has{% endif %}">
+      {%- if product.featured_image -%}
+        {{ product.featured_image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '160,400,800', sizes: '(max-width: 760px) calc((100vw - 52px) / 2), (max-width: 980px) 29vw, 23vw', alt: '' }}
+      {%- else -%}
+        <span class="photo-fallback" aria-hidden="true">Photo unavailable</span>
+      {%- endif -%}
+    </div>
+    <h3>{{ product.title | escape }}</h3>
+  </a>
+  <div class="row">
+    <span>{{ product.type | escape }}</span>
+    <span>
+      {%- if product.price == 0 -%}Price TBC
+      {%- else -%}{% if product.price_varies %}From {% endif %}{{ product.price | money }}{% if status == 'Sold out' %} · Sold out{% endif %}
+      {%- endif -%}
+    </span>
+  </div>
+  {%- if status != '' -%}
+    <p class="card-status">{{ status }}</p>
+    <a class="add" href="{{ product.url }}" aria-label="View product for {{ product.title | escape }}">View product</a>
+  {%- elsif product.has_only_default_variant -%}
+    <button type="button" class="add" data-add-variant="{{ product.variants.first.id }}" data-name="{{ product.title | escape }}" aria-label="Add to cart: {{ product.title | escape }}">Add to cart</button>
+    {%- render 'add-feedback' -%}
+  {%- else -%}
+    {%- assign action = 'View product' -%}
+    {%- if label != '' %}{% assign action = 'Choose ' | append: label %}{% endif -%}
+    <a class="add" href="{{ product.url }}" aria-label="{{ action }} for {{ product.title | escape }}">{{ action }}</a>
+  {%- endif -%}
+</div>

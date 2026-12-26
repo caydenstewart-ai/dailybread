@@ -16,3 +16,8 @@ header a.cartbtn {
 :where(header a.cartbtn) {
   padding: 1px 6px;
 }
+
+/* Product photos that are not the chosen one stay hidden despite bakery.css's image rules. */
+#pd .pim[hidden] {
+  display: none;
+}

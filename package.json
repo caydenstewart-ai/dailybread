@@ -19,8 +19,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "serve": "node scripts/serve.mjs",
-    "format": "prettier --write templates dist scripts tests theme/assets/theme.js theme/assets/theme.css eslint.config.mjs",
-    "format:check": "prettier --check templates dist scripts tests theme/assets/theme.js theme/assets/theme.css eslint.config.mjs",
+    "format": "prettier --write templates dist scripts tests theme/assets/*.js theme/assets/theme.css eslint.config.mjs",
+    "format:check": "prettier --check templates dist scripts tests theme/assets/*.js theme/assets/theme.css eslint.config.mjs",
     "lint": "eslint dist scripts tests theme",
     "validate:html": "html-validate dist/*.html",
     "check:links": "node scripts/check-links.mjs",

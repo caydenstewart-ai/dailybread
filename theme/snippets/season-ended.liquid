@@ -1,0 +1,14 @@
+{%- comment -%}
+  Prints "true" after a product's last day on sale (metafield custom.available_until).
+  Shopify formats 'now' in the store's time zone, which should be Auckland.
+{%- endcomment -%}
+{%- liquid
+  assign last_day = product.metafields.custom.available_until.value
+  if last_day != blank
+    assign last = last_day | date: '%Y%m%d' | plus: 0
+    assign today = 'now' | date: '%Y%m%d' | plus: 0
+    if today > last
+      echo 'true'
+    endif
+  endif
+-%}

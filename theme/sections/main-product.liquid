@@ -1,0 +1,158 @@
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  capture ended
+    render 'season-ended', product: product
+  endcapture
+  capture label
+    render 'option-label', product: product
+  endcapture
+  if label == ''
+    assign label = 'Selection'
+  endif
+  assign issue = ''
+  assign can_choose = true
+  if ended == 'true'
+    assign issue = 'This seasonal item has finished for the year.'
+    assign can_choose = false
+  elsif product.available == false
+    assign issue = 'This item is sold out.'
+    assign can_choose = false
+  elsif product.price_max == 0
+    assign issue = 'This item isn’t available to order.'
+    assign can_choose = false
+  elsif variant.available == false or variant.price == 0
+    assign issue = 'This option is unavailable to order. Try another option.'
+  endif
+  assign start_image = variant.featured_image.position | default: 1
+-%}
+<script src="{{ 'product.js' | asset_url }}" defer></script>
+<div class="view on" id="v-product">
+  <section id="pd">
+    <div class="product-navigation">
+      {%- if collection -%}
+        <a class="back" href="{{ collection.url }}">{% if collection.handle == 'all' %}All products{% else %}{{ collection.title | escape }}{% endif %}</a>
+        {%- if collection.previous_product %}<a class="back" href="{{ collection.previous_product.url }}">Previous product</a>{% endif -%}
+        {%- if collection.next_product %}<a class="back" href="{{ collection.next_product.url }}">Next product</a>{% endif -%}
+      {%- else -%}
+        <a class="back" href="{{ routes.all_products_collection_url }}">All products</a>
+      {%- endif -%}
+    </div>
+    <div class="cols pdg">
+      <div>
+        <div class="product-photo">
+          {%- for image in product.images -%}
+            {%- liquid
+              assign ratio = image.aspect_ratio
+              assign svh = ratio | times: 27.0 | round: 2
+              assign px = ratio | times: 216.0 | ceil
+              assign vh = ratio | times: 70.0 | round: 2
+              capture sizes
+                echo '(max-width: 760px) min(calc(100vw - 36px), ' | append: svh | append: 'svh, ' | append: px | append: 'px), min(48vw, ' | append: vh | append: 'vh, 680px)'
+              endcapture
+              assign hidden = nil
+              unless forloop.index == start_image
+                assign hidden = 'hidden'
+              endunless
+              assign loading = 'lazy'
+              assign priority = 'auto'
+              if forloop.index == start_image
+                assign loading = 'eager'
+                assign priority = 'high'
+              endif
+              assign alt = image.alt | default: product.title
+            -%}
+            <img class="pim" data-image="{{ forloop.index }}" src="{{ image | image_url: width: 1100 }}" srcset="{{ image | image_url: width: 400 }} 400w, {{ image | image_url: width: 800 }} 800w, {{ image | image_url: width: 1100 }} 1100w" sizes="{{ sizes }}" width="{{ image.width }}" height="{{ image.height }}" alt="{{ alt | escape }}" loading="{{ loading }}" fetchpriority="{{ priority }}" {{ hidden }}>
+          {%- else -%}
+            <span class="photo-fallback">Photo unavailable</span>
+          {%- endfor -%}
+        </div>
+        {%- if product.images.size > 1 -%}
+          <div class="th">
+            {%- for image in product.images -%}
+              <button type="button" data-photo="{{ forloop.index }}" aria-label="Show photo {{ forloop.index }} of {{ product.images.size }} for {{ product.title | escape }}" aria-pressed="{% if forloop.index == start_image %}true{% else %}false{% endif %}"><img src="{{ image | image_url: width: 160 }}" width="{{ image.width }}" height="{{ image.height }}" alt="" loading="lazy"></button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+      <div>
+        <h1>{{ product.title | escape }}</h1>
+        <p class="pp" data-price>{% if variant.price == 0 %}Price TBC{% else %}{{ variant.price | money }}{% if can_choose == false and product.available == false %} · Sold out{% endif %}{% endif %}</p>
+        <p class="tx">Tax included</p>
+        {%- if can_choose -%}
+          {%- form 'product', product, id: 'product-form', novalidate: 'novalidate' -%}
+            <div class="eyebrow">Quantity:</div>
+            <div class="qty">
+              <button type="button" aria-label="Decrease product quantity" data-quantity="-1" disabled>−</button>
+              <output aria-label="Product quantity">1</output>
+              <button type="button" aria-label="Increase product quantity" data-quantity="1">+</button>
+            </div>
+            <input type="hidden" name="quantity" value="1">
+            <p class="quantity-feedback" role="status"></p>
+            {%- if product.has_only_default_variant -%}
+              <input type="hidden" name="id" value="{{ variant.id }}">
+            {%- else -%}
+              <label class="variant-label">{{ label }}<select name="id">
+                {%- for option in product.variants -%}
+                  {%- capture price %}{% if option.price == 0 %}Price TBC{% else %}{{ option.price | money | strip_html }}{% endif %}{% endcapture -%}
+                  <option value="{{ option.id }}" data-price="{{ price | escape }}" data-available="{% if option.available and option.price > 0 %}true{% else %}false{% endif %}" data-image="{{ option.featured_image.position }}" {% if option.id == variant.id %}selected{% endif %}>{{ option.title | escape }} · {{ price }}{% if option.available == false %} · Sold out{% endif %}</option>
+                {%- endfor -%}
+              </select></label>
+              {%- assign titles = product.variants | map: 'title' -%}
+              {%- if titles contains 'Toast slice' %}<small>Sandwich slices are thinner. Toast slices are thicker.</small>{% endif -%}
+            {%- endif -%}
+            <p class="purchase-unavailable" data-unavailable {% if issue == '' %}hidden{% endif %}>This option is unavailable to order. Try another option. <a href="{{ routes.all_products_collection_url }}">Browse the shop</a></p>
+            <button type="submit" class="pill" data-add-selection data-name="{{ product.title | escape }}" {% if issue != '' %}hidden{% endif %}>Add to cart</button>
+            {%- render 'add-feedback' -%}
+          {%- endform -%}
+        {%- else -%}
+          <p class="purchase-unavailable">{{ issue }} <a href="{{ routes.all_products_collection_url }}">Browse the shop</a></p>
+        {%- endif -%}
+        {%- if section.settings.award_product != blank and product.title == section.settings.award_product -%}
+          <p class="product-award"><a href="{{ section.settings.award_link }}" target="_blank" rel="noopener">{{ section.settings.award_title | escape }}</a><span>{{ section.settings.award_text | escape }}</span></p>
+        {%- endif -%}
+        {{ product.description }}
+        {%- if product.metafields.custom.ingredients != blank -%}
+          <p class="ing">{{ product.metafields.custom.ingredients.value | escape | newline_to_br }}</p>
+        {%- endif -%}
+        {%- if product.metafields.custom.notes != blank -%}
+          <p>{{ product.metafields.custom.notes.value | escape | newline_to_br }}</p>
+        {%- endif -%}
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} Up to three suggestions: the same product type first, then anything available. {%- endcomment -%}
+  <section class="related">
+    <h2>You might like</h2>
+    <div class="grid" id="related">
+      {%- assign shown = 0 -%}
+      {%- for pass in (1..2) -%}
+        {%- for other in collections.all.products -%}
+          {%- if shown == 3 %}{% break %}{% endif -%}
+          {%- if other.id == product.id or other.available == false or other.price == 0 %}{% continue %}{% endif -%}
+          {%- if pass == 1 and other.type != product.type %}{% continue %}{% endif -%}
+          {%- if pass == 2 and other.type == product.type %}{% continue %}{% endif -%}
+          {%- capture ended %}{% render 'season-ended', product: other %}{% endcapture -%}
+          {%- if ended == 'true' %}{% continue %}{% endif -%}
+          {%- render 'product-card', product: other -%}
+          {%- assign shown = shown | plus: 1 -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    </div>
+  </section>
+</div>
+
+<script type="application/ld+json">{{ product | structured_data }}</script>
+
+{% schema %}
+{
+  "name": "Product",
+  "settings": [
+    { "type": "header", "content": "Award badge" },
+    { "type": "text", "id": "award_product", "label": "Show on the product titled", "default": "Rēwena sourdough" },
+    { "type": "text", "id": "award_title", "label": "Award title", "default": "Best Artisan Bread 2025" },
+    { "type": "text", "id": "award_text", "label": "Award text", "default": "Head baker Rhys Harvey took first place with his rēwena at Baking New Zealand’s Artisan Bread Competition." },
+    { "type": "url", "id": "award_link", "label": "Award link" }
+  ]
+}
+{% endschema %}
