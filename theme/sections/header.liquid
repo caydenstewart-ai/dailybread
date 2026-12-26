@@ -1,0 +1,59 @@
+<header>
+  <a aria-label="{{ shop.name | escape }}" class="logo" href="{{ routes.root_url }}">
+    {%- if section.settings.logo != blank -%}
+      {{ section.settings.logo | image_url: width: 626 | image_tag: alt: shop.name, width: 313 }}
+    {%- else -%}
+      <img alt="{{ shop.name | escape }}" src="{{ 'wordmark.jpg' | asset_url }}" width="313" height="200">
+    {%- endif -%}
+  </a>
+  <nav id="nav" aria-label="Main">
+    {%- if section.settings.menu != blank and linklists[section.settings.menu].links.size > 0 -%}
+      {%- for link in linklists[section.settings.menu].links -%}
+        {%- if link.links.size > 0 -%}
+          <details class="shop-nav"><summary>{{ link.title | escape }}</summary><div>
+            {%- for child in link.links -%}
+              <a href="{{ child.url }}"{% if child.current %} aria-current="page" class="on"{% endif %}>{{ child.title | escape }}</a>
+            {%- endfor -%}
+          </div></details>
+        {%- else -%}
+          <a href="{{ link.url }}"{% if link.current %} aria-current="page" class="on"{% endif %}>{{ link.title | escape }}</a>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- else -%}
+      <details class="shop-nav"><summary>Shop</summary><div>
+        <a href="{{ routes.all_products_collection_url }}">Shop all</a>
+        <a href="{{ routes.collections_url }}/bread">Bread</a>
+        <a href="{{ routes.collections_url }}/sourdough">Sourdough</a>
+        <a href="{{ routes.collections_url }}/pastry">Pastry</a>
+        <a href="{{ routes.collections_url }}/boxes-and-gifts">Boxes &amp; gifts</a>
+      </div></details>
+      <a href="/pages/menu">In-store menus</a>
+      <a href="/pages/catering">Catering</a>
+      <a href="/pages/wholesale">Wholesale</a>
+      <a href="/pages/locations">Locations</a>
+      <a href="/pages/holiday-hours">Holiday hours</a>
+      <a href="/pages/about">About</a>
+    {%- endif -%}
+  </nav>
+  <div class="hr">
+    <div id="lookup" role="search" aria-label="Product search">
+      <button type="button" id="lookup-toggle" aria-label="Search products" aria-expanded="false" aria-controls="lookup-panel">Search</button>
+      <form id="lookup-panel" action="{{ routes.search_url }}" method="get">
+        <input type="hidden" name="type" value="product">
+        <input aria-label="Search products" id="q" name="q" autocomplete="off" placeholder="Search products" type="search">
+      </form>
+    </div>
+    <a class="cartbtn" href="{{ routes.cart_url }}">Cart (<span id="n">{{ cart.item_count }}</span>)</a>
+  </div>
+  <button type="button" id="site-menu" class="menu-toggle" aria-expanded="false" aria-controls="nav">Menu</button>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Blank uses the Daily Bread wordmark." },
+    { "type": "link_list", "id": "menu", "label": "Menu", "info": "Blank uses the built-in links. A link with sub-links becomes a dropdown." }
+  ]
+}
+{% endschema %}

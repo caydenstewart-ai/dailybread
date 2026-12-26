@@ -20,6 +20,8 @@ pnpm format           # only before committing; do not reformat unrelated files
 
 ## Architecture
 
+The hand-written Shopify theme lives in `theme/` (see `theme/README.md`). `theme/assets/bakery.css` is a copy of `dist/bakery.css`; put theme-only rules in `theme.css`.
+
 | Concern | Location | Notes |
 | --- | --- | --- |
 | Authored HTML | `templates/` | `dist/*.html` and `dist/_headers` are generated. Never edit them by hand |

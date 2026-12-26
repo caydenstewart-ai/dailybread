@@ -1,0 +1,70 @@
+<footer class="site-footer">
+  <div class="footer-brand">
+    <strong>{{ section.settings.brand_name | escape }}</strong>
+    <p>{{ section.settings.tagline | escape }}</p>
+    <a href="mailto:{{ settings.email_general }}">{{ settings.email_general }}</a>
+    <div class="footer-social">
+      {%- if settings.instagram_url != blank -%}<a href="{{ settings.instagram_url }}" rel="noopener" target="_blank">Instagram</a>{%- endif -%}
+      {%- if settings.facebook_url != blank -%}<a href="{{ settings.facebook_url }}" rel="noopener" target="_blank">Facebook</a>{%- endif -%}
+    </div>
+  </div>
+  <div class="footer-links">
+    <strong>Explore</strong>
+    {%- if section.settings.menu != blank and linklists[section.settings.menu].links.size > 0 -%}
+      {%- for link in linklists[section.settings.menu].links -%}
+        <a href="{{ link.url }}">{{ link.title | escape }}</a>
+      {%- endfor -%}
+    {%- else -%}
+      <a href="{{ routes.all_products_collection_url }}">Shop online</a>
+      <a href="/pages/menu">In-store menus</a>
+      <a href="/pages/catering">Catering</a>
+      <a href="/pages/wholesale">Wholesale</a>
+      <a href="/pages/delivery">Delivery &amp; pick-up</a>
+      <a href="/pages/holiday-hours">Holiday hours</a>
+      <a href="/pages/faq">FAQ</a>
+      <a href="/pages/careers">Careers</a>
+    {%- endif -%}
+  </div>
+  <div class="footer-store-list">
+    <strong>{{ section.settings.locations_heading | escape }}</strong>
+    <div id="footer-locations">
+      {%- for block in section.blocks -%}
+        {%- assign destination = block.settings.address | append: ', New Zealand' | url_encode -%}
+        <a href="https://www.google.com/maps/dir/?api=1&amp;destination={{ destination }}" target="_blank" rel="noopener" {{ block.shopify_attributes }}><strong>{{ block.settings.name | escape }}</strong><span>{{ block.settings.address | escape }}</span><span>{{ block.settings.hours | escape }}</span></a>
+      {%- endfor -%}
+    </div>
+    <a class="footer-all-locations" href="/pages/locations">View all {{ section.blocks.size }} locations</a>
+  </div>
+  <div class="footer-legal">
+    {%- if settings.terms_url != blank -%}<a href="{{ settings.terms_url }}">Terms of service</a>{%- endif -%}
+    {%- if settings.refunds_url != blank -%}<a href="{{ settings.refunds_url }}">Refund policy</a>{%- endif -%}
+    <span>© {{ 'now' | date: '%Y' }} {{ section.settings.copyright_name | escape }}</span>
+  </div>
+  {%- if shop.customer_accounts_enabled -%}
+    <a href="{{ routes.account_url }}">Sign in</a>
+  {%- endif -%}
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    { "type": "text", "id": "brand_name", "label": "Brand name", "default": "DAILY BREAD" },
+    { "type": "text", "id": "tagline", "label": "Tagline", "default": "A bakery, a deli." },
+    { "type": "link_list", "id": "menu", "label": "Explore menu", "info": "Blank uses the built-in links." },
+    { "type": "text", "id": "locations_heading", "label": "Locations heading", "default": "Our Auckland bakeries" },
+    { "type": "text", "id": "copyright_name", "label": "Copyright name", "default": "Daily Bread" }
+  ],
+  "blocks": [
+    {
+      "type": "location",
+      "name": "Location",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Name" },
+        { "type": "text", "id": "address", "label": "Address" },
+        { "type": "text", "id": "hours", "label": "Usual hours" }
+      ]
+    }
+  ]
+}
+{% endschema %}

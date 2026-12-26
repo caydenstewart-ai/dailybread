@@ -1,0 +1,86 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Daily Bread",
+    "theme_version": "1.0.0",
+    "theme_author": "Daily Bread",
+    "theme_documentation_url": "https://dailybread.co.nz",
+    "theme_support_email": "hello@dailybread.co.nz"
+  },
+  {
+    "name": "Contact emails",
+    "settings": [
+      {
+        "type": "text",
+        "id": "email_general",
+        "label": "General",
+        "default": "hello@dailybread.co.nz"
+      },
+      {
+        "type": "text",
+        "id": "email_orders",
+        "label": "Orders",
+        "default": "orders@dailybread.co.nz"
+      },
+      {
+        "type": "text",
+        "id": "email_wholesale",
+        "label": "Wholesale",
+        "default": "oscar@dailybread.co.nz"
+      },
+      {
+        "type": "text",
+        "id": "email_careers",
+        "label": "Careers",
+        "default": "APPLY@DAILYBREAD.CO.NZ"
+      }
+    ]
+  },
+  {
+    "name": "Delivery",
+    "settings": [
+      {
+        "type": "number",
+        "id": "delivery_free_above",
+        "label": "Free local delivery over ($)",
+        "default": 120
+      },
+      {
+        "type": "number",
+        "id": "nationwide_free_above",
+        "label": "Free nationwide shipping over ($)",
+        "default": 150,
+        "info": "These change the wording only. Set the actual rates in Settings > Shipping and delivery."
+      }
+    ]
+  },
+  {
+    "name": "Links",
+    "settings": [
+      {
+        "type": "text",
+        "id": "instagram_url",
+        "label": "Instagram",
+        "default": "https://www.instagram.com/dailybreadnz/"
+      },
+      {
+        "type": "text",
+        "id": "facebook_url",
+        "label": "Facebook",
+        "default": "https://www.facebook.com/dailybreadnz/"
+      },
+      {
+        "type": "text",
+        "id": "terms_url",
+        "label": "Terms of service",
+        "default": "https://dailybread.co.nz/policies/terms-of-service"
+      },
+      {
+        "type": "text",
+        "id": "refunds_url",
+        "label": "Refund policy",
+        "default": "https://dailybread.co.nz/policies/refund-policy"
+      }
+    ]
+  }
+]

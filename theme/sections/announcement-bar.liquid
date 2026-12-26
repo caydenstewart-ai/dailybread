@@ -1,0 +1,31 @@
+{%- liquid
+  assign local = settings.delivery_free_above | prepend: '$'
+  assign nationwide = settings.nationwide_free_above | prepend: '$'
+  assign message = section.settings.message | replace: '[local]', local | replace: '[nationwide]', nationwide
+-%}
+<div class="bar">
+  {%- if message != blank -%}
+    <a class="plain-link" href="{{ section.settings.message_link | default: '/pages/delivery' }}">{{ message | escape }}</a>
+  {%- endif -%}
+  {%- if section.settings.holiday_label != blank -%}
+    <a class="holiday-banner-link" href="{{ section.settings.holiday_link | default: '/pages/holiday-hours' }}">{{ section.settings.holiday_label | escape }}</a>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "settings": [
+    {
+      "type": "text",
+      "id": "message",
+      "label": "Message",
+      "default": "Free local delivery over [local]* · Free nationwide over [nationwide]",
+      "info": "[local] and [nationwide] are replaced with the amounts in Theme settings > Delivery."
+    },
+    { "type": "url", "id": "message_link", "label": "Message link", "info": "Blank means /pages/delivery" },
+    { "type": "text", "id": "holiday_label", "label": "Holiday link text", "default": "Holiday hours", "info": "Clear to hide." },
+    { "type": "url", "id": "holiday_link", "label": "Holiday link", "info": "Blank means /pages/holiday-hours" }
+  ]
+}
+{% endschema %}

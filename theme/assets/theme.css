@@ -1,0 +1,18 @@
+/* Theme-only rules. bakery.css stays an exact copy of the static site's stylesheet. */
+
+/* Shopify wraps each section in a <div>. Removing that box lets the header stay sticky. */
+.shopify-section-group-header-group {
+  display: contents;
+}
+
+/* The cart button is now a real link to /cart, so undo the default link underline. */
+header a.cartbtn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Match the built-in padding of the button this link replaced. :where() lets bakery.css win. */
+:where(header a.cartbtn) {
+  padding: 1px 6px;
+}

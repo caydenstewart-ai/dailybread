@@ -1,0 +1,10 @@
+<div class="view on">
+  <section>
+    <h1 class="view-title">{{ page.title | escape }}</h1>
+    {{ page.content }}
+  </section>
+</div>
+
+{% schema %}
+{ "name": "Page" }
+{% endschema %}

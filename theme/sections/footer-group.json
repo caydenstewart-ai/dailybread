@@ -1,0 +1,106 @@
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "point-chevalier": {
+          "type": "location",
+          "settings": {
+            "name": "Point Chevalier",
+            "address": "1210 Great North Road, Point Chev, Auckland 1022",
+            "hours": "7am – 3pm"
+          }
+        },
+        "ponsonby": {
+          "type": "location",
+          "settings": {
+            "name": "Ponsonby",
+            "address": "108 Ponsonby Road, Grey Lynn, Auckland 1011",
+            "hours": "7am – 3pm"
+          }
+        },
+        "belmont": {
+          "type": "location",
+          "settings": {
+            "name": "Belmont",
+            "address": "43 Eversleigh Road, Auckland 0622",
+            "hours": "7am – 3pm"
+          }
+        },
+        "britomart": {
+          "type": "location",
+          "settings": {
+            "name": "Britomart",
+            "address": "13 Galway Street, Auckland 1010",
+            "hours": "7am – 4pm"
+          }
+        },
+        "new-lynn": {
+          "type": "location",
+          "settings": {
+            "name": "New Lynn",
+            "address": "34D Portage Road, New Lynn, Auckland 0600",
+            "hours": "7am – 3pm"
+          }
+        },
+        "federal-st": {
+          "type": "location",
+          "settings": {
+            "name": "Federal St",
+            "address": "33 Federal St, CBD, Auckland 1010",
+            "hours": "7am – 2:30pm, Mon–Fri"
+          }
+        },
+        "newmarket": {
+          "type": "location",
+          "settings": {
+            "name": "Newmarket",
+            "address": "8/10 Morrow St, Newmarket, Auckland 1023",
+            "hours": "7:30am – 3pm (8am – 3pm weekends)"
+          }
+        },
+        "botany": {
+          "type": "location",
+          "settings": {
+            "name": "Botany",
+            "address": "280 Botany Road, Golflands, Auckland 2013",
+            "hours": "7:30am – 3pm"
+          }
+        },
+        "stonefields": {
+          "type": "location",
+          "settings": {
+            "name": "Stonefields",
+            "address": "86 Lunn Ave, Mount Wellington, Auckland 1072",
+            "hours": "8:30am – 3pm"
+          }
+        },
+        "takapuna": {
+          "type": "location",
+          "settings": {
+            "name": "Takapuna",
+            "address": "11 Porana Road, Wairau Valley, Auckland 0627",
+            "hours": "8:30am – 3pm"
+          }
+        }
+      },
+      "block_order": [
+        "point-chevalier",
+        "ponsonby",
+        "belmont",
+        "britomart",
+        "new-lynn",
+        "federal-st",
+        "newmarket",
+        "botany",
+        "stonefields",
+        "takapuna"
+      ]
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

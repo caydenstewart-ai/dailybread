@@ -25,7 +25,7 @@ export default [
       "no-new-func": "error",
     },
   },
-  { files: ["dist/**/*.js"], languageOptions: { globals: webGlobals } },
+  { files: ["dist/**/*.js", "theme/**/*.js"], languageOptions: { globals: webGlobals } },
   {
     files: ["scripts/**/*.mjs", "tests/**/*.mjs"],
     languageOptions: {
