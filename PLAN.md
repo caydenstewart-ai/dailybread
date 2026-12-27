@@ -55,21 +55,25 @@ for how the theme and the Live product IDs setting work.
   - Steps are in `PICKUP-SETUP.md`. Not ticked: they need doing in admin, and a decision (below).
   - Found: "Daily Bread - New Lynn" is the only pickup shop checkout offers for Rēwena. Choosing Ponsonby in the cart still gives New Lynn at
     checkout, with no date shown and **Ship** also offered.
+  - Found: checkout can open on **Ship** even when the customer chose pickup in our cart.
 
 ## Needs Cayden
 - [ ] Set the store's time zone to Auckland and weights to metric. Steps: `PICKUP-SETUP.md`, step 1.
-- [ ] Correct New Lynn's address in Shopify admin: change 32d to **34D** Portage Road (Cayden confirmed 34D
-      on 2026-12-27; the website is already right). Steps: `PICKUP-SETUP.md`, step 1.
+- [x] Correct New Lynn's address in Shopify admin to 34D Portage Road
+  - 2026-12-27: done by Cayden. Checkout now shows 34D.
 - [ ] Set up the other bakeries using `PICKUP-SETUP.md`, starting with Ponsonby.
 - [ ] Say yes or no to trialling a way for the cart to pass the chosen bakery to checkout. Needs a second
       bakery set up first, or there is nothing to choose between.
-  - Researched 2026-12-27, nothing built or tested. Shopify documents a cart setting that prefills the
-    pickup shop at checkout (`cartBuyerIdentityUpdate`, `preferences.delivery.pickupHandle`). No app or
-    token looks necessary. It only prefills: the customer can still change it.
-  - Main doubt: whether our theme's cart ID works with that API. Shopify staff have given opposite answers.
-    So try that first in the browser on the dev store, before writing any code.
-  - If it works: about 60 lines in `shopify/snippets/db-shopify-data.liquid`, `dist/shop/shopify.js`,
-    `cart-model.js` and `shopify-checkout.js`. Checkout must still open if the call fails or is slow.
+  - Tried in the browser on the dev store, 2026-12-27. No code built, no order. It works without an app or
+    token: `cartBuyerIdentityUpdate` accepts the ID from `/cart.js`, and asking for pickup at New Lynn
+    changed checkout from **Ship** to **Pickup**. A made-up bakery ID did no harm: checkout still opened.
+  - The same API lists the pickup shops that stock a product (`storeAvailability`), so
+    `shopify/snippets/db-shopify-data.liquid` probably doesn't need changing.
+  - Catch: once checkout has been opened, later changes are ignored with no error. Saving the date and note
+    or changing a quantity didn't free it. Emptying the cart did. So a customer who goes back and picks
+    another bakery would still see the first one at checkout. The reply shows the old choice, so our cart
+    could spot this and warn them.
+  - Not tested: choosing between two bakeries (needs Ponsonby), and a bakery without stock.
 - [ ] `scripts/shopify-pickup-pilot.mjs` looks out of date: it checks for "Pickup bakery" and "Pickup date",
       but the site saves "Pickup location" and "Requested date". Update it or retire it?
 - [ ] Before any push: GitHub's `feat/shopify-simplification` has a commit this folder lacks (7a38ffa,

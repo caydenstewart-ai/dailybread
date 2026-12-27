@@ -8,7 +8,7 @@ store's checkout, then checked again against Shopify's help pages the same day. 
 - Checkout offers one pickup shop for Rēwena: **Daily Bread - New Lynn**, free, "Usually ready in 2-4 days".
 - The bakery and date chosen in our cart are saved for staff, but **Shopify checkout ignores them**.
   With Ponsonby chosen in the cart, checkout still offered only New Lynn, and showed no date.
-- Checkout also offers **Ship**, even when the customer chose pickup in the cart.
+- Checkout can open on **Ship**, even when the customer chose pickup in the cart.
 
 So don't sell pickup from other bakeries until each one is set up here.
 
@@ -40,8 +40,7 @@ Then New Lynn:
 
 1. In Shopify admin, click **Settings** (bottom left), then **Locations**.
 2. Click **Daily Bread - New Lynn**.
-3. The address says **32d Portage Road**, which is wrong. Next to **Address**, click the edit icon, change
-   it to **34D Portage Road**, then click **Save**.
+3. The address should say **34D Portage Road**. Done: checkout showed 34D on 2026-12-27.
 4. Go back to **Locations** and count the active ones. Basic, Grow and Advanced plans allow **10**,
    exactly the number of bakeries. If there is a spare one, such as "Shop location", rename it to a
    bakery rather than adding an eleventh.
@@ -112,7 +111,7 @@ limit Federal St to weekdays. Our cart checks all of these, but Shopify checkout
 | Option | What it does | Catch |
 | --- | --- | --- |
 | Staff check the order | Free. Bakery and date are saved with the order | Relies on people. The two bakeries can disagree |
-| Cart passes the bakery to checkout | Checkout would start on the chosen bakery | Needs a trial. The customer can still change it |
+| Cart passes the bakery to checkout | Checkout would start on the chosen bakery | First trial worked. The customer can still change it, and it sticks once checkout is opened |
 | Pickup date app | Enforces dates and cutoffs | Monthly cost, and may duplicate our date picker |
 | Custom checkout rule (a "Function") | Blocks orders that break our rules | A custom one needs the Shopify Plus plan. An App Store app that does it works on any plan |
 
