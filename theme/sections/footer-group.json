@@ -10,7 +10,13 @@
           "settings": {
             "name": "Point Chevalier",
             "address": "1210 Great North Road, Point Chev, Auckland 1022",
-            "hours": "7am – 3pm"
+            "opens": "07:00",
+            "closes": "15:00",
+            "weekend_opens": "",
+            "weekend_closes": "",
+            "weekdays_only": false,
+            "closes_public_holidays": false,
+            "annual_closures": ""
           }
         },
         "ponsonby": {
@@ -18,7 +24,13 @@
           "settings": {
             "name": "Ponsonby",
             "address": "108 Ponsonby Road, Grey Lynn, Auckland 1011",
-            "hours": "7am – 3pm"
+            "opens": "07:00",
+            "closes": "15:00",
+            "weekend_opens": "",
+            "weekend_closes": "",
+            "weekdays_only": false,
+            "closes_public_holidays": false,
+            "annual_closures": ""
           }
         },
         "belmont": {
@@ -26,7 +38,13 @@
           "settings": {
             "name": "Belmont",
             "address": "43 Eversleigh Road, Auckland 0622",
-            "hours": "7am – 3pm"
+            "opens": "07:00",
+            "closes": "15:00",
+            "weekend_opens": "",
+            "weekend_closes": "",
+            "weekdays_only": false,
+            "closes_public_holidays": false,
+            "annual_closures": ""
           }
         },
         "britomart": {
@@ -34,7 +52,13 @@
           "settings": {
             "name": "Britomart",
             "address": "13 Galway Street, Auckland 1010",
-            "hours": "7am – 4pm"
+            "opens": "07:00",
+            "closes": "16:00",
+            "weekend_opens": "",
+            "weekend_closes": "",
+            "weekdays_only": false,
+            "closes_public_holidays": false,
+            "annual_closures": ""
           }
         },
         "new-lynn": {
@@ -42,7 +66,13 @@
           "settings": {
             "name": "New Lynn",
             "address": "34D Portage Road, New Lynn, Auckland 0600",
-            "hours": "7am – 3pm"
+            "opens": "07:00",
+            "closes": "15:00",
+            "weekend_opens": "",
+            "weekend_closes": "",
+            "weekdays_only": false,
+            "closes_public_holidays": false,
+            "annual_closures": ""
           }
         },
         "federal-st": {
@@ -50,7 +80,13 @@
           "settings": {
             "name": "Federal St",
             "address": "33 Federal St, CBD, Auckland 1010",
-            "hours": "7am – 2:30pm, Mon–Fri"
+            "opens": "07:00",
+            "closes": "14:30",
+            "weekend_opens": "",
+            "weekend_closes": "",
+            "weekdays_only": true,
+            "closes_public_holidays": true,
+            "annual_closures": ""
           }
         },
         "newmarket": {
@@ -58,7 +94,13 @@
           "settings": {
             "name": "Newmarket",
             "address": "8/10 Morrow St, Newmarket, Auckland 1023",
-            "hours": "7:30am – 3pm (8am – 3pm weekends)"
+            "opens": "07:30",
+            "closes": "15:00",
+            "weekend_opens": "08:00",
+            "weekend_closes": "15:00",
+            "weekdays_only": false,
+            "closes_public_holidays": false,
+            "annual_closures": "04-25"
           }
         },
         "botany": {
@@ -66,7 +108,13 @@
           "settings": {
             "name": "Botany",
             "address": "280 Botany Road, Golflands, Auckland 2013",
-            "hours": "7:30am – 3pm"
+            "opens": "07:30",
+            "closes": "15:00",
+            "weekend_opens": "",
+            "weekend_closes": "",
+            "weekdays_only": false,
+            "closes_public_holidays": false,
+            "annual_closures": ""
           }
         },
         "stonefields": {
@@ -74,7 +122,13 @@
           "settings": {
             "name": "Stonefields",
             "address": "86 Lunn Ave, Mount Wellington, Auckland 1072",
-            "hours": "8:30am – 3pm"
+            "opens": "08:30",
+            "closes": "15:00",
+            "weekend_opens": "",
+            "weekend_closes": "",
+            "weekdays_only": false,
+            "closes_public_holidays": false,
+            "annual_closures": ""
           }
         },
         "takapuna": {
@@ -82,7 +136,13 @@
           "settings": {
             "name": "Takapuna",
             "address": "11 Porana Road, Wairau Valley, Auckland 0627",
-            "hours": "8:30am – 3pm"
+            "opens": "08:30",
+            "closes": "15:00",
+            "weekend_opens": "",
+            "weekend_closes": "",
+            "weekdays_only": false,
+            "closes_public_holidays": false,
+            "annual_closures": "04-25"
           }
         }
       },
@@ -98,9 +158,143 @@
         "stonefields",
         "takapuna"
       ]
+    },
+    "rules": {
+      "type": "fulfilment-rules",
+      "blocks": {
+        "closure-1": {
+          "type": "closure",
+          "settings": {
+            "dates": "2026-12-24, 2026-12-28, 2026-12-31, 2027-01-04",
+            "bakeries": "Point Chevalier, Ponsonby, Belmont, Britomart, New Lynn, Newmarket, Botany, Stonefields, Takapuna",
+            "walk_in": "unconfirmed",
+            "pickup": "unconfirmed",
+            "opens": "",
+            "closes": "",
+            "note": ""
+          }
+        },
+        "closure-2": {
+          "type": "closure",
+          "settings": {
+            "dates": "2026-12-25, 2026-12-26, 2027-01-01, 2027-01-02",
+            "bakeries": "Point Chevalier, Ponsonby, Belmont, Britomart, Newmarket",
+            "walk_in": "closed",
+            "pickup": "unavailable",
+            "opens": "",
+            "closes": "",
+            "note": ""
+          }
+        },
+        "closure-3": {
+          "type": "closure",
+          "settings": {
+            "dates": "2026-12-25, 2026-12-26, 2027-01-01, 2027-01-02",
+            "bakeries": "New Lynn",
+            "walk_in": "unconfirmed",
+            "pickup": "unconfirmed",
+            "opens": "",
+            "closes": "",
+            "note": ""
+          }
+        },
+        "closure-4": {
+          "type": "closure",
+          "settings": {
+            "dates": "2026-12-25, 2027-01-01",
+            "bakeries": "Botany, Stonefields, Takapuna",
+            "walk_in": "closed",
+            "pickup": "unavailable",
+            "opens": "",
+            "closes": "",
+            "note": ""
+          }
+        },
+        "closure-5": {
+          "type": "closure",
+          "settings": {
+            "dates": "2026-12-26, 2027-01-02",
+            "bakeries": "Botany, Stonefields, Takapuna",
+            "walk_in": "open",
+            "pickup": "unconfirmed",
+            "opens": "",
+            "closes": "",
+            "note": "Limited selection"
+          }
+        },
+        "closure-6": {
+          "type": "closure",
+          "settings": {
+            "dates": "2026-12-18 to 2027-01-10",
+            "bakeries": "Federal St",
+            "walk_in": "closed",
+            "pickup": "unavailable",
+            "opens": "",
+            "closes": "",
+            "note": ""
+          }
+        },
+        "closure-7": {
+          "type": "closure",
+          "settings": {
+            "dates": "2027-01-11",
+            "bakeries": "Federal St",
+            "walk_in": "regular",
+            "pickup": "available",
+            "opens": "",
+            "closes": "",
+            "note": "Reopens"
+          }
+        },
+        "zone-neighbouring": {
+          "type": "zone",
+          "settings": {
+            "name": "Neighbouring",
+            "fee": 7,
+            "postcodes": "1011 1021 1022 1024 1025 1026 0622"
+          }
+        },
+        "zone-central": {
+          "type": "zone",
+          "settings": {
+            "name": "Central",
+            "fee": 12,
+            "postcodes": "1010 1023 1042 1041 1050 1052 1071 1051 1060 1061 1072 0600 0602 0610 0612 0620 0629 0626 0627 0624"
+          }
+        },
+        "zone-west": {
+          "type": "zone",
+          "settings": {
+            "name": "West",
+            "fee": 17,
+            "postcodes": "0604 0616 0618 0814"
+          }
+        },
+        "deadline-1": {
+          "type": "deadline",
+          "settings": {
+            "date": "2026-12-24",
+            "order_by": "2026-12-21 12:00"
+          }
+        }
+      },
+      "block_order": [
+        "closure-1",
+        "closure-2",
+        "closure-3",
+        "closure-4",
+        "closure-5",
+        "closure-6",
+        "closure-7",
+        "zone-neighbouring",
+        "zone-central",
+        "zone-west",
+        "deadline-1"
+      ]
     }
   },
   "order": [
-    "footer"
+    "footer",
+    "rules"
   ]
 }

@@ -12,7 +12,7 @@ export const routes = {
   all_products_collection_url: "/collections/all",
 };
 
-export async function renderSection(type, globals, settings = {}) {
+export async function renderSection(type, globals, settings = {}, blocks = []) {
   const source = readFileSync(`theme/sections/${type}.liquid`, "utf8");
   const schema = JSON.parse(source.match(/{% schema %}([\s\S]*?){% endschema %}/)[1]);
   const defaults = Object.fromEntries((schema.settings ?? []).map((s) => [s.id, s.default]));
@@ -43,7 +43,9 @@ export async function renderSection(type, globals, settings = {}) {
     },
   });
   const body = source.replace(/{% schema %}[\s\S]*?{% endschema %}/, "");
-  return engine.parseAndRender(body, { section: { settings: { ...defaults, ...settings } } });
+  return engine.parseAndRender(body, {
+    section: { id: "main", settings: { ...defaults, ...settings }, blocks },
+  });
 }
 
 export function fakeProduct(overrides = {}) {
@@ -74,4 +76,25 @@ export function fakeProduct(overrides = {}) {
     has_only_default_variant: variants.length === 1 && variants[0].title === "Default Title",
     selected_or_first_available_variant: variants.find((v) => v.available) ?? variants[0],
   };
+}
+
+// Settings defaults and section blocks as a new install of the theme would have them.
+const json = (file) => JSON.parse(readFileSync("theme/" + file, "utf8"));
+
+export const themeSettings = () =>
+  Object.fromEntries(
+    json("config/settings_schema.json")
+      .flatMap((group) => group.settings ?? [])
+      .map((setting) => [setting.id, setting.default]),
+  );
+
+export function groupBlocks(group, section) {
+  const { blocks, block_order: order } = json(`sections/${group}.json`).sections[section];
+  return order.map((id) => ({ ...blocks[id], shopify_attributes: "" }));
+}
+
+export function importMap() {
+  const layout = readFileSync("theme/layout/theme.liquid", "utf8");
+  const script = /<script type="importmap">[\s\S]*?<\/script>/.exec(layout)[0];
+  return script.replace(/\{\{ '([^']+)' \| asset_url \| json \}\}/g, '"/assets/$1"');
 }

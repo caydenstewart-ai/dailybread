@@ -1,0 +1,115 @@
+<script type="module" src="{{ 'cart.js' | asset_url }}"></script>
+<div class="view on" id="v-cart">
+  <section class="cart-sheet" data-section-id="{{ section.id }}">
+    <div class="sheet-head"><h1>Your cart</h1><span {% if cart.item_count == 0 %}hidden{% endif %}>Quantity</span><span {% if cart.item_count == 0 %}hidden{% endif %}>Total</span></div>
+    <p id="cart-quantity-message" class="quantity-feedback" role="status"></p>
+    <div id="items">
+      {%- for item in cart.items -%}
+        <div class="ci" data-cart-line="{{ item.key }}">
+          <div class="cart-photo">
+            {%- if item.image -%}
+              <img src="{{ item.image | image_url: width: 200 }}" alt="" width="{{ item.image.width }}" height="{{ item.image.height }}" loading="lazy">
+            {%- else -%}
+              <span class="photo-fallback photo-fallback-small" aria-hidden="true"></span>
+            {%- endif -%}
+          </div>
+          <div class="cart-product">
+            <strong>{{ item.product.title | escape }}</strong>
+            {%- unless item.product.has_only_default_variant -%}
+              <small><span>{{ item.variant.title | escape }}</span>
+                {%- if item.product.variants.size > 1 %} <button class="variant-edit" type="button" data-action="variant" aria-label="Edit option for {{ item.product.title | escape }}">Edit</button>{% endif -%}
+              </small>
+              <div class="cart-variant-form" hidden>
+                <select aria-label="Option for {{ item.product.title | escape }}">
+                  {%- for variant in item.product.variants -%}
+                    <option value="{{ variant.id }}" {% if variant.id == item.variant_id %}selected{% endif %} {% unless variant.available %}disabled{% endunless %}>{{ variant.title | escape }} · {{ variant.price | money | strip_html }}{% unless variant.available %} · Sold out{% endunless %}</option>
+                  {%- endfor -%}
+                </select>
+                <button type="button" data-action="save">Save</button>
+                <button type="button" data-action="cancel">Cancel</button>
+              </div>
+            {%- endunless -%}
+            <button type="button" data-action="remove" class="remove-item" aria-label="Remove {{ item.product.title | escape }} from cart" title="Remove from cart"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7"/></svg></button>
+          </div>
+          <div class="sheet-qty">
+            <button type="button" {% if item.quantity == 1 %}disabled{% endif %} aria-label="Decrease quantity of {{ item.product.title | escape }}" data-action="decrease">−</button>
+            <span>{{ item.quantity }}</span>
+            <button type="button" aria-label="Increase quantity of {{ item.product.title | escape }}" data-action="increase">+</button>
+          </div>
+          <strong class="line-price">{{ item.final_line_price | money }}</strong>
+        </div>
+      {%- else -%}
+        <div class="cart-empty recovery-state">
+          <h2>Your cart is empty.</h2>
+          <p>Find sourdough, pastries and more in the shop.</p>
+          <a class="btn" href="{{ routes.all_products_collection_url }}">Browse the shop</a>
+        </div>
+      {%- endfor -%}
+    </div>
+    <script type="application/json" id="cart-data">
+      [
+        {%- for item in cart.items -%}
+          {%- capture ended %}{% render 'season-ended', product: item.product %}{% endcapture -%}
+          {"key": {{ item.key | json }}, "variantId": {{ item.variant_id }}, "quantity": {{ item.quantity }}, "price": {{ item.final_price }}, "name": {{ item.product.title | json }}, "giftCard": {{ item.gift_card | json }}, "ended": {% if ended == 'true' %}true{% else %}false{% endif %}, "pickupDates": {{ item.product.metafields.custom.pickup_dates.value | json }}}
+          {%- unless forloop.last %},{% endunless -%}
+        {%- endfor -%}
+      ]
+    </script>
+
+    <noscript><p class="pickup-message">Turn on JavaScript to choose pickup or delivery and check out.</p></noscript>
+
+    <div id="cart-options" {% if cart.item_count == 0 %}hidden{% endif %}>
+      {%- assign chosen = cart.attributes['Fulfilment'] -%}
+      <fieldset class="methods">
+        <legend>Delivery method</legend>
+        <label><input type="radio" name="method" value="pickup" {% if chosen != 'Local delivery' and chosen != 'Nationwide shipping' %}checked{% endif %}>Store pickup</label>
+        <label><input type="radio" name="method" value="local" {% if chosen == 'Local delivery' %}checked{% endif %}>Local delivery</label>
+        <label><input type="radio" name="method" value="shipping" {% if chosen == 'Nationwide shipping' %}checked{% endif %}>Nationwide shipping</label>
+      </fieldset>
+      <div id="cart-pickup-restriction" class="pickup-message" hidden>
+        <p id="cart-pickup-explanation"></p>
+        <button type="button" id="remove-pickup-only" class="edit-pickup">Remove pickup-only items</button>
+      </div>
+      <div data-method="local" hidden>
+        <form id="postcode-form">
+          <label>Delivery postcode
+            <input type="text" required pattern="[0-9]{4}" inputmode="numeric" aria-describedby="postcode-result" placeholder="Enter your postcode" value="{{ cart.attributes['Delivery postcode'] | escape }}">
+          </label>
+          <button type="submit">Check</button>
+        </form>
+        <small id="postcode-result" role="status"></small>
+        <button type="button" id="postcode-pickup" hidden>Choose pickup</button>
+      </div>
+      <div data-method="pickup">
+        <div class="pickup-fields">
+          <label>Pickup bakery<select id="bakery"><option value="">Choose a bakery</option></select></label>
+          <label>Pickup date<select id="pickup-day" disabled><option value="">Choose a bakery first</option></select></label>
+        </div>
+        <small>{{ section.settings.pickup_note | escape }} <a href="/pages/holiday-hours">Check holiday availability</a>.</small>
+      </div>
+      <div data-method="shipping" hidden>Shipping is calculated at checkout.</div>
+      <div class="sheet-foot">
+        <details class="cart-notes">
+          <summary><span id="notes-label">Order notes</span> (optional)</summary>
+          {%- assign note = cart.note | split: '— Daily Bread fulfilment request' | first | strip -%}
+          <textarea rows="2" aria-labelledby="notes-label" placeholder="Add delivery instructions">{{ note | escape }}</textarea>
+        </details>
+        <div>
+          <div class="sheet-sub"><strong id="subtotal-label">Subtotal</strong><strong id="tot">{{ cart.total_price | money }}</strong></div>
+          <small id="tax-note">Tax included. Checkout recalculates delivery eligibility and price using your final address, and confirms the fulfilment options and charges.</small>
+          <p id="checkout-error" class="review-error" role="alert" hidden></p>
+          <button type="button" id="checkout" class="pill" hidden>Checkout</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "Cart",
+  "settings": [
+    { "type": "text", "id": "pickup_note", "label": "Pickup note", "default": "Place pickup orders before noon, three days ahead (Auckland time)." }
+  ]
+}
+{% endschema %}

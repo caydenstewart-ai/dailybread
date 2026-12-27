@@ -1,5 +1,5 @@
 const webGlobals = Object.fromEntries(
-  "document window location history innerWidth Option FormData fetch matchMedia IntersectionObserver scrollTo localStorage"
+  "document window location history innerWidth Option FormData fetch DOMParser matchMedia IntersectionObserver scrollTo localStorage"
     .split(" ")
     .map((name) => [name, "readonly"]),
 );

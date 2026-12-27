@@ -30,7 +30,12 @@
     <div id="footer-locations">
       {%- for block in section.blocks -%}
         {%- assign destination = block.settings.address | append: ', New Zealand' | url_encode -%}
-        <a href="https://www.google.com/maps/dir/?api=1&amp;destination={{ destination }}" target="_blank" rel="noopener" {{ block.shopify_attributes }}><strong>{{ block.settings.name | escape }}</strong><span>{{ block.settings.address | escape }}</span><span>{{ block.settings.hours | escape }}</span></a>
+        <a href="https://www.google.com/maps/dir/?api=1&amp;destination={{ destination }}" target="_blank" rel="noopener" {{ block.shopify_attributes }}><strong>{{ block.settings.name | escape }}</strong><span>{{ block.settings.address | escape }}</span><span>
+          {%- render 'clock-time', time: block.settings.opens %} – {% render 'clock-time', time: block.settings.closes -%}
+          {%- if block.settings.weekdays_only %}, Mon–Fri
+          {%- elsif block.settings.weekend_opens != blank %} ({% render 'clock-time', time: block.settings.weekend_opens %} – {% render 'clock-time', time: block.settings.weekend_closes %} weekends)
+          {%- endif -%}
+        </span></a>
       {%- endfor -%}
     </div>
     <a class="footer-all-locations" href="/pages/locations">View all {{ section.blocks.size }} locations</a>
@@ -44,6 +49,14 @@
     <a href="{{ routes.account_url }}">Sign in</a>
   {%- endif -%}
 </footer>
+<script type="application/json" id="bakery-data">
+  [
+    {%- for block in section.blocks -%}
+      {"name": {{ block.settings.name | json }}, "address": {{ block.settings.address | json }}, "opens": {{ block.settings.opens | json }}, "closes": {{ block.settings.closes | json }}, "weekendOpens": {{ block.settings.weekend_opens | json }}, "weekendCloses": {{ block.settings.weekend_closes | json }}, "weekdaysOnly": {{ block.settings.weekdays_only | json }}, "closesOnPublicHolidays": {{ block.settings.closes_public_holidays | json }}, "annualClosures": {{ block.settings.annual_closures | json }}}
+      {%- unless forloop.last %},{% endunless -%}
+    {%- endfor -%}
+  ]
+</script>
 
 {% schema %}
 {
@@ -62,7 +75,13 @@
       "settings": [
         { "type": "text", "id": "name", "label": "Name" },
         { "type": "text", "id": "address", "label": "Address" },
-        { "type": "text", "id": "hours", "label": "Usual hours" }
+        { "type": "text", "id": "opens", "label": "Opens", "info": "24-hour time, such as 07:00" },
+        { "type": "text", "id": "closes", "label": "Closes" },
+        { "type": "text", "id": "weekend_opens", "label": "Weekend opens", "info": "Only if different" },
+        { "type": "text", "id": "weekend_closes", "label": "Weekend closes" },
+        { "type": "checkbox", "id": "weekdays_only", "label": "Weekdays only" },
+        { "type": "checkbox", "id": "closes_public_holidays", "label": "Closed on public holidays" },
+        { "type": "text", "id": "annual_closures", "label": "Closed every year on", "info": "Month and day, such as 04-25" }
       ]
     }
   ]

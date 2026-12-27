@@ -1,0 +1,18 @@
+{%- comment -%} "07:30" prints as 7:30am, "15:00" as 3pm. {%- endcomment -%}
+{%- liquid
+  assign hour = time | slice: 0, 2 | plus: 0
+  assign minutes = time | slice: 3, 2
+  assign twelve = hour | modulo: 12
+  if twelve == 0
+    assign twelve = 12
+  endif
+  echo twelve
+  if minutes != '00'
+    echo ':' | append: minutes
+  endif
+  if hour < 12
+    echo 'am'
+  else
+    echo 'pm'
+  endif
+-%}

@@ -11,6 +11,25 @@
     <link rel="canonical" href="{{ canonical_url }}">
     <link rel="icon" type="image/png" sizes="96x96" href="{{ 'favicon-96.png' | asset_url }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ 'apple-touch-icon.png' | asset_url }}">
+    {%- comment -%} The import map must come before any module script, including Shopify's. {%- endcomment -%}
+    <script type="importmap">
+      {
+        "imports": {
+          "theme-config": {{ 'theme-config.js' | asset_url | json }},
+          "bakery-calendar": {{ 'bakery-calendar.js' | asset_url | json }},
+          "public-holidays": {{ 'public-holidays.js' | asset_url | json }},
+          "delivery": {{ 'delivery.js' | asset_url | json }},
+          "order": {{ 'order.js' | asset_url | json }},
+          "pickup": {{ 'pickup.js' | asset_url | json }},
+          "ui": {{ 'ui.js' | asset_url | json }},
+          "cart-state": {{ 'cart-state.js' | asset_url | json }},
+          "cart-stubs": {{ 'cart-stubs.js' | asset_url | json }},
+          "cart-view": {{ 'cart-view.js' | asset_url | json }},
+          "cart-page": {{ 'cart-page.js' | asset_url | json }},
+          "fulfilment-note": {{ 'fulfilment-note.js' | asset_url | json }}
+        }
+      }
+    </script>
     {{ content_for_header }}
     {{ 'bakery.css' | asset_url | stylesheet_tag }}
     {{ 'theme.css' | asset_url | stylesheet_tag }}

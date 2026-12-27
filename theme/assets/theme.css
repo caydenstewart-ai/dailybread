@@ -21,3 +21,8 @@ header a.cartbtn {
 #pd .pim[hidden] {
   display: none;
 }
+
+/* The cart's option editor is printed with the line and shown by the Edit button. */
+.cart-variant-form[hidden] {
+  display: none;
+}

@@ -1,0 +1,258 @@
+<script type="application/json" id="fulfilment-rules">
+  {
+    "season": {{ section.settings.season | json }},
+    "source": {{ section.settings.source | json }},
+    "pickupLeadDays": {{ section.settings.pickup_lead_days | json }},
+    "pickupCutoff": {{ section.settings.pickup_cutoff | json }},
+    "pickupStart": {{ section.settings.pickup_start | json }},
+    "pickupBookingDays": {{ section.settings.pickup_booking_days | json }},
+    "confirmDays": {{ section.settings.confirm_days | json }},
+    "deliveryLeadDays": {{ section.settings.delivery_lead_days | json }},
+    "deliveryCutoff": {{ section.settings.delivery_cutoff | json }},
+    "deliveryBookingDays": {{ section.settings.delivery_booking_days | json }},
+    "deliveryClosedDays": {{ section.settings.delivery_closed_days | json }},
+    "minimum": {{ section.settings.delivery_minimum | json }},
+    "freeAbove": {{ settings.delivery_free_above | json }},
+    "giftCardsCount": {{ section.settings.gift_cards_count | json }},
+    {%- assign separator = '' %}
+    "closures": [
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'closure' -%}
+          {{ separator }}{"dates": {{ block.settings.dates | json }}, "bakeries": {{ block.settings.bakeries | json }}, "walkIn": {{ block.settings.walk_in | json }}, "pickup": {{ block.settings.pickup | json }}, "opens": {{ block.settings.opens | json }}, "closes": {{ block.settings.closes | json }}, "note": {{ block.settings.note | json }}}
+          {%- assign separator = ',' -%}
+        {%- endif -%}
+      {%- endfor -%}
+    ],
+    {%- assign separator = '' %}
+    "zones": [
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'zone' -%}
+          {{ separator }}{"name": {{ block.settings.name | json }}, "fee": {{ block.settings.fee | json }}, "postcodes": {{ block.settings.postcodes | json }}}
+          {%- assign separator = ',' -%}
+        {%- endif -%}
+      {%- endfor -%}
+    ],
+    {%- assign separator = '' %}
+    "deadlines": [
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'deadline' -%}
+          {{ separator }}{"date": {{ block.settings.date | json }}, "orderBy": {{ block.settings.order_by | json }}}
+          {%- assign separator = ',' -%}
+        {%- endif -%}
+      {%- endfor -%}
+    ]
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Pickup and delivery rules",
+  "settings": [
+    {
+      "type": "text",
+      "id": "season",
+      "label": "Holiday season name",
+      "default": "Christmas 2026 and New Year 2027"
+    },
+    {
+      "type": "text",
+      "id": "source",
+      "label": "Official holiday hours page (https)",
+      "default": "https://dailybread.co.nz/pages/christmas-hours"
+    },
+    {
+      "type": "header",
+      "content": "Store pickup"
+    },
+    {
+      "type": "number",
+      "id": "pickup_lead_days",
+      "label": "Days of notice",
+      "default": 3
+    },
+    {
+      "type": "text",
+      "id": "pickup_cutoff",
+      "label": "Order cutoff time",
+      "default": "12:00"
+    },
+    {
+      "type": "text",
+      "id": "pickup_start",
+      "label": "Earliest collection time",
+      "default": "08:00"
+    },
+    {
+      "type": "number",
+      "id": "pickup_booking_days",
+      "label": "Days bookable ahead",
+      "default": 28
+    },
+    {
+      "type": "textarea",
+      "id": "confirm_days",
+      "label": "Days needing a holiday entry before booking (month-day)",
+      "default": "12-24, 12-25, 12-26, 12-31, 01-01, 01-02"
+    },
+    {
+      "type": "header",
+      "content": "Local delivery and dispatch"
+    },
+    {
+      "type": "number",
+      "id": "delivery_lead_days",
+      "label": "Days of notice",
+      "default": 3
+    },
+    {
+      "type": "text",
+      "id": "delivery_cutoff",
+      "label": "Order cutoff time",
+      "default": "12:00"
+    },
+    {
+      "type": "number",
+      "id": "delivery_booking_days",
+      "label": "Days bookable ahead",
+      "default": 28
+    },
+    {
+      "type": "text",
+      "id": "delivery_closed_days",
+      "label": "No delivery or dispatch on (month-day)",
+      "default": "12-25, 12-26, 01-01, 01-02"
+    },
+    {
+      "type": "number",
+      "id": "delivery_minimum",
+      "label": "Local delivery minimum ($)",
+      "default": 25
+    },
+    {
+      "type": "checkbox",
+      "id": "gift_cards_count",
+      "label": "Gift cards count towards the minimum and free delivery",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "closure",
+      "name": "Holiday closure or change",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "dates",
+          "label": "Dates",
+          "info": "2026-12-25, 2026-12-26 or a range: 2026-12-18 to 2027-01-10"
+        },
+        {
+          "type": "textarea",
+          "id": "bakeries",
+          "label": "Bakeries",
+          "info": "Names exactly as in the footer, separated by commas"
+        },
+        {
+          "type": "select",
+          "id": "walk_in",
+          "label": "Walk-in",
+          "options": [
+            {
+              "value": "closed",
+              "label": "Closed"
+            },
+            {
+              "value": "unconfirmed",
+              "label": "Unconfirmed"
+            },
+            {
+              "value": "open",
+              "label": "Open"
+            },
+            {
+              "value": "regular",
+              "label": "Regular"
+            }
+          ],
+          "default": "closed"
+        },
+        {
+          "type": "select",
+          "id": "pickup",
+          "label": "Online pickup",
+          "options": [
+            {
+              "value": "unavailable",
+              "label": "Unavailable"
+            },
+            {
+              "value": "unconfirmed",
+              "label": "Unconfirmed"
+            },
+            {
+              "value": "available",
+              "label": "Available"
+            }
+          ],
+          "default": "unavailable"
+        },
+        {
+          "type": "text",
+          "id": "opens",
+          "label": "Special opening time",
+          "info": "Only with Walk-in: Open"
+        },
+        {
+          "type": "text",
+          "id": "closes",
+          "label": "Special closing time"
+        },
+        {
+          "type": "text",
+          "id": "note",
+          "label": "Note"
+        }
+      ]
+    },
+    {
+      "type": "zone",
+      "name": "Delivery zone",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name"
+        },
+        {
+          "type": "number",
+          "id": "fee",
+          "label": "Fee ($)"
+        },
+        {
+          "type": "textarea",
+          "id": "postcodes",
+          "label": "Postcodes"
+        }
+      ]
+    },
+    {
+      "type": "deadline",
+      "name": "Early order deadline",
+      "settings": [
+        {
+          "type": "text",
+          "id": "date",
+          "label": "Pickup date",
+          "info": "2026-12-24"
+        },
+        {
+          "type": "text",
+          "id": "order_by",
+          "label": "Order before",
+          "info": "2026-12-21 12:00"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
