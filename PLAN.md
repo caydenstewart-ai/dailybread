@@ -52,9 +52,10 @@ for how the theme and the Live product IDs setting work.
     customer chose. Staff must go by **Requested date**.
   - Problem: the store clock isn't on Auckland time. An order placed at about 2:51 pm on 27 December shows
     as 8:51 pm on 26 December, which fits US Eastern time. Weights also show in pounds.
-- [ ] Decide how pickup works in Shopify checkout (pickup locations, shipping profiles). Tell me exactly what to set up in admin
+- [x] Decide how pickup works in Shopify checkout (pickup locations, shipping profiles). Tell me exactly what to set up in admin
   - Decided: Shopify's own store pickup, one location per bakery, with our cart passing on the choice.
-    Steps are in `PICKUP-SETUP.md`. Not ticked: Federal St still needs turning on (below).
+    Steps are in `PICKUP-SETUP.md`. All ten bakeries were set up and tested on 2026-12-27.
+  - Enforcing dates and cutoffs at checkout is a separate decision, in Phase 3.
   - Found before Ponsonby was set up: "Daily Bread - New Lynn" was the only pickup shop at checkout. Choosing Ponsonby in the cart gave New Lynn at
     checkout, with no date shown and **Ship** also offered.
   - Found: checkout can open on **Ship** even when the customer chose pickup in our cart.
@@ -64,21 +65,22 @@ for how the theme and the Live product IDs setting work.
 - [x] Correct New Lynn's address in Shopify admin to 34D Portage Road
   - 2026-12-27: done by Cayden. Checkout now shows 34D.
 - [x] Set up the other bakeries using `PICKUP-SETUP.md`
-  - 2026-12-27: pickup is on for nine. Checkout lists them all for Rēwena, with "2-4 days".
-- [ ] Turn on pickup for **Federal St** in Shopify admin (Cayden's decision, 2026-12-27). Steps:
-      `PICKUP-SETUP.md`, step 5. Until then, choosing it in our cart opens checkout on another shop.
+  - 2026-12-27: pickup is on for all ten. Checkout lists them for Rēwena, with "2-4 days".
+- [x] Turn on pickup for **Federal St** in Shopify admin
+  - 2026-12-27: done by Cayden. With 11 January chosen in the cart, checkout opened on Federal St, $13.00.
   - Our cart only offers Federal St dates from 11 January, when it reopens, and weekdays only. Shopify
     checkout can't enforce either.
 - [x] Pass the chosen bakery to checkout (Cayden said yes, 2026-12-27)
   - Built in `dist/checkout/shopify.js` (`setCheckoutDelivery`) and `shopify-checkout.js`. Independent review
     done; `pnpm check` passes (174 tests, axe). How it works: `shopify/README.md`.
   - Tested on the unpublished theme "Daily Bread bakery checkout 2026-12-27" (#191114149997) with the real
-    Checkout button. Each of the nine bakeries opened on itself: Ponsonby at 375 px, the rest at 1280 px.
+    Checkout button. Each of the ten bakeries opened on itself: Ponsonby at 375 px, the rest at desktop width.
     Nationwide shipping opened on **Ship**.
   - Shopify ignores a change of bakery once checkout has been opened. At 375 px the cart showed the warning
     on screen, and the next press opened checkout, still on the first bakery as the warning says.
   - Not tested on Shopify: local delivery, a bakery without stock, a real phone or Safari, or a completed
-    order from this theme.
+    order from this theme. The theme was built before `dist/` was regrouped into folders; a build from the
+    new layout has the same code lines, but has not been uploaded.
 - [ ] `scripts/shopify-pickup-pilot.mjs` looks out of date: it checks for "Pickup bakery" and "Pickup date",
       but the site saves "Pickup location" and "Requested date". Update it or retire it?
 - [ ] Before any push: GitHub's `feat/shopify-simplification` has a commit this folder lacks (7a38ffa,

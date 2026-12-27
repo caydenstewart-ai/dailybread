@@ -5,9 +5,9 @@ store's checkout, then checked again against Shopify's help pages the same day. 
 
 ## What happens today
 
-- Checkout offers nine pickup shops for Rēwena, all free and "Usually ready in 2-4 days".
-- **Federal St** is a location in Shopify, but its pickup is off. Our cart still offers it, so a customer
-  who picks it is shown another shop at checkout.
+- Checkout offers all ten pickup shops for Rēwena, all free and "Usually ready in 2-4 days".
+- **Federal St** reopens on 11 January 2027 and is weekdays only. Our cart follows that, but Shopify
+  checkout doesn't, so a customer can still switch to it there.
 - On the unpublished theme "Daily Bread bakery checkout 2026-12-27", checkout opens on the bakery chosen in
   our cart. The live theme doesn't do this yet. The chosen date is saved for staff, but not shown at
   checkout.
@@ -47,7 +47,7 @@ Then New Lynn:
 
 ## Step 2: Add a bakery
 
-Do one bakery all the way through step 5 before starting the next. All but Federal St are done.
+Do one bakery all the way through step 5 before starting the next. All ten are done on the dev store.
 
 1. **Settings > Locations > Add location**.
 2. Next to **Name**, click the edit (pencil) icon, type the name from the table, click **Done**. Copy it

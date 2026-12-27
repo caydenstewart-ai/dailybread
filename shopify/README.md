@@ -61,7 +61,7 @@ theme was not touched.
 - Not verified live: stock-limit behaviour (inventory is untracked), a sold-out variant, and any order.
 - 2026-12-27: hosted checkout opened with the same lines and prices as the cart. It ignores the date
   chosen in the cart, and ignored the bakery until `setCheckoutDelivery` was added
-  (tested the same day on theme #191114149997 with all nine pickup bakeries). See `PICKUP-SETUP.md`.
+  (tested the same day on theme #191114149997 with all ten bakeries). See `PICKUP-SETUP.md`.
 
 ## Simplified checkout (feat/shopify-simplification)
 
