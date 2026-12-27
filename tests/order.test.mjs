@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { productsById } from "../dist/catalogue.js";
+import { productsById } from "../dist/data/catalogue.js";
 import { delivery } from "../dist/data/business.js";
-import { variantFor } from "../dist/shop/cart-model.js";
-import { deliveryThresholdTotal, orderSummary } from "../dist/shop/order.js";
+import { variantFor } from "../dist/cart/cart-model.js";
+import { deliveryThresholdTotal, orderSummary } from "../dist/cart/order.js";
 
 // Lines in the shape cartLines() returns, priced from the current catalogue.
 const line = (id, slot, quantity) => ({

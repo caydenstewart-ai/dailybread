@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { after, before, mock, test } from "node:test";
-import { products, productsById } from "../dist/catalogue.js";
-import { seasonEnded } from "../dist/season.js";
-import { cartLines, lineIssue, loadCart } from "../dist/shop/cart-model.js";
+import { products, productsById } from "../dist/data/catalogue.js";
+import { seasonEnded } from "../dist/dates/season.js";
+import { cartLines, lineIssue, loadCart } from "../dist/cart/cart-model.js";
 import { launchBrowser, openPage, viewports } from "../scripts/browser.mjs";
 import { serve } from "../scripts/serve.mjs";
 

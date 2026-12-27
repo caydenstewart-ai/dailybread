@@ -1,8 +1,8 @@
-import { analytics } from "../analytics.js";
-import { products } from "../catalogue.js";
-import { photoSources } from "../photo-sources.js";
-import { seasonEnded } from "../season.js";
-import { normalizeSearch, productUrl } from "../ui.js";
+import { analytics } from "../helpers/analytics.js";
+import { products } from "../data/catalogue.js";
+import { photoSources } from "../data/photo-sources.js";
+import { seasonEnded } from "../dates/season.js";
+import { normalizeSearch, productUrl } from "../helpers/ui.js";
 import { matchesSearch, searchRank } from "./products.js";
 
 export function initSearch() {

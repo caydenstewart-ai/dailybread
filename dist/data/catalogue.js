@@ -1,4 +1,4 @@
-import { contact } from "./data/business.js";
+import { contact } from "./business.js";
 
 // The last day Christmas products are on sale (Auckland). See season.js.
 const christmasLastDay = "2026-12-24";

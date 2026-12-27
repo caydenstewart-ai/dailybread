@@ -1,4 +1,4 @@
-import { variantsOf } from "../catalogue.js";
+import { variantsOf } from "../data/catalogue.js";
 
 // Shopify adapter. It has no DOM access. Inside a Shopify theme the Liquid snippet
 // `db-shopify-data` publishes `window.dbShopify`; without it the storefront stays the static

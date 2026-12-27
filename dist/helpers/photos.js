@@ -1,4 +1,4 @@
-import { photoSources } from "./photo-sources.js";
+import { photoSources } from "../data/photo-sources.js";
 import { escapeHtml } from "./ui.js";
 
 export function photoAttributes(path, sizes) {

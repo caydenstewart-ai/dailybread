@@ -1,4 +1,4 @@
-import { query } from "../ui.js";
+import { query } from "../helpers/ui.js";
 import {
   cartLines,
   cartSignature,
@@ -6,9 +6,9 @@ import {
   checkoutUrl,
   refreshShopifyCart,
   saveCheckoutDetails,
-} from "./cart-model.js";
-import { cartMethod, getPostcode, renderCart } from "./cart-view.js";
-import { orderSummary } from "./order.js";
+} from "../cart/cart-model.js";
+import { cartMethod, getPostcode, renderCart } from "../cart/cart-view.js";
+import { orderSummary } from "../cart/order.js";
 import {
   checkoutAttributes,
   composeNote,

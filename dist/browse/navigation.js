@@ -1,12 +1,12 @@
-import { analytics } from "./analytics.js";
-import { collections, productsById } from "./catalogue.js";
+import { analytics } from "../helpers/analytics.js";
+import { collections, productsById } from "../data/catalogue.js";
 import { activeMenu, renderContent } from "./content.js";
-import { routeMetadata, siteName } from "./data/seo.js";
+import { routeMetadata, siteName } from "../data/seo.js";
 import { initHeader } from "./header.js";
-import { cartLines } from "./shop/cart-model.js";
-import { clearAddFeedback } from "./shop/notices.js";
-import { renderShop, showProduct } from "./shop/products.js";
-import { productUrl, query } from "./ui.js";
+import { cartLines } from "../cart/cart-model.js";
+import { clearAddFeedback } from "../helpers/notices.js";
+import { renderShop, showProduct } from "./products.js";
+import { productUrl, query } from "../helpers/ui.js";
 
 export function initNavigation(pickup) {
   let lastShopVisit = null;

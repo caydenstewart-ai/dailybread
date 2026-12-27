@@ -1,5 +1,5 @@
-import { productsById } from "./catalogue.js";
-import { seasonEnded } from "./season.js";
+import { productsById } from "../data/catalogue.js";
+import { seasonEnded } from "../dates/season.js";
 export function initCatering() {
   const dishQuery = document.querySelector("#dish-query");
   const categories = [...document.querySelectorAll(".cat-group")];

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { Liquid } from "liquidjs";
-import { products } from "../dist/catalogue.js";
-import { buildMapping } from "../dist/shop/shopify.js";
+import { products } from "../dist/data/catalogue.js";
+import { buildMapping } from "../dist/checkout/shopify.js";
 
 // Renders the theme's Liquid snippet with stand-ins for Shopify's objects. This checks the
 // snippet's logic and the JSON it emits. Shopify's own Liquid engine is checked on the theme.

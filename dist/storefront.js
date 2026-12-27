@@ -1,17 +1,22 @@
-import { initAnalyticsLinks } from "./analytics.js";
-import { products } from "./catalogue.js";
-import { initContent } from "./content.js";
-import { initSeasonalCarousel } from "./home-and-catering.js";
-import { initNavigation } from "./navigation.js";
-import { initPickup } from "./pickup.js";
-import { connectPickup, initCart, updateEstimate } from "./shop/cart-view.js";
-import { initPhotoFallbacks } from "./photo-fallbacks.js";
-import { isShopify, useShopify } from "./shop/cart-model.js";
-import { initProducts } from "./shop/products.js";
-import { initReview } from "./shop/review.js";
-import { initShopifyCheckout } from "./shop/shopify-checkout.js";
-import { initSearch } from "./shop/search.js";
-import { applyShopifyData, buildMapping, createCartClient, shopifyConfig } from "./shop/shopify.js";
+import { initAnalyticsLinks } from "./helpers/analytics.js";
+import { products } from "./data/catalogue.js";
+import { initContent } from "./browse/content.js";
+import { initSeasonalCarousel } from "./browse/home-and-catering.js";
+import { initNavigation } from "./browse/navigation.js";
+import { initPickup } from "./cart/pickup.js";
+import { connectPickup, initCart, updateEstimate } from "./cart/cart-view.js";
+import { initPhotoFallbacks } from "./helpers/photo-fallbacks.js";
+import { isShopify, useShopify } from "./cart/cart-model.js";
+import { initProducts } from "./browse/products.js";
+import { initReview } from "./checkout/review.js";
+import { initShopifyCheckout } from "./checkout/shopify-checkout.js";
+import { initSearch } from "./browse/search.js";
+import {
+  applyShopifyData,
+  buildMapping,
+  createCartClient,
+  shopifyConfig,
+} from "./checkout/shopify.js";
 
 // Inside a Shopify theme, Shopify supplies prices, availability and the cart. Elsewhere the
 // storefront stays the static demo.

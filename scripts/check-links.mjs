@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
-import { collections, products } from "../dist/catalogue.js";
+import { collections, products } from "../dist/data/catalogue.js";
 import { cafeMenus } from "../dist/data/menus.js";
-import { schedule } from "../dist/bakery-schedule.js";
+import { schedule } from "../dist/dates/bakery-schedule.js";
 import { gallery, links } from "../dist/data/business.js";
-import { photoSources } from "../dist/photo-sources.js";
+import { photoSources } from "../dist/data/photo-sources.js";
 
 const files = await readdir("dist", { recursive: true });
 const pages = files.filter((file) => file.endsWith(".html"));

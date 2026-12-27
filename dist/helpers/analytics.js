@@ -1,7 +1,7 @@
-import { schedule } from "./bakery-schedule.js";
-import { collections, products, productsById, variantBySlot } from "./catalogue.js";
-import { cafeMenus } from "./data/menus.js";
-import { variantFor } from "./shop/cart-model.js";
+import { schedule } from "../dates/bakery-schedule.js";
+import { collections, products, productsById, variantBySlot } from "../data/catalogue.js";
+import { cafeMenus } from "../data/menus.js";
+import { variantFor } from "../cart/cart-model.js";
 import { normalizeSearch } from "./ui.js";
 
 const pages = new Set([

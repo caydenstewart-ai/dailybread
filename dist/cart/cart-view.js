@@ -1,9 +1,9 @@
-import { analytics } from "../analytics.js";
+import { analytics } from "../helpers/analytics.js";
 import { delivery } from "../data/business.js";
-import { missingPhoto } from "../photo-fallbacks.js";
-import { listedVariants } from "../catalogue.js";
-import { photoAttributes } from "../photos.js";
-import { cleanField, escapeHtml, money, query } from "../ui.js";
+import { missingPhoto } from "../helpers/photo-fallbacks.js";
+import { listedVariants } from "../data/catalogue.js";
+import { photoAttributes } from "../helpers/photos.js";
+import { cleanField, escapeHtml, money, query } from "../helpers/ui.js";
 import {
   adjustQuantity,
   cartLines,
@@ -30,7 +30,7 @@ import {
   localDeliveryProblem,
 } from "./delivery.js";
 import { deliveryThresholdTotal, orderSummary } from "./order.js";
-import { customerNote } from "./shopify.js";
+import { customerNote } from "../checkout/shopify.js";
 
 const productList = new Intl.ListFormat("en-NZ");
 let checkedPostcode = "";

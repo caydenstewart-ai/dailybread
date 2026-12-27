@@ -1,4 +1,4 @@
-import { contact, links } from "./data/business.js";
+import { contact, links } from "../data/business.js";
 
 // Daily Bread's editable Auckland retail schedule. Update instructions are in MAINTENANCE.md.
 export const schedule = {

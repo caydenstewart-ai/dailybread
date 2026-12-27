@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { beforeEach, test } from "node:test";
-import { listedVariants, products, productsById, variantsOf } from "../dist/catalogue.js";
+import { listedVariants, products, productsById, variantsOf } from "../dist/data/catalogue.js";
 import {
   addLine,
   addQuantityIssue,
@@ -16,7 +16,7 @@ import {
   maxLineQuantity,
   removeLine,
   totalFor,
-} from "../dist/shop/cart-model.js";
+} from "../dist/cart/cart-model.js";
 
 const v2 = "dailybread-demo-cart-v2";
 const legacy = "dailybread-demo-cart";

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bakeryCalendar } from "../dist/bakery-calendar.js";
-import { schedule } from "../dist/bakery-schedule.js";
+import { bakeryCalendar } from "../dist/dates/bakery-calendar.js";
+import { schedule } from "../dist/dates/bakery-schedule.js";
 import { delivery, holidayDelivery } from "../dist/data/business.js";
-import { deliveryDates } from "../dist/shop/delivery.js";
+import { deliveryDates } from "../dist/cart/delivery.js";
 
 test("the 2026–27 closure notice is derived from the delivery closure days", () => {
   assert.deepEqual(holidayDelivery.localClosures, [

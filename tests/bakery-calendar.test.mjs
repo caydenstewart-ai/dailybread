@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bakeryCalendar as calendar, createBakeryCalendar } from "../dist/bakery-calendar.js";
+import { bakeryCalendar as calendar, createBakeryCalendar } from "../dist/dates/bakery-calendar.js";
 
 test("the Auckland noon cutoff is exact during both NZDT and NZST", () => {
   for (const [beforeUtc, noonUtc, firstPickup] of [

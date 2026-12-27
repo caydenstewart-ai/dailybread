@@ -1,5 +1,5 @@
-import { bakeryCalendar } from "../dist/bakery-calendar.js";
-import { escapeHtml } from "../dist/ui.js";
+import { bakeryCalendar } from "../dist/dates/bakery-calendar.js";
+import { escapeHtml } from "../dist/helpers/ui.js";
 
 const { schedule, holidayRows, formatDate, walkInLabel, pickupLabel } = bakeryCalendar;
 const bakeries = Object.keys(schedule.locations).map((name) => [

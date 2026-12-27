@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { products, productsById } from "../dist/catalogue.js";
+import { products, productsById } from "../dist/data/catalogue.js";
 import { delivery } from "../dist/data/business.js";
-import { composeNote, customerNote, fulfilmentSummary } from "../dist/shop/shopify.js";
-import { deliveryEligibility } from "../dist/shop/delivery.js";
+import { composeNote, customerNote, fulfilmentSummary } from "../dist/checkout/shopify.js";
+import { deliveryEligibility } from "../dist/cart/delivery.js";
 import {
   addLine,
   adjustQuantity,
@@ -17,7 +17,7 @@ import {
   takeNotice,
   totalFor,
   useShopify,
-} from "../dist/shop/cart-model.js";
+} from "../dist/cart/cart-model.js";
 import {
   applyShopifyData,
   buildMapping,
@@ -28,7 +28,7 @@ import {
   deliveryWarning,
   errorMessage,
   setCheckoutDelivery,
-} from "../dist/shop/shopify.js";
+} from "../dist/checkout/shopify.js";
 import {
   createFakeShopify,
   pickupLocations,

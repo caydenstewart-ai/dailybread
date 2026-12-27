@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { createAnalytics } from "../dist/analytics.js";
+import { createAnalytics } from "../dist/helpers/analytics.js";
 import { launchBrowser, openPage, viewports } from "../scripts/browser.mjs";
 import { serve } from "../scripts/serve.mjs";
 

@@ -1,8 +1,8 @@
-import { analytics, initAnalyticsLinks } from "./analytics.js";
-import { bakeryCalendar } from "./bakery-calendar.js";
-import { initHeader } from "./header.js";
-import { cartLines, loadCart } from "./shop/cart-model.js";
-import { createCartClient, shopifyConfig } from "./shop/shopify.js";
+import { analytics, initAnalyticsLinks } from "./helpers/analytics.js";
+import { bakeryCalendar } from "./dates/bakery-calendar.js";
+import { initHeader } from "./browse/header.js";
+import { cartLines, loadCart } from "./cart/cart-model.js";
+import { createCartClient, shopifyConfig } from "./checkout/shopify.js";
 
 initHeader();
 initAnalyticsLinks();

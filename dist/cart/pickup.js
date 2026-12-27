@@ -1,11 +1,11 @@
-import { analytics } from "./analytics.js";
-import { bakeryCalendar } from "./bakery-calendar.js";
-import { schedule } from "./bakery-schedule.js";
-import { directionsUrl } from "./ui.js";
-import { cartLines, cartPickupDates } from "./shop/cart-model.js";
-import { cartMethod, updateEstimate } from "./shop/cart-view.js";
-import { deliveryDates } from "./shop/delivery.js";
-import { closeFulfilmentReview } from "./shop/review.js";
+import { analytics } from "../helpers/analytics.js";
+import { bakeryCalendar } from "../dates/bakery-calendar.js";
+import { schedule } from "../dates/bakery-schedule.js";
+import { directionsUrl } from "../helpers/ui.js";
+import { cartLines, cartPickupDates } from "./cart-model.js";
+import { cartMethod, updateEstimate } from "./cart-view.js";
+import { deliveryDates } from "./delivery.js";
+import { closeFulfilmentReview } from "../checkout/review.js";
 
 export function initPickup() {
   const bakery = document.querySelector("#bakery");

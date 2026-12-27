@@ -660,7 +660,7 @@ for (const viewport of viewports) {
         release = resolve;
       });
       await page.route(
-        "**/shop/products.js",
+        "**/browse/products.js",
         async (route) => {
           await pending;
           await route.abort();
@@ -677,7 +677,7 @@ for (const viewport of viewports) {
       assert.match(await page.locator("#items").innerText(), /Toast slice/);
       assert.equal(await page.locator("#tot").innerText(), "$26.00");
 
-      await page.route("**/shop/products.js", (route) => route.abort(), { times: 1 });
+      await page.route("**/browse/products.js", (route) => route.abort(), { times: 1 });
       await page.reload();
       await page.getByRole("heading", { name: "This page couldn’t load" }).waitFor();
       await page.getByRole("link", { name: "Back to home" }).click();

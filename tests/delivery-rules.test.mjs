@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { bakeryCalendar as calendar } from "../dist/bakery-calendar.js";
+import { bakeryCalendar as calendar } from "../dist/dates/bakery-calendar.js";
 import { delivery } from "../dist/data/business.js";
 import {
   deliveryDates,
@@ -9,7 +9,7 @@ import {
   feeFor,
   findZone,
   localDeliveryProblem,
-} from "../dist/shop/delivery.js";
+} from "../dist/cart/delivery.js";
 
 const [neighbouring, central, west] = delivery.zones;
 const at = (instant) => calendar.aucklandNow(new Date(instant));

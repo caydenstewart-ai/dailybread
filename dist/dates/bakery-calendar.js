@@ -1,5 +1,5 @@
 import { schedule as bakerySchedule } from "./bakery-schedule.js";
-import { aucklandHolidays } from "./data/public-holidays.js";
+import { aucklandHolidays } from "../data/public-holidays.js";
 
 export function createBakeryCalendar(schedule) {
   const localClock = new Intl.DateTimeFormat("en-NZ", {

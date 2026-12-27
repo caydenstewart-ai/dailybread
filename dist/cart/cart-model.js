@@ -1,6 +1,6 @@
-import { products, productsById, variantBySlot } from "../catalogue.js";
-import { seasonEnded } from "../season.js";
-import { errorMessage } from "./shopify.js";
+import { products, productsById, variantBySlot } from "../data/catalogue.js";
+import { seasonEnded } from "../dates/season.js";
+import { errorMessage } from "../checkout/shopify.js";
 
 // The cart model owns cart lines, their identity and their limits. Views call these functions
 // and never write lines directly. Saved browser data is untrusted: only quantities are read from

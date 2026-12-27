@@ -1,11 +1,11 @@
 import { readFile, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { bakeryCalendar } from "../dist/bakery-calendar.js";
-import { schedule } from "../dist/bakery-schedule.js";
+import { bakeryCalendar } from "../dist/dates/bakery-calendar.js";
+import { schedule } from "../dist/dates/bakery-schedule.js";
 import { contact, delivery, gallery, links } from "../dist/data/business.js";
-import { productsById } from "../dist/catalogue.js";
-import { photoSources } from "../dist/photo-sources.js";
-import { escapeHtml } from "../dist/ui.js";
+import { productsById } from "../dist/data/catalogue.js";
+import { photoSources } from "../dist/data/photo-sources.js";
+import { escapeHtml } from "../dist/helpers/ui.js";
 import { headersFile } from "./headers.mjs";
 import { holidayContent } from "./holiday-content.mjs";
 import { crawlerFiles, pages, seoHead, siteOrigin } from "./seo.mjs";

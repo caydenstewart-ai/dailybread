@@ -11,7 +11,7 @@ output = dist / "photos"
 output.mkdir(exist_ok=True)
 catalogue = json.loads(subprocess.check_output([
     "node", "--input-type=module", "-e",
-    "import { products } from './dist/catalogue.js'; "
+    "import { products } from './dist/data/catalogue.js'; "
     "console.log(JSON.stringify([...new Set(products.flatMap(({images = []}) => images))]));",
 ]))
 plan = {}
@@ -62,7 +62,7 @@ for file, widths, quality in [
                                       subsampling="4:2:0", icc_profile=original.info.get("icc_profile"))
         print(candidate, candidate.stat().st_size)
 
-(dist / "photo-sources.js").write_text(
+(dist / "data" / "photo-sources.js").write_text(
     "// Responsive derivatives of the original storefront photography.\n"
     "// Each record contains the original width, height and responsive candidates.\n"
     "export const photoSources = {\n"

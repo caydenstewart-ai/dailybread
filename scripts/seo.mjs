@@ -1,6 +1,6 @@
 import { contact, links } from "../dist/data/business.js";
 import { routeMetadata, siteName } from "../dist/data/seo.js";
-import { escapeHtml } from "../dist/ui.js";
+import { escapeHtml } from "../dist/helpers/ui.js";
 
 export const pages = {
   "index.html": { ...routeMetadata.home, path: "/" },

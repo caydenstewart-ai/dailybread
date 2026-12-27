@@ -1,12 +1,12 @@
-import { analytics } from "../analytics.js";
-import { bakeryCalendar } from "../bakery-calendar.js";
-import { collections, listedVariants, products, productsById } from "../catalogue.js";
+import { analytics } from "../helpers/analytics.js";
+import { bakeryCalendar } from "../dates/bakery-calendar.js";
+import { collections, listedVariants, products, productsById } from "../data/catalogue.js";
 import { gallery } from "../data/business.js";
-import { missingPhoto } from "../photo-fallbacks.js";
-import { photoSources } from "../photo-sources.js";
-import { photoAttributes } from "../photos.js";
-import { seasonEnded } from "../season.js";
-import { escapeHtml, money, normalizeSearch, productUrl, query } from "../ui.js";
+import { missingPhoto } from "../helpers/photo-fallbacks.js";
+import { photoSources } from "../data/photo-sources.js";
+import { photoAttributes } from "../helpers/photos.js";
+import { seasonEnded } from "../dates/season.js";
+import { escapeHtml, money, normalizeSearch, productUrl, query } from "../helpers/ui.js";
 import {
   addLine,
   addQuantityIssue,
@@ -15,9 +15,9 @@ import {
   isShopify,
   takeNotice,
   variantFor,
-} from "./cart-model.js";
-import { renderCart } from "./cart-view.js";
-import { addFeedback, showAddFeedback } from "./notices.js";
+} from "../cart/cart-model.js";
+import { renderCart } from "../cart/cart-view.js";
+import { addFeedback, showAddFeedback } from "../helpers/notices.js";
 
 const cardSizes = "(max-width: 760px) calc((100vw - 52px) / 2), (max-width: 980px) 29vw, 23vw";
 

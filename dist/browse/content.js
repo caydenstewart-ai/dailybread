@@ -1,14 +1,14 @@
-import { analytics } from "./analytics.js";
-import { bakeryCalendar } from "./bakery-calendar.js";
-import { schedule } from "./bakery-schedule.js";
-import { productsById } from "./catalogue.js";
-import { delivery, gallery, holidayDelivery } from "./data/business.js";
-import { faqSections } from "./data/faq.js";
-import { cafeMenus } from "./data/menus.js";
+import { analytics } from "../helpers/analytics.js";
+import { bakeryCalendar } from "../dates/bakery-calendar.js";
+import { schedule } from "../dates/bakery-schedule.js";
+import { productsById } from "../data/catalogue.js";
+import { delivery, gallery, holidayDelivery } from "../data/business.js";
+import { faqSections } from "../data/faq.js";
+import { cafeMenus } from "../data/menus.js";
 import { initCatering } from "./home-and-catering.js";
-import { photoAttributes } from "./photos.js";
-import { cleanPostcode, findZone } from "./shop/delivery.js";
-import { cleanField, directionsUrl, escapeHtml, money, query } from "./ui.js";
+import { photoAttributes } from "../helpers/photos.js";
+import { cleanPostcode, findZone } from "../cart/delivery.js";
+import { cleanField, directionsUrl, escapeHtml, money, query } from "../helpers/ui.js";
 
 let menuKey = "b";
 export const activeMenu = () => menuKey;

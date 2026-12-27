@@ -1,6 +1,6 @@
 // Read-only checks for an authorised Shopify test store. This script never creates a cart or order.
 import { pathToFileURL } from "node:url";
-import { bakeryCalendar } from "../dist/bakery-calendar.js";
+import { bakeryCalendar } from "../dist/dates/bakery-calendar.js";
 
 const apiVersion = "2026-10";
 const bakery = "New Lynn";
