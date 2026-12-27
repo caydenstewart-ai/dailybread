@@ -81,6 +81,10 @@ for how the theme and the Live product IDs setting work.
   - Not tested on Shopify: local delivery, a bakery without stock, a real phone or Safari, or a completed
     order from this theme. The theme was built before `dist/` was regrouped into folders; a build from the
     new layout has the same code lines, but has not been uploaded.
+- [ ] Stock Kibbled Rye at the other nine bakeries: `PRODUCT-CHECKLIST.md`, step 1.
+- [ ] Decide whether Shopify counts stock, which products can be posted nationwide, and whether drinks are sold
+      online. See "Decisions for you" in `PRODUCT-CHECKLIST.md`.
+- [ ] Set the five Christmas products to Draft in Shopify? They finished on 24 December but are still Active.
 - [ ] `scripts/shopify-pickup-pilot.mjs` looks out of date: it checks for "Pickup bakery" and "Pickup date",
       but the site saves "Pickup location" and "Requested date". Update it or retire it?
 - [ ] Before any push: GitHub's `feat/shopify-simplification` has a commit this folder lacks (7a38ffa,
@@ -94,8 +98,13 @@ for how the theme and the Live product IDs setting work.
 For each product, in this order: I make it Active, put it on the Online Store
 channel and give its variants the right SKUs and titles. Then add its ID to
 Live product IDs on the dev theme and test add, change, remove, reload and totals.
-- [ ] Write me a checklist of every product with the SKUs and variant titles it needs in Shopify admin
+- [x] Write me a checklist of every product with the SKUs and variant titles it needs in Shopify admin
+  - 2026-12-27: `PRODUCT-CHECKLIST.md`. All 47 products are already Active, on the Online Store and match our
+    SKUs, option names and prices, except the gift card (no SKUs).
+  - Found: every product in stock except Rēwena can only be picked up at New Lynn. Each needs stocking at the
+    other nine bakeries first.
 - [ ] Everyday breads
+  - Start with Kibbled Rye (ID 1), then the rest. Needs Cayden to stock it: `PRODUCT-CHECKLIST.md`, step 1.
 - [ ] Pastries and boxes
 - [ ] Drinks, deli and retail
 - [ ] Decide how seasonal preorders and gift cards will work (currently not allowed as live)
