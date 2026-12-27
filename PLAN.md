@@ -44,17 +44,20 @@ for how the theme and the Live product IDs setting work.
   - 2026-12-27: Cayden placed it. Confirmation #8UNQPYZ0L, 1 Whole and 1 Toast slice Rēwena, $26.00,
     pickup at New Lynn. The site's cart was empty afterwards. The confirmation page shows the pickup shop
     but not the requested date (6 January 2027).
-- [ ] Pickup location, requested date and notes show on the order for staff
-  - 2026-12-27: bakery, date and note are saved on the cart (`attributes` and `note`), and update when
-    changed. Not ticked: the test order still needs looking at in Shopify admin (Orders).
+- [x] Pickup location, requested date and notes show on the order for staff
+  - 2026-12-27: checked from Cayden's screenshot of test order #1002. The note is under **Notes**. Pickup
+    location (New Lynn) and Requested date (2027-01-06) are under **Additional details** and in the note.
+  - Problem: next to the items, Shopify shows its own pickup time, "Wednesday at 8:50 pm", not the date the
+    customer chose. Staff must go by **Requested date**.
+  - Problem: the store clock isn't on Auckland time. An order placed at about 2:51 pm on 27 December shows
+    as 8:51 pm on 26 December, which fits US Eastern time. Weights also show in pounds.
 - [ ] Decide how pickup works in Shopify checkout (pickup locations, shipping profiles). Tell me exactly what to set up in admin
   - Steps are in `PICKUP-SETUP.md`. Not ticked: they need doing in admin, and a decision (below).
   - Found: "Daily Bread - New Lynn" is the only pickup shop checkout offers for Rēwena. Choosing Ponsonby in the cart still gives New Lynn at
     checkout, with no date shown and **Ship** also offered.
 
 ## Needs Cayden
-- [ ] Open test order #8UNQPYZ0L in Shopify admin, or sign in so I can look: are the bakery, requested
-      date (2027-01-06) and note there for staff?
+- [ ] Set the store's time zone to Auckland and weights to metric. Steps: `PICKUP-SETUP.md`, step 1.
 - [ ] Correct New Lynn's address in Shopify admin: change 32d to **34D** Portage Road (Cayden confirmed 34D
       on 2026-12-27; the website is already right). Steps: `PICKUP-SETUP.md`, step 1.
 - [ ] Set up the other bakeries using `PICKUP-SETUP.md`, starting with Ponsonby.

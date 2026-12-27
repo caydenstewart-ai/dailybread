@@ -12,13 +12,30 @@ store's checkout. Nobody has walked through them in the admin yet, so a label ma
 
 So don't sell pickup from other bakeries until each one is set up here.
 
+## Where staff find the pickup details
+
+On the order page in Shopify admin, look at the right-hand column:
+
+- **Additional details** shows the pickup location and the **Requested date**. Go by this date.
+- **Notes** shows the customer's note.
+
+Ignore the time beside the items, such as "Wednesday at 8:50 pm". Shopify works that out from the "2-4
+days" setting. It is not the date the customer chose.
+
 ## Words you'll meet
 
 - **Location:** a shop or warehouse Shopify knows about. Each pickup bakery needs to be one.
 - **Shipping zone:** the list of countries a location can send orders to. Pickup needs one too, even
   though nothing is posted.
 
-## Step 1: Check New Lynn first
+## Step 1: Fix the store settings and New Lynn
+
+First, the store's clock. The first test order showed a time 18 hours behind Auckland.
+
+1. Click **Settings** (bottom left), then **General**. Find **Store defaults**.
+2. Set **Time zone** to **Auckland**. Set the **Unit system** to **Metric**. Click **Save**.
+
+Then New Lynn:
 
 1. In Shopify admin, click **Settings** (bottom left), then **Locations**.
 2. Click **Daily Bread - New Lynn**.
