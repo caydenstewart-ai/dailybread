@@ -10,9 +10,13 @@ for how the theme and the Live product IDs setting work.
     checkout and orders are unverified. `pnpm check` passes (151 tests, axe) on c71fe06, using installed
     Chrome through `BAKEHOUSE_CHROMIUM` because Playwright's browser is not installed. Two browser tests
     timed out once and passed on rerun.
-- [ ] Confirm Rēwena (product 3, SKUs `DB-3-0/1/2`) still adds to the real cart on the unpublished dev theme
-  - Not verified yet: the store is password protected. Last verified 2026-12-20. Testing current code
-    means installing the Shopify CLI, rebuilding and uploading an unpublished theme (needs my OK).
+- [x] Confirm Rēwena (product 3, SKUs `DB-3-0/1/2`) still adds to the real cart on the unpublished dev theme
+  - 2026-12-27, theme "Daily Bread check 2026-12-27" (#191102386285): all three add, quantity up and
+    down, slicing change, remove and reload match `/cart.js` at $13.00. Add also works at mobile width.
+    Upload reported one error: Shopify would not delete its default `templates/gift_card.liquid`.
+- [ ] Fix: in the theme, a saved pickup date that is no longer allowed crashes the page ("This page
+      couldn't load"). `closeFulfilmentReview` (`dist/shop/review.js`) reads the `#review` popup, which
+      the theme removes. Returning customers would hit this. Do before Phase 1.
 - [x] Note any uncommitted work, and which other copies of the project on my Mac are out of date
   - 2026-12-27: the brand look work is committed (c71fe06), not pushed. Work in this copy
     (`Documents/Daily Bread Site/Codex/Current Project/new-chat/source`). Other copies found were behind
