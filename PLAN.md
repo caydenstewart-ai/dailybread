@@ -37,17 +37,21 @@ for how the theme and the Live product IDs setting work.
 - [x] Hosted checkout opens with the same lines and prices as the cart (needs the storefront password or an admin preview)
   - 2026-12-27, same theme: 1 Toast slice, 1 Sandwich slice and 2 Whole, $52.00. Lines, quantities and
     prices match at desktop width; at mobile width I checked the total. Shopify's test payment gateway is on. No details entered, no order.
-- [ ] One test order with Shopify's test payment (only with my OK)
+- [x] One test order with Shopify's test payment (only with my OK)
+  - 2026-12-27: Cayden placed it. Confirmation #8UNQPYZ0L, 1 Whole and 1 Toast slice Rēwena, $26.00,
+    pickup at New Lynn. The site's cart was empty afterwards. The confirmation page shows the pickup shop
+    but not the requested date (6 January 2027).
 - [ ] Pickup location, requested date and notes show on the order for staff
   - 2026-12-27: bakery, date and note are saved on the cart (`attributes` and `note`), and update when
-    changed. Not ticked: only a test order can show what staff see.
+    changed. Not ticked: the test order still needs looking at in Shopify admin (Orders).
 - [ ] Decide how pickup works in Shopify checkout (pickup locations, shipping profiles). Tell me exactly what to set up in admin
   - Steps are in `PICKUP-SETUP.md`. Not ticked: they need doing in admin, and a decision (below).
   - Found: "Daily Bread - New Lynn" is the only pickup shop checkout offers for Rēwena. Choosing Ponsonby in the cart still gives New Lynn at
     checkout, with no date shown and **Ship** also offered.
 
 ## Needs Cayden
-- [ ] OK for one test order (Phase 1). Nothing after it can be confirmed for staff without it.
+- [ ] Open test order #8UNQPYZ0L in Shopify admin, or sign in so I can look: are the bakery, requested
+      date (2027-01-06) and note there for staff?
 - [ ] New Lynn's address: Shopify says 32d Portage Road, the website says 34D. Which is right?
 - [ ] Set up the other bakeries using `PICKUP-SETUP.md`, starting with Ponsonby.
 - [ ] Say yes or no to trialling a way for the cart to pass the chosen bakery to checkout.
