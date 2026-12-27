@@ -53,7 +53,7 @@ for how the theme and the Live product IDs setting work.
     as 8:51 pm on 26 December, which fits US Eastern time. Weights also show in pounds.
 - [ ] Decide how pickup works in Shopify checkout (pickup locations, shipping profiles). Tell me exactly what to set up in admin
   - Steps are in `PICKUP-SETUP.md`. Not ticked: they need doing in admin, and a decision (below).
-  - Found before Ponsonby was set up: "Daily Bread - New Lynn" was the only pickup shop at checkout. Choosing Ponsonby in the cart still gives New Lynn at
+  - Found before Ponsonby was set up: "Daily Bread - New Lynn" was the only pickup shop at checkout. Choosing Ponsonby in the cart gave New Lynn at
     checkout, with no date shown and **Ship** also offered.
   - Found: checkout can open on **Ship** even when the customer chose pickup in our cart.
 
@@ -61,22 +61,20 @@ for how the theme and the Live product IDs setting work.
 - [ ] Set the store's time zone to Auckland and weights to metric. Steps: `PICKUP-SETUP.md`, step 1.
 - [x] Correct New Lynn's address in Shopify admin to 34D Portage Road
   - 2026-12-27: done by Cayden. Checkout now shows 34D.
-- [ ] Set up the other bakeries using `PICKUP-SETUP.md`.
-  - 2026-12-27: Ponsonby is set up and offered at checkout for all three Rēwena options.
-- [ ] Say yes or no to trialling a way for the cart to pass the chosen bakery to checkout. Needs a second
-      bakery set up first, or there is nothing to choose between.
-  - Tried in the browser on the dev store, 2026-12-27. No code built, no order. It works without an app or
-    token: `cartBuyerIdentityUpdate` accepts the ID from `/cart.js`, and asking for pickup at New Lynn
-    changed checkout from **Ship** to **Pickup**. A made-up bakery ID did no harm: checkout still opened.
-  - The same API lists the pickup shops that stock a product (`storeAvailability`), so
-    `shopify/snippets/db-shopify-data.liquid` probably doesn't need changing.
-  - Catch: once checkout has been opened, later changes are ignored with no error. Saving the date and note
-    or changing a quantity didn't free it. Emptying the cart did. So a customer who goes back and picks
-    another bakery would still see the first one at checkout. The reply shows the old choice, so our cart
-    could spot this and warn them.
-  - Later on 2026-12-27, with Ponsonby set up: asking for Ponsonby opened checkout on Ponsonby, and asking for
-    New Lynn opened it on New Lynn. Going back and changing bakery was still ignored.
-  - Not tested: a bakery without stock, or a completed order at Ponsonby.
+- [x] Set up the other bakeries using `PICKUP-SETUP.md`
+  - 2026-12-27: pickup is on for nine. Checkout lists them all for Rēwena, with "2-4 days".
+- [ ] Decide what to do about **Federal St**. Our cart offers it, but its pickup is off in Shopify, so
+      checkout opened on Britomart with no warning. Turn it on, or hide it in the cart.
+- [x] Pass the chosen bakery to checkout (Cayden said yes, 2026-12-27)
+  - Built in `dist/shop/shopify.js` (`setCheckoutDelivery`) and `shopify-checkout.js`. Independent review
+    done; `pnpm check` passes (174 tests, axe). How it works: `shopify/README.md`.
+  - Tested on the unpublished theme "Daily Bread bakery checkout 2026-12-27" (#191114149997) with the real
+    Checkout button. Each of the nine bakeries opened on itself: Ponsonby at 375 px, the rest at 1280 px.
+    Nationwide shipping opened on **Ship**.
+  - Shopify ignores a change of bakery once checkout has been opened. At 375 px the cart showed the warning
+    on screen, and the next press opened checkout, still on the first bakery as the warning says.
+  - Not tested on Shopify: local delivery, a bakery without stock, a real phone or Safari, or a completed
+    order from this theme.
 - [ ] `scripts/shopify-pickup-pilot.mjs` looks out of date: it checks for "Pickup bakery" and "Pickup date",
       but the site saves "Pickup location" and "Requested date". Update it or retire it?
 - [ ] Before any push: GitHub's `feat/shopify-simplification` has a commit this folder lacks (7a38ffa,

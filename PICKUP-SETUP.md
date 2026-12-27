@@ -5,13 +5,12 @@ store's checkout, then checked again against Shopify's help pages the same day. 
 
 ## What happens today
 
-- Checkout offers two pickup shops for Rēwena: **New Lynn** and **Ponsonby**. Both are free and "Usually
-  ready in 2-4 days".
-- The bakery and date chosen in our cart are saved for staff, but **our site doesn't pass them to checkout
-  yet**. A customer who picks one bakery in the cart can end up with the other at checkout.
-- Checkout can open on **Ship**, even when the customer chose pickup in the cart.
-
-So don't sell pickup from other bakeries until each one is set up here.
+- Checkout offers nine pickup shops for Rēwena, all free and "Usually ready in 2-4 days".
+- **Federal St** is a location in Shopify, but its pickup is off. Our cart still offers it, so a customer
+  who picks it is shown another shop at checkout.
+- On the unpublished theme "Daily Bread bakery checkout 2026-12-27", checkout opens on the bakery chosen in
+  our cart. The live theme doesn't do this yet. The chosen date is saved for staff, but not shown at
+  checkout.
 
 ## Where staff find the pickup details
 
@@ -48,10 +47,11 @@ Then New Lynn:
 
 ## Step 2: Add a bakery
 
-Do one bakery all the way through step 5 before starting the next. Ponsonby and New Lynn are done.
+Do one bakery all the way through step 5 before starting the next. All but Federal St are done.
 
 1. **Settings > Locations > Add location**.
-2. Next to **Name**, click the edit (pencil) icon, type the name from the table, click **Done**.
+2. Next to **Name**, click the edit (pencil) icon, type the name from the table, click **Done**. Copy it
+   exactly: our site uses the name to open checkout on the right bakery.
 3. Next to **Address**, click the edit icon, enter the address, click **Save**.
 4. Leave **Use inventory at this location to fulfill online orders** on. Pickup needs it.
 5. Click **Save**.
@@ -113,12 +113,11 @@ limit Federal St to weekdays. Our cart checks all of these, but Shopify checkout
 | Option | What it does | Catch |
 | --- | --- | --- |
 | Staff check the order | Free. Bakery and date are saved with the order | Relies on people. The two bakeries can disagree |
-| Cart passes the bakery to checkout | Checkout would start on the chosen bakery | First trial worked. The customer can still change it, and it sticks once checkout is opened |
+| Cart passes the bakery to checkout (built, not live) | Checkout starts on the chosen bakery | The customer can still change it, and it sticks once checkout is opened |
 | Pickup date app | Enforces dates and cutoffs | Monthly cost, and may duplicate our date picker |
 | Custom checkout rule (a "Function") | Blocks orders that break our rules | A custom one needs the Shopify Plus plan. An App Store app that does it works on any plan |
 
-**Suggested:** set up the bakeries, then let me trial passing the bakery to checkout. Decide between an
-app and a custom rule in Phase 3.
+**Suggested:** decide between an app and a custom rule in Phase 3.
 
 ## Sources
 

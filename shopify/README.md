@@ -18,8 +18,8 @@ lives here in `shopify/`. The theme build needs `esbuild`: pass `--esbuild <path
 - Only products listed in the theme setting **Live product IDs** (currently `3`, Rēwena) can be
   ordered. Widen it only after the previous product is verified on a development theme.
 - Checkout handoff re-reads the cart, writes `Fulfilment`, `Pickup location`, `Requested date`,
-  `Delivery postcode` as cart attributes and the order notes as the cart note, then opens
-  `/checkout`.
+  `Delivery postcode` as cart attributes and the order notes as the cart note. It then asks Shopify to
+  open checkout on the chosen method and bakery (`setCheckoutDelivery`), and opens `/checkout`.
 
 **Attributes and notes are information for staff only. Shopify does not enforce them.** Pickup
 cutoffs, weekday-only Federal St, delivery zones and minimums need Shopify configuration (pickup
@@ -59,8 +59,9 @@ theme was not touched.
 - Pickup location, requested date and the note reached the cart (`attributes` and `note`). The
   empty delivery postcode was dropped, so sending `""` clears an attribute.
 - Not verified live: stock-limit behaviour (inventory is untracked), a sold-out variant, and any order.
-- 2026-12-27: hosted checkout opened with the same lines and prices as the cart. It ignores the bakery
-  and date chosen in the cart. See `PICKUP-SETUP.md`.
+- 2026-12-27: hosted checkout opened with the same lines and prices as the cart. It ignores the date
+  chosen in the cart, and ignored the bakery until `setCheckoutDelivery` was added
+  (tested the same day on theme #191114149997 with all nine pickup bakeries). See `PICKUP-SETUP.md`.
 
 ## Simplified checkout (feat/shopify-simplification)
 
@@ -73,12 +74,21 @@ in `<!-- demo-only:NAME -->` markers in `templates/`; `build-theme.py` replaces 
 can be listed as live.
 
 Cart attributes do **not** choose pickup or shipping in Shopify checkout. Pickup depends on Shopify
-location, inventory and market settings: see the pickup notes in the project report.
+location, inventory and market settings: see `PICKUP-SETUP.md`.
+
+Instead, Checkout sends the choice through the Storefront API (`cartBuyerIdentityUpdate`, no token
+needed). It is a starting point only:
+
+- The Shopify location must be named exactly `Daily Bread - <bakery>`. If it isn't, that bakery is
+  silently not preselected.
+- The customer can still change it at checkout.
+- Shopify ignores changes once checkout has been opened. The cart then warns the customer once.
+- If the request fails or takes 3 seconds, checkout opens anyway.
 
 ### Fulfilment request on the order
 
 Checkout saves the choice twice for staff: as cart attributes (`Fulfilment`, `Pickup location`,
 `Requested date`, `Delivery postcode`) and as a marked block under the customer's note
-(`composeNote` in `dist/shop/shopify.js`). Neither is shown in Shopify checkout, and neither makes
-Shopify offer pickup or enforce a date. Showing the date to the customer after checkout needs the
+(`composeNote` in `dist/shop/shopify.js`). Neither is shown in Shopify checkout or makes Shopify
+enforce a date. Showing the date to the customer after checkout needs the
 order confirmation email edited in Admin (`{{ attributes }}` / `{{ note }}`) or a checkout app.
