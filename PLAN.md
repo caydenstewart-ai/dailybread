@@ -34,7 +34,7 @@ for how the theme and the Live product IDs setting work.
     building to a temporary folder.
 - [x] Note any uncommitted work, and which other copies of the project on my Mac are out of date
   - 2026-12-27: the brand look work was committed (c71fe06), later undone (204d3be). Work in this copy
-    (`Documents/Daily Bread Site/Codex/Current Project/new-chat/source`). Other copies found were behind
+    (`Documents/Daily Bread Site/Codex/Current Project/source`, moved out of `new-chat` that evening). Other copies found were behind
     or older snapshots; some may hold unsaved work, so check before deleting.
 
 ## Phase 1 — Prove checkout end to end with one product
@@ -96,6 +96,11 @@ for how the theme and the Live product IDs setting work.
 ## Phase 2 — Roll out products one at a time
 **Paused, 2026-12-27.** Cayden is pitching the idea to Daily Bread first. Don't start Phases 2 to 5, or ask
 Cayden to set up more in Shopify, until Cayden says the pitch is done. Rēwena is the working example.
+- [x] Write and rehearse a five-minute demo: `DEMO-SCRIPT.md`
+  - Found: Daily Bread's current site already runs on Shopify and uses the Zapiet app for pickup dates. So this
+    is a new design for their shop, not a move to Shopify, and pickup should connect to Zapiet if they keep it.
+  - Found: on Shopify, the bakery chosen on the home page doesn't carry through to the cart. The customer
+    chooses it again there. Improve it before the pitch?
 
 For each product, in this order: I make it Active, put it on the Online Store
 channel and give its variants the right SKUs and titles. Then add its ID to
