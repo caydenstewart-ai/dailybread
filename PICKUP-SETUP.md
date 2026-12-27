@@ -22,8 +22,8 @@ So don't sell pickup from other bakeries until each one is set up here.
 
 1. In Shopify admin, click **Settings** (bottom left), then **Locations**.
 2. Click **Daily Bread - New Lynn**.
-3. Check the address. Shopify has **32d Portage Road**. Our website has **34D Portage Road**. Fix
-   whichever is wrong (tell me if it's the website).
+3. The address says **32d Portage Road**, which is wrong. Next to **Address**, click the edit icon, change
+   it to **34D Portage Road**, then click **Save**.
 4. Go back to **Locations** and count the active ones. Basic, Grow and Advanced plans allow **10**,
    exactly the number of bakeries. If there is a spare one, such as "Shop location", rename it to a
    bakery rather than adding an eleventh.

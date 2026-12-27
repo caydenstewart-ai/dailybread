@@ -27,7 +27,10 @@ for how the theme and the Live product IDs setting work.
     the date field (pressed live at 375 px; the browser test covers both sizes).
   - The 401 console error is Shopify's own bot check (`/sf_private_access_tokens`), not our code.
   - Choice: built with `build-theme.py --out <temporary folder>`, because `shopify/build/` had gained 158
-    numbered copies ("theme 3.liquid") since a clean rebuild. They are left in place and were not uploaded.
+    numbered copies ("theme 3.liquid") since a clean rebuild. They were not uploaded.
+    With Cayden's OK, 282 were moved to the Mac's Trash the same day (158 from `build/`, 124 from
+    `build-simplified/`), after checking each was a duplicate or already in git. If more appear, check
+    before uploading.
 - [x] Note any uncommitted work, and which other copies of the project on my Mac are out of date
   - 2026-12-27: the brand look work was committed (c71fe06), later undone (204d3be). Work in this copy
     (`Documents/Daily Bread Site/Codex/Current Project/new-chat/source`). Other copies found were behind
@@ -52,10 +55,11 @@ for how the theme and the Live product IDs setting work.
 ## Needs Cayden
 - [ ] Open test order #8UNQPYZ0L in Shopify admin, or sign in so I can look: are the bakery, requested
       date (2027-01-06) and note there for staff?
-- [ ] New Lynn's address: Shopify says 32d Portage Road, the website says 34D. Which is right?
+- [ ] Correct New Lynn's address in Shopify admin: change 32d to **34D** Portage Road (Cayden confirmed 34D
+      on 2026-12-27; the website is already right). Steps: `PICKUP-SETUP.md`, step 1.
 - [ ] Set up the other bakeries using `PICKUP-SETUP.md`, starting with Ponsonby.
-- [ ] Say yes or no to trialling a way for the cart to pass the chosen bakery to checkout.
-- [ ] OK to delete the numbered copies in `shopify/build/` and `shopify/build-simplified/`?
+- [ ] Say yes or no to trialling a way for the cart to pass the chosen bakery to checkout. Needs a second
+      bakery set up first, or there is nothing to choose between.
 - [ ] Before any push: GitHub's `feat/shopify-simplification` has a commit this folder lacks (7a38ffa,
       stray "… 2" files), and `main` has the separate unfinished `theme/` folder, whose tests fail.
 
