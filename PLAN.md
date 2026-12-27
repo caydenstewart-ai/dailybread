@@ -30,7 +30,8 @@ for how the theme and the Live product IDs setting work.
     numbered copies ("theme 3.liquid") since a clean rebuild. They were not uploaded.
     With Cayden's OK, 282 were moved to the Mac's Trash the same day (158 from `build/`, 124 from
     `build-simplified/`), after checking each was a duplicate or already in git. If more appear, check
-    before uploading.
+    before uploading. They did: 125 were back in `build/` by that evening, cause still unknown. Keep
+    building to a temporary folder.
 - [x] Note any uncommitted work, and which other copies of the project on my Mac are out of date
   - 2026-12-27: the brand look work was committed (c71fe06), later undone (204d3be). Work in this copy
     (`Documents/Daily Bread Site/Codex/Current Project/new-chat/source`). Other copies found were behind
@@ -52,7 +53,8 @@ for how the theme and the Live product IDs setting work.
   - Problem: the store clock isn't on Auckland time. An order placed at about 2:51 pm on 27 December shows
     as 8:51 pm on 26 December, which fits US Eastern time. Weights also show in pounds.
 - [ ] Decide how pickup works in Shopify checkout (pickup locations, shipping profiles). Tell me exactly what to set up in admin
-  - Steps are in `PICKUP-SETUP.md`. Not ticked: they need doing in admin, and a decision (below).
+  - Decided: Shopify's own store pickup, one location per bakery, with our cart passing on the choice.
+    Steps are in `PICKUP-SETUP.md`. Not ticked: Federal St still needs turning on (below).
   - Found before Ponsonby was set up: "Daily Bread - New Lynn" was the only pickup shop at checkout. Choosing Ponsonby in the cart gave New Lynn at
     checkout, with no date shown and **Ship** also offered.
   - Found: checkout can open on **Ship** even when the customer chose pickup in our cart.
@@ -63,8 +65,10 @@ for how the theme and the Live product IDs setting work.
   - 2026-12-27: done by Cayden. Checkout now shows 34D.
 - [x] Set up the other bakeries using `PICKUP-SETUP.md`
   - 2026-12-27: pickup is on for nine. Checkout lists them all for Rēwena, with "2-4 days".
-- [ ] Decide what to do about **Federal St**. Our cart offers it, but its pickup is off in Shopify, so
-      checkout opened on Britomart with no warning. Turn it on, or hide it in the cart.
+- [ ] Turn on pickup for **Federal St** in Shopify admin (Cayden's decision, 2026-12-27). Steps:
+      `PICKUP-SETUP.md`, step 5. Until then, choosing it in our cart opens checkout on another shop.
+  - Our cart only offers Federal St dates from 11 January, when it reopens, and weekdays only. Shopify
+    checkout can't enforce either.
 - [x] Pass the chosen bakery to checkout (Cayden said yes, 2026-12-27)
   - Built in `dist/shop/shopify.js` (`setCheckoutDelivery`) and `shopify-checkout.js`. Independent review
     done; `pnpm check` passes (174 tests, axe). How it works: `shopify/README.md`.
@@ -79,6 +83,10 @@ for how the theme and the Live product IDs setting work.
       but the site saves "Pickup location" and "Requested date". Update it or retire it?
 - [ ] Before any push: GitHub's `feat/shopify-simplification` has a commit this folder lacks (7a38ffa,
       stray "… 2" files), and `main` has the separate unfinished `theme/` folder, whose tests fail.
+- [ ] The other copy, `GitHub/dailybread`, is stopped partway through merging `feat/merge-brand-look` into
+      `main`, with a conflict in `AGENTS.md`. Finish it or cancel it? Not touched.
+- [ ] Check costs before the real store: the session that added the bakeries saw a new location given POS
+      Pro, which is normally a paid add-on.
 
 ## Phase 2 — Roll out products one at a time
 For each product, in this order: I make it Active, put it on the Online Store
