@@ -63,6 +63,15 @@ for how the theme and the Live product IDs setting work.
 - [ ] Set up the other bakeries using `PICKUP-SETUP.md`, starting with Ponsonby.
 - [ ] Say yes or no to trialling a way for the cart to pass the chosen bakery to checkout. Needs a second
       bakery set up first, or there is nothing to choose between.
+  - Researched 2026-12-27, nothing built or tested. Shopify documents a cart setting that prefills the
+    pickup shop at checkout (`cartBuyerIdentityUpdate`, `preferences.delivery.pickupHandle`). No app or
+    token looks necessary. It only prefills: the customer can still change it.
+  - Main doubt: whether our theme's cart ID works with that API. Shopify staff have given opposite answers.
+    So try that first in the browser on the dev store, before writing any code.
+  - If it works: about 60 lines in `shopify/snippets/db-shopify-data.liquid`, `dist/shop/shopify.js`,
+    `cart-model.js` and `shopify-checkout.js`. Checkout must still open if the call fails or is slow.
+- [ ] `scripts/shopify-pickup-pilot.mjs` looks out of date: it checks for "Pickup bakery" and "Pickup date",
+      but the site saves "Pickup location" and "Requested date". Update it or retire it?
 - [ ] Before any push: GitHub's `feat/shopify-simplification` has a commit this folder lacks (7a38ffa,
       stray "… 2" files), and `main` has the separate unfinished `theme/` folder, whose tests fail.
 

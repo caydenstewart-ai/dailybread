@@ -1,7 +1,7 @@
 # Setting up pickup in Shopify
 
 Click-by-click steps for Cayden. Written 2026-12-27 from Shopify's help pages and a look at the dev
-store's checkout. Nobody has walked through them in the admin yet, so a label may differ slightly.
+store's checkout, then checked again against Shopify's help pages the same day. Nobody has walked through them in the admin yet, so a label may differ slightly.
 
 ## What happens today
 
@@ -33,7 +33,8 @@ days" setting. It is not the date the customer chose.
 First, the store's clock. The first test order showed a time 18 hours behind Auckland.
 
 1. Click **Settings** (bottom left), then **General**. Find **Store defaults**.
-2. Set **Time zone** to **Auckland**. Set the **Unit system** to **Metric**. Click **Save**.
+2. Set **Time zone** to **Auckland**. Set the **Unit system** to **Metric** and the **Default weight
+   unit** to **kg**. Click **Save**.
 
 Then New Lynn:
 
@@ -74,17 +75,21 @@ New locations start with nothing in stock. This matters even though we don't cou
 
 1. **Products > Rēwena sourdough**.
 2. Find **Inventory**, click **Edit locations**, tick the new bakery, click **Done**, then **Save**.
-3. If you can't see that, click each option (Whole, Sandwich slice, Toast slice) and do it there.
+3. Check all three options (Whole, Sandwich slice, Toast slice) are stocked there. If you can't see
+   **Edit locations**, send me a screenshot.
 
-## Step 4: Check the shipping zone
+## Step 4: Add the bakery to the shipping profile
 
-1. **Settings > Shipping and delivery**. Open the shipping profile that contains Rēwena.
-2. If the new bakery is listed as not shipping or not fulfilling, add it to the profile.
-3. Check it has a zone that includes **New Zealand**. If the zone has no rates, click **Add rate > New
-   rate**, then **Done** without adding a price.
+Shopify puts every new location under **Not fulfilling from**, so this step is always needed.
+
+1. **Settings > Shipping and delivery**. Under **Shipping profiles**, click the one that contains Rēwena.
+2. Under **Fulfillment locations**, click **Add location**, select the bakery, click **Add**. This lets it
+   share New Lynn's shipping zone.
+3. Check the zone includes **New Zealand**, then click **Save** if Shopify shows it.
 
 If you see **Shipping options** arranged by market instead of **Shipping profiles**, stop and send me a
-screenshot. That is Shopify's newer layout and these steps may not fit.
+screenshot. That is Shopify's newer layout and these steps may not fit. If Shopify offers to upgrade you to
+it, leave it for now.
 
 ## Step 5: Turn pickup on
 
@@ -109,7 +114,7 @@ limit Federal St to weekdays. Our cart checks all of these, but Shopify checkout
 | Staff check the order | Free. Bakery and date are saved with the order | Relies on people. The two bakeries can disagree |
 | Cart passes the bakery to checkout | Checkout would start on the chosen bakery | Needs a trial. The customer can still change it |
 | Pickup date app | Enforces dates and cutoffs | Monthly cost, and may duplicate our date picker |
-| Custom checkout rule (a "Function") | Blocks orders that break our rules | A custom one needs the Shopify Plus plan |
+| Custom checkout rule (a "Function") | Blocks orders that break our rules | A custom one needs the Shopify Plus plan. An App Store app that does it works on any plan |
 
 **Suggested:** set up the bakeries, then let me trial passing the bakery to checkout. Decide between an
 app and a custom rule in Phase 3.
@@ -118,6 +123,9 @@ app and a custom rule in Phase 3.
 
 - [Pickup in store](https://help.shopify.com/en/manual/fulfillment/setup/delivery-methods/pickup-in-store)
 - [Locations and plan limits](https://help.shopify.com/en/manual/fulfillment/setup/locations/setup)
+- [Locations in shipping profiles](https://help.shopify.com/en/manual/fulfillment/setup/shipping-profiles/managing-fulfillment-locations)
+- [Shopify's newer shipping layout](https://help.shopify.com/en/manual/fulfillment/setup/shipping-options/whats-changing-with-shipping)
+- [Store settings](https://help.shopify.com/en/manual/intro-to-shopify/initial-setup/setup-business-settings)
 - [Inventory at locations](https://help.shopify.com/en/manual/locations/assigning-inventory-to-locations)
 - [Cart delivery preferences](https://shopify.dev/docs/api/storefront/latest/objects/CartDeliveryPreference)
 - [Functions and plans](https://shopify.dev/docs/api/functions/latest)
