@@ -99,8 +99,11 @@ Cayden to set up more in Shopify, until Cayden says the pitch is done. Rēwena i
 - [x] Write and rehearse a five-minute demo: `DEMO-SCRIPT.md`
   - Found: Daily Bread's current site already runs on Shopify and uses the Zapiet app for pickup dates. So this
     is a new design for their shop, not a move to Shopify, and pickup should connect to Zapiet if they keep it.
-  - Found: on Shopify, the bakery chosen on the home page doesn't carry through to the cart. The customer
-    chooses it again there. Improve it before the pitch?
+- [x] Carry the bakery picked on Home or Shop into the cart (Cayden said yes, 2026-12-27)
+  - A saved bakery and date are never changed by it, even if the date has passed. Independent review done and
+    both its findings fixed. `pnpm check` passes (179 tests, axe).
+  - Tested on the unpublished theme "Daily Bread pitch 2026-12-27" (#191119622253) at 1280 and 375 px, through
+    to checkout. This is also the first upload with the regrouped `dist/` folders. Use this theme for the pitch.
 
 For each product, in this order: I make it Active, put it on the Online Store
 channel and give its variants the right SKUs and titles. Then add its ID to
