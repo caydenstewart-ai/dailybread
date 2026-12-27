@@ -81,20 +81,22 @@ for how the theme and the Live product IDs setting work.
   - Not tested on Shopify: local delivery, a bakery without stock, a real phone or Safari, or a completed
     order from this theme. The theme was built before `dist/` was regrouped into folders; a build from the
     new layout has the same code lines, but has not been uploaded.
-- [ ] Stock Kibbled Rye at the other nine bakeries: `PRODUCT-CHECKLIST.md`, step 1.
-- [ ] Decide whether Shopify counts stock, which products can be posted nationwide, and whether drinks are sold
+- [ ] After the pitch: decide whether Shopify counts stock, which products can be posted nationwide, and whether drinks are sold
       online. See "Decisions for you" in `PRODUCT-CHECKLIST.md`.
-- [ ] Set the five Christmas products to Draft in Shopify? They finished on 24 December but are still Active.
+- [ ] After the pitch: set the five Christmas products to Draft in Shopify? They finished on 24 December but are still Active.
 - [ ] `scripts/shopify-pickup-pilot.mjs` looks out of date: it checks for "Pickup bakery" and "Pickup date",
       but the site saves "Pickup location" and "Requested date". Update it or retire it?
 - [ ] Before any push: GitHub's `feat/shopify-simplification` has a commit this folder lacks (7a38ffa,
       stray "… 2" files), and `main` has the separate unfinished `theme/` folder, whose tests fail.
 - [ ] The other copy, `GitHub/dailybread`, is stopped partway through merging `feat/merge-brand-look` into
       `main`, with a conflict in `AGENTS.md`. Finish it or cancel it? Not touched.
-- [ ] Check costs before the real store: the session that added the bakeries saw a new location given POS
+- [ ] After the pitch: check costs before the real store: the session that added the bakeries saw a new location given POS
       Pro, which is normally a paid add-on.
 
 ## Phase 2 — Roll out products one at a time
+**Paused, 2026-12-27.** Cayden is pitching the idea to Daily Bread first. Don't start Phases 2 to 5, or ask
+Cayden to set up more in Shopify, until Cayden says the pitch is done. Rēwena is the working example.
+
 For each product, in this order: I make it Active, put it on the Online Store
 channel and give its variants the right SKUs and titles. Then add its ID to
 Live product IDs on the dev theme and test add, change, remove, reload and totals.
