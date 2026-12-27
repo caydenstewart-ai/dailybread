@@ -8,6 +8,7 @@
 | Delivery fees, minimum, postcodes, closure days | `dist/data/business.js` | Update the dated test fixtures if the season changed, then `pnpm check` |
 | Product name, price, photo or description | `dist/catalogue.js` | Never reorder or remove variants (see below). `pnpm check` |
 | Page wording | `templates/`, then `pnpm build` | Commit templates and generated HTML together |
+| Fonts and colours | `dist/*.woff2` and the brand look section at the end of `dist/bakery.css` | Black, white and grey only. New fonts must be self-hosted and cover ā, ē, ī, ō, ū |
 | Photography | Add the file to `dist/`, reference it in the catalogue or gallery settings | Keep alt text accurate. Compare screenshots (see README) |
 | Preview deployment | Push a branch. Cloudflare builds a preview behind Access | Run the smoke checks in [ROLLBACK.md](ROLLBACK.md) |
 | Roll back a faulty release | Cloudflare Pages rollback | [ROLLBACK.md](ROLLBACK.md). Needs authorisation |

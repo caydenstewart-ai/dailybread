@@ -1,5 +1,12 @@
 # Bakehouse changelog
 
+## 2026-12-27 · Brand look and layout fixes
+
+- Headlines use Federo, chosen to match the logo, and Inter Tight now loads for body text. Both are self-hosted. The interface is strictly black, white and grey.
+- The home page tells the 600-year-old starter story. Labels are sentence case and larger.
+- Fixed the invisible postcode field, misaligned pickup expander, crowded award cards, menu column gap, About heading order, and the holiday page's cart position and missing count.
+- The catering event button emails the team instead of reopening the menu.
+
 ## 2026-12-26 · Seasonal end dates and Shopify cart fixes
 
 - Seasonal products have a last day on sale (`availableUntil`). Christmas products, the home page tart feature and passed holiday order deadlines now disappear by themselves.

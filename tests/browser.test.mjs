@@ -999,3 +999,35 @@ for (const viewport of viewports) {
       }
     }));
 }
+
+test("the holiday page shows how many items are in the cart", () =>
+  journey(viewports[0], async (page, origin) => {
+    await page.goto(origin + "/holiday-hours");
+    await page.locator(".cartbtn", { hasText: "Cart (0)" }).waitFor();
+    await page.evaluate(() =>
+      localStorage.setItem("dailybread-demo-cart-v2", JSON.stringify({ "3_0": 2 })),
+    );
+    await page.reload();
+    await page.locator(".cartbtn", { hasText: "Cart (2)" }).waitFor();
+  }));
+
+test("headlines and body text use the self-hosted fonts, including macrons", () =>
+  journey(viewports[0], async (page, origin) => {
+    await page.goto(origin + "/#p-3");
+    await page.getByRole("heading", { name: "Rēwena sourdough", level: 1 }).waitFor();
+    const loaded = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts]
+        .filter(({ status }) => status === "loaded")
+        .map(({ family }) => family.replaceAll('"', ""));
+    });
+    for (const family of ["Federo", "Marcellus", "Inter Tight"])
+      assert.ok(loaded.includes(family), family + " did not load");
+  }));
+
+test("the event enquiry button opens an email", () =>
+  journey(viewports[0], async (page, origin) => {
+    await page.goto(origin + "/#catering");
+    const link = page.getByRole("link", { name: "Email us about your event" });
+    assert.match(await link.getAttribute("href"), /^mailto:.+subject=Event%20enquiry$/);
+  }));
