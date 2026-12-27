@@ -19,6 +19,7 @@ let lines = new Map();
 let backend = null;
 let livePrices = new Map();
 let liveNote = "";
+let liveToken = "";
 let queue = Promise.resolve();
 let notice = "";
 
@@ -30,6 +31,9 @@ export const isShopify = () => backend !== null;
 
 // The customer's note as Shopify holds it, so a note from an earlier visit is kept, not erased.
 export const cartNote = () => liveNote;
+
+// Identifies the Shopify cart to the Storefront API. It is a secret: never log or show it.
+export const cartToken = () => liveToken;
 
 // A message about the last change that succeeded only in part, such as a stock limit. Read once.
 export function takeNotice() {
@@ -244,6 +248,7 @@ function applyCart(cart) {
   lines = next;
   livePrices = prices;
   liveNote = cart.note ?? "";
+  liveToken = cart.token ?? "";
   return unknown;
 }
 

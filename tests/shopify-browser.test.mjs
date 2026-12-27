@@ -36,7 +36,9 @@ async function shop(viewport, run, { variants = rewenaVariants, delay = 0, seed 
       await route.fulfill({ status: 200, headers, body: themeHtml(await response.text()) });
     },
   );
-  await page.route(/\/cart(\/(add|change|update))?\.js$/, async (route) => {
+  // The Ajax cart, plus the Storefront API that Checkout uses to set the delivery preference.
+  const api = /\/(cart(\/(add|change|update))?\.js|api\/2026-10\/graphql\.json)$/;
+  await page.route(api, async (route) => {
     const request = route.request();
     if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
     const body = request.postData();
@@ -298,6 +300,31 @@ test("a price or stock change since the customer last looked stops checkout once
     await page.waitForURL("**/checkout");
   }));
 
+test("Checkout tells Shopify which bakery was chosen before opening checkout", () =>
+  shop(viewports[1], async (page, origin, fake) => {
+    let openedWith;
+    await page.route("**/checkout", (route) => {
+      openedWith = structuredClone(fake.state.delivery);
+      return route.fulfill({ status: 200, contentType: "text/html", body: "<h1>Checkout</h1>" });
+    });
+    await page.goto(origin + "/#p-3");
+    await page.locator("#v-product.on").waitFor();
+    await addProduct(page).click();
+    await page
+      .locator("#pd .add-feedback")
+      .getByText(/added to cart/)
+      .waitFor();
+    await page.goto(origin + "/#cart");
+    await page.locator('[data-cart-line="3_0"]').waitFor();
+    await page.locator("#bakery").selectOption("Ponsonby");
+    await page.locator("#pickup-day").selectOption(await firstDate(page));
+    await checkout(page).click();
+    await page.waitForURL("**/checkout");
+    assert.deepEqual(openedWith, { deliveryMethod: ["PICK_UP"], pickupHandle: ["97576484973"] });
+    const change = fake.state.requests.find((request) => request.body?.variables);
+    assert.equal(change.body.variables.cartId, "gid://shopify/Cart/fake-cart-token?key=fake-key");
+  }));
+
 test("Checkout works from the keyboard", () =>
   shop(viewports[1], async (page, origin, fake) => {
     await page.goto(origin + "/#p-3");
@@ -430,3 +457,415 @@ test("an empty Shopify cart is called empty once it has been read", () =>
     await page.goto(origin + "/#cart");
     await page.getByRole("heading", { name: "Your cart is empty." }).waitFor();
   }));
+
+// Checkout and the delivery preference. The exact wording is what the customer must see.
+const graphqlPath = "**/api/2026-10/graphql.json";
+const again = " Press Checkout again to continue.";
+const keptNewLynn =
+  "Checkout may still show New Lynn. Please choose Ponsonby there before you pay." + again;
+const keptOther = (bakery) =>
+  `Checkout may still show another bakery. Please choose ${bakery} there before you pay.${again}`;
+const keptPickup =
+  "Checkout may still show pickup. Please choose Ship there before you pay." + again;
+const keptShip =
+  "Checkout may still show Ship. Please choose Pickup and Ponsonby there before you pay." + again;
+const cartChanged =
+  "Your cart changed, so prices or availability may differ. Check it, then choose Checkout again.";
+
+const newLynnPickup = { deliveryMethod: ["PICK_UP"], pickupHandle: ["97202241645"] };
+// Shopify keeps this choice whatever the page asks for.
+const stuck = (delivery) => (fake) => {
+  fake.state.items.set(rewenaVariants[0].id, 1);
+  fake.state.delivery = delivery;
+  fake.state.deliveryLocked = true;
+};
+// Enough lines that, on a phone, the Checkout button and the message are not on one screen.
+const tallCart = (delivery) => (fake) => {
+  stuck(delivery)(fake);
+  for (const variant of rewenaVariants) fake.state.items.set(variant.id, 2);
+};
+
+const openCart = async (page, origin, bakery = "Ponsonby") => {
+  await page.goto(origin + "/#cart");
+  await page.locator('[data-cart-line="3_0"]').waitFor();
+  // A choice saved by an earlier visit is shown as a summary, so there is nothing to choose.
+  if (!(await page.locator("#bakery").isVisible())) return;
+  await page.locator("#bakery").selectOption(bakery);
+  await page.locator("#pickup-day").selectOption(await firstDate(page));
+};
+// A saved pickup is changed the way a customer does it: edit, choose, save.
+const changeBakery = async (page, bakery) => {
+  await page.getByRole("button", { name: "Edit pickup" }).click();
+  await page.locator("#bakery").selectOption(bakery);
+  await page.locator("#pickup-day").selectOption(await firstDate(page));
+  await page.getByRole("button", { name: "Save pickup" }).click();
+};
+const mutations = (fake) => fake.state.requests.filter((request) => request.body?.variables);
+const sentDelivery = (request) => request.body.variables.buyerIdentity.preferences.delivery;
+const message = (page) => page.locator("#cart-quantity-message");
+
+async function waitForMessage(page, text) {
+  await page.waitForFunction(
+    (expected) => document.querySelector("#cart-quantity-message").textContent === expected,
+    text,
+  );
+  assert.equal(new URL(page.url()).pathname, "/");
+}
+
+// Inside the screen, below the sticky header, and not covered by anything else.
+async function assertMessageOnScreen(page) {
+  const box = await message(page).evaluate((element) => {
+    const { top, bottom, left, right, height } = element.getBoundingClientRect();
+    const covered = [top + 2, (top + bottom) / 2, bottom - 2].filter(
+      (y) => !element.contains(document.elementFromPoint((left + right) / 2, y)),
+    );
+    const header = document.querySelector("header").getBoundingClientRect();
+    return {
+      top,
+      bottom,
+      left,
+      right,
+      height,
+      headerBottom: header.bottom,
+      covered,
+      width: globalThis.innerWidth,
+      screen: globalThis.innerHeight,
+    };
+  });
+  const detail = JSON.stringify(box);
+  assert.ok(box.height > 0, detail);
+  assert.ok(box.top >= Math.max(0, box.headerBottom), detail);
+  assert.ok(box.bottom <= box.screen, detail);
+  assert.ok(box.left >= 0 && box.right <= box.width, detail);
+  assert.deepEqual(box.covered, [], detail);
+}
+
+async function assertButtonReady(page) {
+  const button = page.locator("#checkout");
+  assert.equal(await button.isEnabled(), true);
+  assert.equal(await button.textContent(), "Checkout");
+  assert.equal(await button.getAttribute("aria-busy"), null);
+}
+
+// Everything the page shows or logs, so a test can prove the secret cart token is in neither.
+function watchForToken(page) {
+  const logged = [];
+  page.on("console", (entry) => logged.push(entry.text()));
+  return async () => {
+    const shown = await page.evaluate(() => document.documentElement.outerHTML);
+    assert.doesNotMatch(
+      [shown, page.url(), ...logged].join("\n"),
+      /fake-cart-token|fake-key/,
+      "the cart token is in the page or the console",
+    );
+  };
+}
+
+for (const viewport of viewports) {
+  test(`${viewport.name} warns on screen when Shopify kept another bakery, then lets checkout open`, () =>
+    shop(
+      viewport,
+      async (page, origin, fake) => {
+        const assertNoToken = watchForToken(page);
+        await openCart(page, origin);
+        await checkout(page).click();
+        await waitForMessage(page, keptNewLynn);
+        await assertMessageOnScreen(page);
+        await assertButtonReady(page);
+        assert.equal(await page.locator("#checkout-error").isVisible(), false);
+        await assertNoToken();
+        await checkout(page).click();
+        await page.waitForURL("**/checkout");
+        assert.equal(mutations(fake).length, 2);
+        await assertNoToken();
+      },
+      { seed: tallCart(newLynnPickup) },
+    ));
+
+  test(`${viewport.name} shows the "cart changed" message on screen`, () =>
+    shop(
+      viewport,
+      async (page, origin, fake) => {
+        await openCart(page, origin);
+        fake.store.get(rewenaVariants[0].id).price = 1500;
+        await checkout(page).click();
+        await waitForMessage(page, cartChanged);
+        await assertMessageOnScreen(page);
+        await assertButtonReady(page);
+      },
+      { seed: tallCart(newLynnPickup) },
+    ));
+
+  // The other tests run with reduced motion. Most customers have smooth scrolling on, and focusing
+  // the button starts a scroll that must not stop the message coming into view. The delay stands in
+  // for the network: with instant replies the message appears before that scroll has begun.
+  test(`${viewport.name} shows the warning and keeps keyboard focus with normal motion`, () =>
+    shop(
+      viewport,
+      async (page, origin) => {
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        await openCart(page, origin);
+        await page.evaluate(() => globalThis.scrollTo({ top: 0, behavior: "instant" }));
+        await checkout(page).focus();
+        await page.keyboard.press("Enter");
+        await waitForMessage(page, keptNewLynn);
+        await page.waitForTimeout(800); // long enough for any smooth scroll to finish
+        await assertMessageOnScreen(page);
+        await assertButtonReady(page);
+        assert.equal(await page.evaluate(() => document.activeElement.id), "checkout");
+        await page.keyboard.press("Enter");
+        await page.waitForURL("**/checkout");
+      },
+      { seed: tallCart(newLynnPickup), delay: 40 },
+    ));
+}
+
+test("a warning does not take the customer out of the notes box", () =>
+  shop(
+    viewports[1],
+    async (page, origin) => {
+      await openCart(page, origin);
+      await page.locator(".cart-notes summary").click();
+      await checkout(page).click();
+      await page.locator(".sheet-foot textarea").focus();
+      await waitForMessage(page, keptNewLynn);
+      assert.equal(await page.evaluate(() => document.activeElement.tagName), "TEXTAREA");
+    },
+    { seed: tallCart(newLynnPickup), delay: 100 },
+  ));
+
+test("warns again after the customer changes bakery, if Shopify still keeps the old one", () =>
+  shop(
+    viewports[0],
+    async (page, origin) => {
+      await openCart(page, origin, "Ponsonby");
+      await checkout(page).click();
+      await waitForMessage(page, keptOther("Ponsonby"));
+      // Each change of bakery, including back to an earlier one, is warned about again.
+      for (const bakery of ["New Lynn", "Ponsonby"]) {
+        await changeBakery(page, bakery);
+        await checkout(page).click();
+        await waitForMessage(page, keptOther(bakery));
+        await assertMessageOnScreen(page);
+      }
+      await checkout(page).click();
+      await page.waitForURL("**/checkout");
+    },
+    { seed: stuck({ deliveryMethod: ["PICK_UP"], pickupHandle: ["123"] }) },
+  ));
+
+test("after a warning, choosing the bakery Shopify kept removes it and opens checkout", () =>
+  shop(
+    viewports[1],
+    async (page, origin) => {
+      await page.addInitScript(() =>
+        globalThis.addEventListener("pagehide", () =>
+          globalThis.sessionStorage.setItem(
+            "qa-message",
+            document.querySelector("#cart-quantity-message").textContent,
+          ),
+        ),
+      );
+      await openCart(page, origin);
+      await checkout(page).click();
+      await waitForMessage(page, keptNewLynn);
+      await changeBakery(page, "New Lynn");
+      await checkout(page).click();
+      await page.waitForURL("**/checkout");
+      assert.equal(await page.evaluate(() => globalThis.sessionStorage.getItem("qa-message")), "");
+    },
+    { seed: stuck(newLynnPickup) },
+  ));
+
+for (const [method, label] of [
+  ["local", "Local delivery"],
+  ["shipping", "Nationwide shipping"],
+]) {
+  test(`warns when ${label.toLowerCase()} is wanted but Shopify kept pickup`, () =>
+    shop(
+      viewports[0],
+      async (page, origin, fake) => {
+        await page.goto(origin + "/#cart");
+        await page.locator('[data-cart-line="3_0"]').waitFor();
+        await page.getByRole("radio", { name: label }).check();
+        if (method === "local") {
+          await page.getByRole("textbox", { name: "Delivery postcode" }).fill("0600");
+          await page.locator("#postcode-form").getByRole("button", { name: "Check" }).click();
+        }
+        const dates = page.locator(`[data-method="${method}"] select`);
+        if (await dates.count()) {
+          const values = await dates
+            .locator("option")
+            .evaluateAll((options) => options.map((option) => option.value).filter(Boolean));
+          await dates.selectOption(values[0]);
+        }
+        await checkout(page).click();
+        await waitForMessage(page, keptPickup);
+        await assertMessageOnScreen(page);
+        assert.deepEqual(sentDelivery(mutations(fake)[0]), {
+          deliveryMethod: ["SHIPPING"],
+          pickupHandle: [],
+        });
+        await checkout(page).click();
+        await page.waitForURL("**/checkout");
+      },
+      { seed: tallCart(newLynnPickup) },
+    ));
+}
+
+test("warns when pickup is wanted but Shopify kept shipping", () =>
+  shop(
+    viewports[0],
+    async (page, origin) => {
+      await openCart(page, origin);
+      await checkout(page).click();
+      await waitForMessage(page, keptShip);
+      await assertMessageOnScreen(page);
+      await checkout(page).click();
+      await page.waitForURL("**/checkout");
+    },
+    { seed: tallCart({ deliveryMethod: ["SHIPPING"], pickupHandle: [] }) },
+  ));
+
+test("checkout opens with no message however the preference request fails", () =>
+  shop(
+    viewports[1],
+    async (page, origin) => {
+      const assertNoToken = watchForToken(page);
+      // What the cart page was showing at the moment it was left.
+      await page.addInitScript(() =>
+        globalThis.addEventListener("pagehide", () => {
+          const error = document.querySelector("#checkout-error");
+          if (error)
+            globalThis.sessionStorage.setItem(
+              "qa-leaving",
+              JSON.stringify([
+                error.hidden ? "" : error.textContent,
+                document.querySelector("#cart-quantity-message").textContent,
+              ]),
+            );
+        }),
+      );
+      // Each bad answer also carries a kept bakery that differs, so trusting it would warn.
+      const mismatch = {
+        cartBuyerIdentityUpdate: {
+          cart: { buyerIdentity: { preferences: { delivery: newLynnPickup } } },
+          userErrors: [],
+        },
+      };
+      const locations = {
+        locations: {
+          nodes: [{ id: "gid://shopify/Location/97576484973", name: "Daily Bread - Ponsonby" }],
+        },
+      };
+      const answer = (status, body) => ({
+        status,
+        contentType: "application/json",
+        body: JSON.stringify(body),
+      });
+      const failures = {
+        "HTTP 500": (route, data) => route.fulfill(answer(500, { data })),
+        "network abort": (route) => route.abort("failed"),
+        "invalid JSON": (route) =>
+          route.fulfill({ status: 200, contentType: "application/json", body: "<html>" }),
+        "GraphQL errors": (route, data) =>
+          route.fulfill(answer(200, { data, errors: [{ message: "No" }] })),
+        userErrors: (route, data) =>
+          route.fulfill(
+            answer(200, {
+              data: {
+                cartBuyerIdentityUpdate: {
+                  ...data.cartBuyerIdentityUpdate,
+                  userErrors: [{ code: "INVALID" }],
+                },
+              },
+            }),
+          ),
+      };
+      for (const [name, fail] of Object.entries(failures)) {
+        // Fail the first request (the bakery list), then only the second (the change itself).
+        for (const step of name === "userErrors" ? ["change"] : ["bakery list", "change"]) {
+          let failed = 0;
+          await page.unroute(graphqlPath);
+          await page.route(graphqlPath, (route) => {
+            const change = Boolean(route.request().postDataJSON().variables);
+            if (change !== (step === "change"))
+              return route.fulfill(answer(200, { data: change ? mismatch : locations }));
+            failed++;
+            return fail(route, change ? mismatch : locations);
+          });
+          await openCart(page, origin);
+          await checkout(page).click();
+          await page.waitForURL("**/checkout");
+          assert.equal(failed, 1, `${name} at the ${step}`);
+          const leaving = await page.evaluate(() =>
+            globalThis.sessionStorage.getItem("qa-leaving"),
+          );
+          assert.deepEqual(JSON.parse(leaving), ["", ""], `${name} at the ${step}`);
+          await assertNoToken();
+        }
+      }
+    },
+    { seed: (fake) => fake.state.items.set(rewenaVariants[0].id, 1) },
+  ));
+
+test("checkout opens after about 3 seconds when Shopify never answers", () =>
+  shop(
+    viewports[0],
+    async (page, origin) => {
+      let started;
+      let opened;
+      let asked = 0;
+      page.on("request", (request) => {
+        if (new URL(request.url()).pathname === "/checkout") opened ??= Date.now();
+      });
+      // The bakery list is slow and the change never answers: one limit must cover both.
+      await page.route(graphqlPath, async (route) => {
+        started ??= Date.now();
+        if (++asked > 1) return;
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await route.fallback();
+      });
+      await openCart(page, origin);
+      await checkout(page).click();
+      await page.waitForURL("**/checkout", { timeout: 8000 });
+      const waited = opened - started;
+      assert.equal(asked, 2);
+      assert.ok(waited >= 2700 && waited < 4000, `checkout opened after ${waited} ms`);
+    },
+    { seed: (fake) => fake.state.items.set(rewenaVariants[0].id, 1) },
+  ));
+
+test("a bakery with no Shopify location sends no bakery and opens checkout without a warning", () =>
+  shop(
+    viewports[1],
+    async (page, origin, fake) => {
+      await openCart(page, origin, "Belmont");
+      await checkout(page).click();
+      await page.waitForURL("**/checkout");
+      assert.equal(mutations(fake).length, 1);
+      assert.deepEqual(sentDelivery(mutations(fake)[0]), {
+        deliveryMethod: ["PICK_UP"],
+        pickupHandle: [],
+      });
+    },
+    // Shopify still holds New Lynn, which would be a mismatch for any set-up bakery.
+    { seed: stuck(newLynnPickup) },
+  ));
+
+test("pressing Checkout twice quickly sends one preference change", () =>
+  shop(
+    viewports[0],
+    async (page, origin, fake) => {
+      // Checkout is slow to load, so the cart page stays alive long enough for a second attempt.
+      await page.route("**/checkout", async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        await route.fallback();
+      });
+      await openCart(page, origin);
+      await checkout(page).dblclick();
+      await page.waitForURL("**/checkout");
+      assert.equal(mutations(fake).length, 1);
+    },
+    { delay: 300, seed: (fake) => fake.state.items.set(rewenaVariants[0].id, 1) },
+  ));

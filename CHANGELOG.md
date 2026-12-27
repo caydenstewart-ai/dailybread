@@ -6,6 +6,7 @@
 - The catering event button emails the team instead of reopening the menu.
 - The Shopify theme no longer fails to load when a customer's saved pickup date is too late to order.
 - The new fonts and brand look tried the same day were undone to keep the existing design.
+- In the Shopify theme, Checkout asks Shopify to open on the chosen delivery method and bakery, and warns once if Shopify kept an earlier choice.
 
 ## 2026-12-26 · Seasonal end dates and Shopify cart fixes
 

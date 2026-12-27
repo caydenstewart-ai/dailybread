@@ -41,6 +41,11 @@ export function shopifyConfig(variants = rewenaVariants, live = [3]) {
   };
 }
 
+export const pickupLocations = [
+  { id: "gid://shopify/Location/97202241645", name: "Daily Bread - New Lynn" },
+  { id: "gid://shopify/Location/97576484973", name: "Daily Bread - Ponsonby" },
+];
+
 export function createFakeShopify(variants = rewenaVariants) {
   const store = new Map(variants.map((variant) => [variant.id, { ...variant }]));
   const state = {
@@ -51,6 +56,9 @@ export function createFakeShopify(variants = rewenaVariants) {
     // overstock: "cap" adds or sets what is in stock, "error" refuses with a 422.
     changeOverstock: "cap",
     fail: null,
+    // What checkout would open on. Once `deliveryLocked`, Shopify ignores changes without an error.
+    delivery: { deliveryMethod: [], pickupHandle: [] },
+    deliveryLocked: false,
   };
 
   function cart() {
@@ -71,7 +79,7 @@ export function createFakeShopify(variants = rewenaVariants) {
     });
     const total = items.reduce((sum, item) => sum + item.final_line_price, 0);
     return {
-      token: "fake-cart-token",
+      token: "fake-cart-token?key=fake-key",
       note: state.note,
       attributes: state.attributes,
       item_count: items.reduce((sum, item) => sum + item.quantity, 0),
@@ -111,6 +119,15 @@ export function createFakeShopify(variants = rewenaVariants) {
     }
     if (method === "GET" && path === "/cart.js") return json(200, cart());
     if (method !== "POST") return json(404, {});
+    // The tokenless Storefront API: the pickup locations, then the cart's delivery preference.
+    if (path === "/api/2026-10/graphql.json") {
+      if (!body.variables) return json(200, { data: { locations: { nodes: pickupLocations } } });
+      if (!state.deliveryLocked) state.delivery = body.variables.buyerIdentity.preferences.delivery;
+      const buyerIdentity = { preferences: { delivery: state.delivery } };
+      return json(200, {
+        data: { cartBuyerIdentityUpdate: { cart: { buyerIdentity }, userErrors: [] } },
+      });
+    }
     if (path === "/cart/add.js") {
       for (const { id, quantity } of body.items ?? []) {
         const current = state.items.get(id) ?? 0;

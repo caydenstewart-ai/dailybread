@@ -226,3 +226,101 @@ export function checkoutAttributes({ method, bakery = "", date = "", postcode = 
   if (!values) throw new Error("Unknown fulfilment method " + method);
   return Object.fromEntries(attributeKeys.map((key) => [key, values[key] ?? ""]));
 }
+
+// Asks hosted checkout to open on the customer's delivery method and bakery, using the Storefront
+// API, which needs no token for this. It only sets a starting choice: the customer can change it at
+// checkout, and Shopify silently ignores changes once checkout has been opened.
+// https://shopify.dev/docs/api/storefront/2026-10/mutations/cartBuyerIdentityUpdate
+const storefrontApi = "/api/2026-10/graphql.json";
+const locationPrefix = "Daily Bread - ";
+const locationsQuery = "{locations(first:20){nodes{id name}}}";
+const preferenceMutation = `mutation ($cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!) {
+  cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {
+    cart { buyerIdentity { preferences { delivery { deliveryMethod pickupHandle } } } }
+    userErrors { code }
+  }
+}`;
+
+// Shopify's pickup handle is the numeric part of the location ID.
+const handleOf = (location) => location.id.split("/").pop();
+
+// What to ask for, or null when there is nothing to ask (a gift card). A bakery with no matching
+// Shopify location gets an empty handle, so that we do not leave an earlier bakery behind.
+export function deliveryPreference(method, bakery, locations) {
+  if (method === "local" || method === "shipping")
+    return { deliveryMethod: ["SHIPPING"], pickupHandle: [] };
+  if (method !== "pickup") return null;
+  const match = locations.find((location) => location.name === locationPrefix + bakery);
+  return { deliveryMethod: ["PICK_UP"], pickupHandle: match ? [handleOf(match)] : [] };
+}
+
+export function deliveryPreferenceRequest(token, delivery) {
+  return {
+    query: preferenceMutation,
+    variables: {
+      cartId: "gid://shopify/Cart/" + token,
+      buyerIdentity: { preferences: { delivery } },
+    },
+  };
+}
+
+// The message for the customer when Shopify kept a different method or bakery, otherwise "".
+export function deliveryWarning({ wanted, kept, bakery, locations }) {
+  const [method] = wanted.deliveryMethod;
+  const [handle] = wanted.pickupHandle;
+  const keptMethod = kept?.deliveryMethod?.[0];
+  // A bakery that is not set up in Shopify, or an incomplete reply, is not a mismatch.
+  if ((method === "PICK_UP" && !handle) || !kept?.pickupHandle) return "";
+  const again = " Press Checkout again to continue.";
+  if (method === "SHIPPING") {
+    return keptMethod === "PICK_UP"
+      ? "Checkout may still show pickup. Please choose Ship there before you pay." + again
+      : "";
+  }
+  if (keptMethod === "SHIPPING")
+    return `Checkout may still show Ship. Please choose Pickup and ${bakery} there before you pay.${again}`;
+  const [keptHandle] = kept.pickupHandle;
+  if (keptMethod !== "PICK_UP" || keptHandle === handle) return "";
+  const name = locations.find((location) => handleOf(location) === keptHandle)?.name;
+  const keptBakery = name?.startsWith(locationPrefix)
+    ? name.slice(locationPrefix.length)
+    : "another bakery";
+  return `Checkout may still show ${keptBakery}. Please choose ${bakery} there before you pay.${again}`;
+}
+
+// Sets the preference and returns the warning to show, or "". It never throws or logs: checkout
+// must open whatever happens here, and the cart token is a secret. One time limit covers it all.
+export async function setCheckoutDelivery(
+  { token, method, bakery },
+  { fetch = globalThis.fetch, timeoutMs = 3000 } = {},
+) {
+  const controller = new globalThis.AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  async function ask(body) {
+    const response = await fetch(storefrontApi, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    const { data, errors } = await response.json();
+    if (!response.ok || errors) throw new Error("Storefront API request failed");
+    return data;
+  }
+  try {
+    if (!token) return "";
+    const locations =
+      method === "pickup" ? (await ask({ query: locationsQuery })).locations.nodes : [];
+    const wanted = deliveryPreference(method, bakery, locations);
+    if (!wanted) return "";
+    const reply = await ask(deliveryPreferenceRequest(token, wanted));
+    const { cart, userErrors } = reply.cartBuyerIdentityUpdate;
+    if (userErrors.length) return "";
+    const kept = cart.buyerIdentity.preferences.delivery;
+    return deliveryWarning({ wanted, kept, bakery, locations });
+  } catch {
+    return "";
+  } finally {
+    clearTimeout(timer);
+  }
+}

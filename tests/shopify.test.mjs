@@ -8,6 +8,7 @@ import {
   addLine,
   adjustQuantity,
   cartLines,
+  cartToken,
   changeVariant,
   lineIssue,
   loadShopifyCart,
@@ -22,9 +23,18 @@ import {
   buildMapping,
   checkoutAttributes,
   createCartClient,
+  deliveryPreference,
+  deliveryPreferenceRequest,
+  deliveryWarning,
   errorMessage,
+  setCheckoutDelivery,
 } from "../dist/shop/shopify.js";
-import { createFakeShopify, rewenaVariants, shopifyConfig } from "./helpers/fake-shopify.mjs";
+import {
+  createFakeShopify,
+  pickupLocations,
+  rewenaVariants,
+  shopifyConfig,
+} from "./helpers/fake-shopify.mjs";
 
 const [whole, sandwich, toast] = rewenaVariants.map((variant) => variant.id);
 const pristine = structuredClone(products);
@@ -320,4 +330,115 @@ test("the fulfilment request is repeated in the order note without touching the 
     fulfilmentSummary({ method: "local", postcode: "0600", date: "2026-12-30" }),
     /Local delivery to 0600, requested date 2026-12-30/,
   );
+});
+
+const pickUp = (...pickupHandle) => ({ deliveryMethod: ["PICK_UP"], pickupHandle });
+const ship = { deliveryMethod: ["SHIPPING"], pickupHandle: [] };
+const newLynn = "97202241645";
+const ponsonby = "97576484973";
+
+test("the delivery preference matches the method and the exact bakery name", () => {
+  assert.deepEqual(deliveryPreference("pickup", "Ponsonby", pickupLocations), pickUp(ponsonby));
+  assert.deepEqual(deliveryPreference("pickup", "New Lynn", pickupLocations), pickUp(newLynn));
+  assert.deepEqual(deliveryPreference("local", undefined, pickupLocations), ship);
+  assert.deepEqual(deliveryPreference("shipping", undefined, pickupLocations), ship);
+  assert.equal(deliveryPreference("digital", undefined, pickupLocations), null);
+  // No match, or only a near match, sends no bakery rather than the wrong one.
+  for (const bakery of ["Belmont", "Lynn", "new lynn", ""])
+    assert.deepEqual(deliveryPreference("pickup", bakery, pickupLocations), pickUp(), bakery);
+});
+
+test("the delivery preference request names the cart by its token", () => {
+  const request = deliveryPreferenceRequest("abc?key=def", pickUp(newLynn));
+  assert.match(request.query, /cartBuyerIdentityUpdate\(cartId: \$cartId/);
+  assert.deepEqual(request.variables, {
+    cartId: "gid://shopify/Cart/abc?key=def",
+    buyerIdentity: { preferences: { delivery: pickUp(newLynn) } },
+  });
+});
+
+test("a kept choice that differs from the request is described to the customer", () => {
+  const warning = (wanted, kept, bakery = "Ponsonby") =>
+    deliveryWarning({ wanted, kept, bakery, locations: pickupLocations });
+  const again = " Press Checkout again to continue.";
+  assert.equal(warning(pickUp(ponsonby), pickUp(ponsonby)), "");
+  assert.equal(warning(ship, ship), "");
+  assert.equal(
+    warning(pickUp(ponsonby), pickUp(newLynn)),
+    "Checkout may still show New Lynn. Please choose Ponsonby there before you pay." + again,
+  );
+  for (const kept of [pickUp("123"), pickUp()]) {
+    assert.equal(
+      warning(pickUp(ponsonby), kept),
+      "Checkout may still show another bakery. Please choose Ponsonby there before you pay." +
+        again,
+    );
+  }
+  assert.equal(
+    warning(pickUp(ponsonby), ship),
+    "Checkout may still show Ship. Please choose Pickup and Ponsonby there before you pay." + again,
+  );
+  assert.equal(
+    warning(ship, pickUp(newLynn)),
+    "Checkout may still show pickup. Please choose Ship there before you pay." + again,
+  );
+  // A bakery that is not set up in Shopify is never reported, and neither is a missing reply.
+  assert.equal(warning(pickUp(), pickUp(newLynn), "Belmont"), "");
+  assert.equal(warning(pickUp(), ship, "Belmont"), "");
+  for (const kept of [undefined, null, {}, { deliveryMethod: [], pickupHandle: [] }])
+    assert.equal(warning(pickUp(ponsonby), kept), "");
+});
+
+test("sets the delivery preference for the Shopify cart", async () => {
+  await addLine(3, 0, 1);
+  assert.equal(cartToken(), "fake-cart-token?key=fake-key");
+  const choice = { token: cartToken(), method: "pickup", bakery: "Ponsonby" };
+  assert.equal(await setCheckoutDelivery(choice, { fetch: fake.fetch }), "");
+  assert.deepEqual(fake.state.delivery, pickUp(ponsonby));
+  fake.state.deliveryLocked = true;
+  assert.match(
+    await setCheckoutDelivery({ ...choice, bakery: "New Lynn" }, { fetch: fake.fetch }),
+    /still show Ponsonby\. Please choose New Lynn/,
+  );
+});
+
+test("a delivery preference that cannot be set is silent and never throws", async () => {
+  const choice = { token: "abc?key=def", method: "pickup", bakery: "Ponsonby" };
+  const locations = { data: { locations: { nodes: pickupLocations } } };
+  const reply = (body, ok = true) => ({ ok, json: async () => body });
+  const failures = {
+    "a network error": async () => Promise.reject(new TypeError("Failed to fetch")),
+    "bad JSON": async () => ({ ok: true, json: async () => JSON.parse("<html>") }),
+    "an HTTP error": async () => reply(locations, false),
+    "GraphQL errors": async () => reply({ ...locations, errors: [{ message: "No" }] }),
+    "missing data": async () => reply({}),
+    "no reply body": async () => reply(null),
+  };
+  for (const [name, fetch] of Object.entries(failures))
+    assert.equal(await setCheckoutDelivery(choice, { fetch }), "", name);
+  // The locations answer, then the change is refused or comes back incomplete.
+  const userErrors = {
+    cartBuyerIdentityUpdate: {
+      cart: { buyerIdentity: { preferences: { delivery: ship } } },
+      userErrors: [{ code: "INVALID" }],
+    },
+  };
+  for (const data of [userErrors, { cartBuyerIdentityUpdate: { cart: null, userErrors: [] } }]) {
+    const fetch = async (_url, { body }) =>
+      reply(JSON.parse(body).variables ? { data } : locations);
+    assert.equal(await setCheckoutDelivery(choice, { fetch }), "");
+  }
+  // One time limit covers the whole step, not each request.
+  let calls = 0;
+  const slow = (_url, { signal }) =>
+    new Promise((resolve, reject) => {
+      calls++;
+      const timer = setTimeout(() => resolve(reply(locations)), 30);
+      signal.addEventListener("abort", () => {
+        clearTimeout(timer);
+        reject(new Error("aborted"));
+      });
+    });
+  assert.equal(await setCheckoutDelivery(choice, { fetch: slow, timeoutMs: 45 }), "");
+  assert.equal(calls, 2);
 });
