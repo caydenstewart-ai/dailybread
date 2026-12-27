@@ -56,3 +56,36 @@ Finish every session with:
 - How to test it
 - What's next in PLAN.md
 - Anything I need to do (in Shopify admin or elsewhere)
+
+## Working autonomously
+
+When I say "work autonomously", this section replaces rules 2, 3 and 9. All other rules still apply.
+
+**Keep going without asking**
+- Work through the PLAN.md items I name, in order. If I don't name any, do only the next unticked item.
+- You have my OK to edit any files in this repo that the task needs, including tests and docs.
+- Finish and check one item before starting the next.
+- If something is unclear but easy to undo, choose the simplest option that fits these rules and note it in PLAN.md under the item.
+- If a check fails, find the cause and fix it. Never skip, delete or weaken a test to make it pass.
+- If you're still stuck after three different attempts, write down what you tried and move to the next item that doesn't depend on it.
+
+**Stop and ask me before**
+- Pushing, merging, deploying or publishing a theme, or anything that uses `--live`.
+- Anything in Shopify admin, or placing any order, including a test order.
+- Changing prices, delivery fees, pickup rules or other business rules.
+- Changing the design or customer-facing wording.
+- Adding a dependency or app, or deleting files you didn't create.
+
+If one of these blocks an item, add it to a "Needs Cayden" list in PLAN.md and carry on with work that doesn't depend on it.
+
+**Using subagents**
+- Use them for research, reviewing and checking, when the jobs don't depend on each other.
+- Only one agent edits files at a time.
+- After a code change, have a separate subagent review the diff before you commit.
+
+**An item is done when**
+- `pnpm format`, `pnpm build` and `pnpm check` pass.
+- For theme changes, the theme is rebuilt. If you couldn't test it on an unpublished theme, say so and don't tick the item off.
+- The work is committed on the current feature branch and PLAN.md is updated.
+
+Finish with the end-of-session report, including the choices you made and the "Needs Cayden" list.
