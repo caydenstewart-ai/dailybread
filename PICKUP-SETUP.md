@@ -1,0 +1,106 @@
+# Setting up pickup in Shopify
+
+Click-by-click steps for Cayden. Written 2026-12-27 from Shopify's help pages and a look at the dev
+store's checkout. Nobody has walked through them in the admin yet, so a label may differ slightly.
+
+## What happens today
+
+- Checkout offers one pickup shop for Rēwena: **Daily Bread - New Lynn**, free, "Usually ready in 2-4 days".
+- The bakery and date chosen in our cart are saved for staff, but **Shopify checkout ignores them**.
+  With Ponsonby chosen in the cart, checkout still offered only New Lynn, and showed no date.
+- Checkout also offers **Ship**, even when the customer chose pickup in the cart.
+
+So don't sell pickup from other bakeries until each one is set up here.
+
+## Words you'll meet
+
+- **Location:** a shop or warehouse Shopify knows about. Each pickup bakery needs to be one.
+- **Shipping zone:** the list of countries a location can send orders to. Pickup needs one too, even
+  though nothing is posted.
+
+## Step 1: Check New Lynn first
+
+1. In Shopify admin, click **Settings** (bottom left), then **Locations**.
+2. Click **Daily Bread - New Lynn**.
+3. Check the address. Shopify has **32d Portage Road**. Our website has **34D Portage Road**. Fix
+   whichever is wrong (tell me if it's the website).
+4. Go back to **Locations** and count the active ones. Basic, Grow and Advanced plans allow **10**,
+   exactly the number of bakeries. If there is a spare one, such as "Shop location", rename it to a
+   bakery rather than adding an eleventh.
+
+## Step 2: Add a bakery
+
+Do one bakery all the way through step 5 before starting the next. Start with Ponsonby.
+
+1. **Settings > Locations > Add location**.
+2. Next to **Name**, click the edit (pencil) icon, type the name from the table, click **Done**.
+3. Next to **Address**, click the edit icon, enter the address, click **Save**.
+4. Leave **Use inventory at this location to fulfill online orders** on. Pickup needs it.
+5. Click **Save**.
+
+| Name | Address on our website |
+| --- | --- |
+| Daily Bread - Point Chevalier | 1210 Great North Road, Point Chev, Auckland 1022 |
+| Daily Bread - Ponsonby | 108 Ponsonby Road, Grey Lynn, Auckland 1011 |
+| Daily Bread - Belmont | 43 Eversleigh Road, Auckland 0622 |
+| Daily Bread - Britomart | 13 Galway Street, Auckland 1010 |
+| Daily Bread - New Lynn | 34D Portage Road, New Lynn, Auckland 0600 |
+| Daily Bread - Federal St | 33 Federal St, CBD, Auckland 1010 |
+| Daily Bread - Newmarket | 8/10 Morrow St, Newmarket, Auckland 1023 |
+| Daily Bread - Botany | 280 Botany Road, Golflands, Auckland 2013 |
+| Daily Bread - Stonefields | 86 Lunn Ave, Mount Wellington, Auckland 1072 |
+| Daily Bread - Takapuna | 11 Porana Road, Wairau Valley, Auckland 0627 |
+
+## Step 3: Make Rēwena available there
+
+New locations start with nothing in stock. This matters even though we don't count stock.
+
+1. **Products > Rēwena sourdough**.
+2. Find **Inventory**, click **Edit locations**, tick the new bakery, click **Done**, then **Save**.
+3. If you can't see that, click each option (Whole, Sandwich slice, Toast slice) and do it there.
+
+## Step 4: Check the shipping zone
+
+1. **Settings > Shipping and delivery**. Open the shipping profile that contains Rēwena.
+2. If the new bakery is listed as not shipping or not fulfilling, add it to the profile.
+3. Check it has a zone that includes **New Zealand**. If the zone has no rates, click **Add rate > New
+   rate**, then **Done** without adding a price.
+
+If you see **Shipping options** arranged by market instead of **Shipping profiles**, stop and send me a
+screenshot. That is Shopify's newer layout and these steps may not fit.
+
+## Step 5: Turn pickup on
+
+1. **Settings > Shipping and delivery**. Under **Additional delivery methods**, click **Pickup in store**.
+2. Click the bakery.
+3. Turn on **Let customers pick up orders directly at this location**.
+4. Under **Expected pickup date**, choose **2-4 days**, the same as New Lynn. It is the closest choice to
+   our three-day rule.
+5. Under **Ready for pickup notification**, write what customers should do. This goes in the email
+   sent when staff mark the order ready. Suggested: "Bring your order number to the counter."
+6. Skip **Store transfers**. Click **Save**.
+
+Then tell me, and I'll check that the bakery appears at checkout.
+
+## What Shopify can't do by itself
+
+I found no built-in way to offer a pickup date, close orders at noon, require three days' notice, or
+limit Federal St to weekdays. Our cart checks all of these, but Shopify checkout does not.
+
+| Option | What it does | Catch |
+| --- | --- | --- |
+| Staff check the order | Free. Bakery and date are saved with the order | Relies on people. The two bakeries can disagree |
+| Cart passes the bakery to checkout | Checkout would start on the chosen bakery | Needs a trial. The customer can still change it |
+| Pickup date app | Enforces dates and cutoffs | Monthly cost, and may duplicate our date picker |
+| Custom checkout rule (a "Function") | Blocks orders that break our rules | A custom one needs the Shopify Plus plan |
+
+**Suggested:** set up the bakeries, then let me trial passing the bakery to checkout. Decide between an
+app and a custom rule in Phase 3.
+
+## Sources
+
+- [Pickup in store](https://help.shopify.com/en/manual/fulfillment/setup/delivery-methods/pickup-in-store)
+- [Locations and plan limits](https://help.shopify.com/en/manual/fulfillment/setup/locations/setup)
+- [Inventory at locations](https://help.shopify.com/en/manual/locations/assigning-inventory-to-locations)
+- [Cart delivery preferences](https://shopify.dev/docs/api/storefront/latest/objects/CartDeliveryPreference)
+- [Functions and plans](https://shopify.dev/docs/api/functions/latest)

@@ -17,35 +17,43 @@ for how the theme and the Live product IDs setting work.
 - [x] Undo the 27 December brand look (not wanted); keep its layout fixes
   - 2026-12-27: `pnpm check` passes (150 tests, axe). The built theme is identical to the unpublished
     "Daily Bread old look 2026-12-27" (#191103238253); add to cart works there at desktop and mobile
-    width. One 401 "failed to load resource" console error, source not yet traced.
-- [ ] Fix: in the theme, a saved pickup date that is no longer allowed crashes the page ("This page
+    width. One 401 "failed to load resource" console error, traced below.
+- [x] Fix: in the theme, a saved pickup date that is no longer allowed crashes the page ("This page
       couldn't load"). `closeFulfilmentReview` (`dist/shop/review.js`) reads the `#review` popup, which
       the theme removes. Returning customers would hit this. Do before Phase 1.
-  - 2026-12-27: fixed in ce44253 with a browser test; `pnpm check` passes (152 tests, axe) and a
-    subagent reviewed it. Not ticked: not yet tested on an unpublished theme.
-  - Next: `python3 shopify/build-theme.py --out <temporary folder>`, then upload that folder as an
-    unpublished theme. Don't rebuild over `shopify/build/` yet: it holds 158 numbered copies
-    ("theme 3.liquid" and so on), and so does `build-simplified`. A rebuild deletes the ones in
-    `build/`. They appeared after an earlier clean rebuild; iCloud sync of Documents is a guess.
+  - 2026-12-27: fixed in ce44253 with a browser test; `pnpm check` passes (152 tests, axe). Confirmed on
+    the unpublished theme "Daily Bread phase 1 2026-12-27" (#191104417901) with the date that crashed
+    before, at 1280 and 375 px: the page loads and asks for another date. Pressing Checkout then stops at
+    the date field (pressed live at 375 px; the browser test covers both sizes).
+  - The 401 console error is Shopify's own bot check (`/sf_private_access_tokens`), not our code.
+  - Choice: built with `build-theme.py --out <temporary folder>`, because `shopify/build/` had gained 158
+    numbered copies ("theme 3.liquid") since a clean rebuild. They are left in place and were not uploaded.
 - [x] Note any uncommitted work, and which other copies of the project on my Mac are out of date
   - 2026-12-27: the brand look work was committed (c71fe06), later undone (204d3be). Work in this copy
     (`Documents/Daily Bread Site/Codex/Current Project/new-chat/source`). Other copies found were behind
     or older snapshots; some may hold unsaved work, so check before deleting.
 
 ## Phase 1 — Prove checkout end to end with one product
-- [ ] Hosted checkout opens with the same lines and prices as the cart (needs the storefront password or an admin preview)
+- [x] Hosted checkout opens with the same lines and prices as the cart (needs the storefront password or an admin preview)
+  - 2026-12-27, same theme: 1 Toast slice, 1 Sandwich slice and 2 Whole, $52.00. Lines, quantities and
+    prices match at desktop width; at mobile width I checked the total. Shopify's test payment gateway is on. No details entered, no order.
 - [ ] One test order with Shopify's test payment (only with my OK)
 - [ ] Pickup location, requested date and notes show on the order for staff
+  - 2026-12-27: bakery, date and note are saved on the cart (`attributes` and `note`), and update when
+    changed. Not ticked: only a test order can show what staff see.
 - [ ] Decide how pickup works in Shopify checkout (pickup locations, shipping profiles). Tell me exactly what to set up in admin
-  - Research notes from Shopify's docs, not yet checked in this store's admin:
-    - Menu: Settings > Shipping and delivery > Pickup in store (turned on per location).
-    - 10 active locations is the limit on Basic, Grow and Advanced, so the default location would
-      have to become one of the 10 bakeries.
-    - Each pickup location must fulfil online orders, stock the product (even if untracked) and have a
-      shipping zone containing New Zealand.
-    - The bakery chosen in our cart does not preselect the checkout pickup location.
-    - No built-in pickup date picker, noon cutoff, 3-day lead time or holiday closures were found.
-      Enforcing them needs a checkout validation Function (in a custom app: Plus plan) or an app.
+  - Steps are in `PICKUP-SETUP.md`. Not ticked: they need doing in admin, and a decision (below).
+  - Found: "Daily Bread - New Lynn" is the only pickup shop checkout offers for Rēwena. Choosing Ponsonby in the cart still gives New Lynn at
+    checkout, with no date shown and **Ship** also offered.
+
+## Needs Cayden
+- [ ] OK for one test order (Phase 1). Nothing after it can be confirmed for staff without it.
+- [ ] New Lynn's address: Shopify says 32d Portage Road, the website says 34D. Which is right?
+- [ ] Set up the other bakeries using `PICKUP-SETUP.md`, starting with Ponsonby.
+- [ ] Say yes or no to trialling a way for the cart to pass the chosen bakery to checkout.
+- [ ] OK to delete the numbered copies in `shopify/build/` and `shopify/build-simplified/`?
+- [ ] Before any push: GitHub's `feat/shopify-simplification` has a commit this folder lacks (7a38ffa,
+      stray "… 2" files), and `main` has the separate unfinished `theme/` folder, whose tests fail.
 
 ## Phase 2 — Roll out products one at a time
 For each product, in this order: I make it Active, put it on the Online Store

@@ -58,8 +58,9 @@ theme was not touched.
   reload persistence. Page totals matched `/cart.js` throughout.
 - Pickup location, requested date and the note reached the cart (`attributes` and `note`). The
   empty delivery postcode was dropped, so sending `""` clears an attribute.
-- Not verified live: the hosted checkout page (blocked by the storefront password in the test
-  browser), stock-limit behaviour (inventory is untracked), a sold-out variant, and any order.
+- Not verified live: stock-limit behaviour (inventory is untracked), a sold-out variant, and any order.
+- 2026-12-27: hosted checkout opened with the same lines and prices as the cart. It ignores the bakery
+  and date chosen in the cart. See `PICKUP-SETUP.md`.
 
 ## Simplified checkout (feat/shopify-simplification)
 
