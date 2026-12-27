@@ -382,9 +382,21 @@ test("a kept choice that differs from the request is described to the customer",
     warning(ship, pickUp(newLynn)),
     "Checkout may still show pickup. Please choose Ship there before you pay." + again,
   );
-  // A bakery that is not set up in Shopify is never reported, and neither is a missing reply.
-  assert.equal(warning(pickUp(), pickUp(newLynn), "Belmont"), "");
-  assert.equal(warning(pickUp(), ship, "Belmont"), "");
+  // A bakery that is not set up in Shopify cannot be selected, so the customer is always told.
+  assert.equal(
+    warning(pickUp(), pickUp(newLynn), "Belmont"),
+    "Checkout may still show New Lynn. Please choose Belmont there before you pay." + again,
+  );
+  assert.equal(
+    warning(pickUp(), ship, "Belmont"),
+    "Checkout may still show Ship. Please choose Pickup and Belmont there before you pay." + again,
+  );
+  for (const kept of [undefined, null, {}, pickUp()])
+    assert.equal(
+      warning(pickUp(), kept, "Belmont"),
+      "Checkout may still show another bakery. Please choose Belmont there before you pay." + again,
+    );
+  // A missing reply about a bakery that is set up is not a mismatch.
   for (const kept of [undefined, null, {}, { deliveryMethod: [], pickupHandle: [] }])
     assert.equal(warning(pickUp(ponsonby), kept), "");
 });
@@ -427,6 +439,22 @@ test("a delivery preference that cannot be set is silent and never throws", asyn
     const fetch = async (_url, { body }) =>
       reply(JSON.parse(body).variables ? { data } : locations);
     assert.equal(await setCheckoutDelivery(choice, { fetch }), "");
+    // A bakery Shopify does not have is still reported when the change is refused or incomplete.
+    if (data === userErrors)
+      assert.match(
+        await setCheckoutDelivery({ ...choice, bakery: "Belmont" }, { fetch }),
+        /Please choose Belmont there/,
+      );
+  }
+  // The list loaded and the bakery is not on it, so a failed change still says so.
+  for (const [name, fetch] of Object.entries(failures)) {
+    const second = async (url, options) =>
+      JSON.parse(options.body).variables ? fetch(url, options) : reply(locations);
+    assert.match(
+      await setCheckoutDelivery({ ...choice, bakery: "Belmont" }, { fetch: second }),
+      /Please choose Belmont there/,
+      name,
+    );
   }
   // One time limit covers the whole step, not each request.
   let calls = 0;

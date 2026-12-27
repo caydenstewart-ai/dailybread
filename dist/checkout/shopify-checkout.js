@@ -29,19 +29,38 @@ export function initShopifyCheckout(pickup) {
     error.textContent = text;
     error.hidden = !text;
   };
-  // The message sits above the cart lines, which is often off screen when Checkout is pressed. The
-  // button is focused again because disabling it dropped the focus, and the message asks for
-  // another press. Focus is left alone if the customer has moved on, such as to the notes.
+  // Asks for another press of Checkout. The message goes just above the button, so both are on
+  // screen together. The button is focused again because disabling it dropped the focus. Focus and
+  // scrolling are left alone if the customer has moved on, such as to the notes.
   const askToPressAgain = (text) => {
-    const message = query("#cart-quantity-message");
-    message.textContent = text;
-    message.scrollIntoView({ block: "center" });
     button.disabled = false;
-    if (document.activeElement === document.body) button.focus({ preventScroll: true });
+    // An emptied cart hides the button and everything beside it, so say why at the top instead.
+    if (!cartLines().length) {
+      const top = query("#cart-quantity-message");
+      top.textContent = text;
+      top.scrollIntoView({ block: "center" });
+      return;
+    }
+    fail(text);
+    // Some browsers may leave focus on a disabled button, which counts as not having moved on.
+    if (![document.body, button].includes(document.activeElement)) return;
+    button.focus({ preventScroll: true });
+    // The message last: on a very short screen it matters more, and the button follows it.
+    // Instant, because a second smooth scroll would cancel the first.
+    button.scrollIntoView({ block: "nearest", behavior: "instant" });
+    error.scrollIntoView({ block: "nearest", behavior: "instant" });
   };
+  // A warning is about the cart as it was, so it goes once the customer changes something.
+  query("#items").addEventListener("click", (event) => {
+    if (event.target.closest("[data-action]")) fail("");
+  });
+  // On "input", not "change": "change" can fire on the press of Checkout itself, and taking the
+  // warning away then moves the button before the release, which loses the click.
+  query("#cart-options").addEventListener("input", (event) => {
+    if (!event.target.matches("textarea")) fail("");
+  });
   // The choice the customer has been warned about, so that the next press goes through.
   let warnedChoice = "";
-  let warningText = "";
 
   // The same rule as the demo's order review: a valid postcode in a local delivery zone.
   function validLocalDelivery(order) {
@@ -71,10 +90,6 @@ export function initShopifyCheckout(pickup) {
     const request = { method, bakery: choice.bakery, date: choice.date, postcode: getPostcode() };
     const chosen = `${method} ${request.bakery}`;
     if (chosen !== warnedChoice) warnedChoice = "";
-    // Take down our last warning: it may no longer apply.
-    const message = query("#cart-quantity-message");
-    if (warningText && message.textContent === warningText) message.textContent = "";
-
     const label = button.textContent;
     fail("");
     button.disabled = true;
@@ -100,7 +115,8 @@ export function initShopifyCheckout(pickup) {
         fail(failed);
         return;
       }
-      // Ask checkout to open on this choice. A failure here never stops checkout.
+      // Ask checkout to open on this choice. A failure here never stops checkout, though a bakery
+      // already known to be missing from Shopify is still warned about once.
       const warning = await setCheckoutDelivery({
         token: cartToken(),
         method,
@@ -108,7 +124,6 @@ export function initShopifyCheckout(pickup) {
       });
       if (warning && !warnedChoice) {
         warnedChoice = chosen;
-        warningText = warning;
         askToPressAgain(warning);
         return;
       }

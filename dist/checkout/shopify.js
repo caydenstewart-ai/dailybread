@@ -269,8 +269,10 @@ export function deliveryWarning({ wanted, kept, bakery, locations }) {
   const [method] = wanted.deliveryMethod;
   const [handle] = wanted.pickupHandle;
   const keptMethod = kept?.deliveryMethod?.[0];
-  // A bakery that is not set up in Shopify, or an incomplete reply, is not a mismatch.
-  if ((method === "PICK_UP" && !handle) || !kept?.pickupHandle) return "";
+  // A bakery with no matching Shopify location cannot be asked for, so checkout may open on any
+  // other: always say so. For everything else, an incomplete reply is not a mismatch.
+  const unmatched = method === "PICK_UP" && !handle;
+  if (!unmatched && !kept?.pickupHandle) return "";
   const again = " Press Checkout again to continue.";
   if (method === "SHIPPING") {
     return keptMethod === "PICK_UP"
@@ -279,8 +281,8 @@ export function deliveryWarning({ wanted, kept, bakery, locations }) {
   }
   if (keptMethod === "SHIPPING")
     return `Checkout may still show Ship. Please choose Pickup and ${bakery} there before you pay.${again}`;
-  const [keptHandle] = kept.pickupHandle;
-  if (keptMethod !== "PICK_UP" || keptHandle === handle) return "";
+  const [keptHandle] = kept?.pickupHandle ?? [];
+  if (!unmatched && (keptMethod !== "PICK_UP" || keptHandle === handle)) return "";
   const name = locations.find((location) => handleOf(location) === keptHandle)?.name;
   const keptBakery = name?.startsWith(locationPrefix)
     ? name.slice(locationPrefix.length)
@@ -307,19 +309,22 @@ export async function setCheckoutDelivery(
     if (!response.ok || errors) throw new Error("Storefront API request failed");
     return data;
   }
+  // What to say if a request fails after we learn that the bakery cannot be asked for.
+  let fallback = "";
   try {
     if (!token) return "";
     const locations =
       method === "pickup" ? (await ask({ query: locationsQuery })).locations.nodes : [];
     const wanted = deliveryPreference(method, bakery, locations);
     if (!wanted) return "";
+    fallback = deliveryWarning({ wanted, kept: null, bakery, locations });
     const reply = await ask(deliveryPreferenceRequest(token, wanted));
     const { cart, userErrors } = reply.cartBuyerIdentityUpdate;
-    if (userErrors.length) return "";
-    const kept = cart.buyerIdentity.preferences.delivery;
+    // A refused change tells us nothing about what Shopify kept.
+    const kept = userErrors.length ? null : cart.buyerIdentity.preferences.delivery;
     return deliveryWarning({ wanted, kept, bakery, locations });
   } catch {
-    return "";
+    return fallback;
   } finally {
     clearTimeout(timer);
   }

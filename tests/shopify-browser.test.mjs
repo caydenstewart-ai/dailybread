@@ -599,19 +599,20 @@ const changeBakery = async (page, bakery) => {
 };
 const mutations = (fake) => fake.state.requests.filter((request) => request.body?.variables);
 const sentDelivery = (request) => request.body.variables.buyerIdentity.preferences.delivery;
-const message = (page) => page.locator("#cart-quantity-message");
+// Checkout warnings show just above the button that has to be pressed again.
+const message = (page) => page.locator("#checkout-error");
 
 async function waitForMessage(page, text) {
   await page.waitForFunction(
-    (expected) => document.querySelector("#cart-quantity-message").textContent === expected,
+    (expected) => document.querySelector("#checkout-error").textContent === expected,
     text,
   );
   assert.equal(new URL(page.url()).pathname, "/");
 }
 
 // Inside the screen, below the sticky header, and not covered by anything else.
-async function assertMessageOnScreen(page) {
-  const box = await message(page).evaluate((element) => {
+async function assertMessageOnScreen(page, shown = message(page)) {
+  const box = await shown.evaluate((element) => {
     const { top, bottom, left, right, height } = element.getBoundingClientRect();
     const covered = [top + 2, (top + bottom) / 2, bottom - 2].filter(
       (y) => !element.contains(document.elementFromPoint((left + right) / 2, y)),
@@ -639,6 +640,14 @@ async function assertMessageOnScreen(page) {
 
 async function assertButtonReady(page) {
   const button = page.locator("#checkout");
+  const box = await button.evaluate((element) => {
+    const { top, bottom } = element.getBoundingClientRect();
+    const headerBottom = document.querySelector("header").getBoundingClientRect().bottom;
+    return { top, bottom, headerBottom, screen: globalThis.innerHeight };
+  });
+  // A button that holds focus, or is asked for again, must be where the customer can see it.
+  assert.ok(box.top >= Math.max(0, box.headerBottom), JSON.stringify(box));
+  assert.ok(box.bottom <= box.screen, JSON.stringify(box));
   assert.equal(await button.isEnabled(), true);
   assert.equal(await button.textContent(), "Checkout");
   assert.equal(await button.getAttribute("aria-busy"), null);
@@ -669,7 +678,6 @@ for (const viewport of viewports) {
         await waitForMessage(page, keptNewLynn);
         await assertMessageOnScreen(page);
         await assertButtonReady(page);
-        assert.equal(await page.locator("#checkout-error").isVisible(), false);
         await assertNoToken();
         await checkout(page).click();
         await page.waitForURL("**/checkout");
@@ -717,6 +725,102 @@ for (const viewport of viewports) {
     ));
 }
 
+for (const viewport of viewports) {
+  test(`${viewport.name} says why, on screen, when the cart turns out to be empty`, () =>
+    shop(
+      viewport,
+      async (page, origin, fake) => {
+        await openCart(page, origin);
+        // An older message must not stand in for the reason.
+        await page.evaluate(() => {
+          document.querySelector("#cart-quantity-message").textContent = "An older message.";
+        });
+        fake.state.items.clear();
+        await checkout(page).click();
+        // By id: the button's name changes while it works, long before it is hidden.
+        await page.locator("#checkout").waitFor({ state: "hidden" });
+        const top = page.locator("#cart-quantity-message");
+        assert.equal(await top.textContent(), cartChanged);
+        await assertMessageOnScreen(page, top);
+      },
+      { seed: tallCart(newLynnPickup) },
+    ));
+
+  test(`${viewport.name} takes a warning down once the customer changes the cart`, () =>
+    shop(
+      viewport,
+      async (page, origin) => {
+        const warning = page.locator("#checkout-error");
+        await openCart(page, origin);
+        await checkout(page).click();
+        await waitForMessage(page, keptNewLynn);
+        await page.locator('[data-cart-line="3_0"] [data-action="increase"]').click();
+        await warning.waitFor({ state: "hidden" });
+        // A different bakery is warned about again, and changing it again takes that down too.
+        await changeBakery(page, "Takapuna");
+        await checkout(page).click();
+        await waitForMessage(
+          page,
+          "Checkout may still show New Lynn. Please choose Takapuna there before you pay." + again,
+        );
+        await changeBakery(page, "Belmont");
+        await warning.waitFor({ state: "hidden" });
+        await checkout(page).click();
+        await waitForMessage(
+          page,
+          "Checkout may still show New Lynn. Please choose Belmont there before you pay." + again,
+        );
+        await page.getByRole("radio", { name: "Nationwide shipping" }).check();
+        await warning.waitFor({ state: "hidden" });
+      },
+      { seed: tallCart(newLynnPickup) },
+    ));
+}
+
+for (const viewport of viewports) {
+  // A real press and release: the warning going must not move the button out from under it.
+  test(`${viewport.name} opens checkout on one click after the postcode is edited`, () =>
+    shop(
+      viewport,
+      async (page, origin) => {
+        await page.goto(origin + "/#cart");
+        await page.locator('[data-cart-line="3_0"]').waitFor();
+        await page.getByRole("radio", { name: "Local delivery" }).check();
+        const postcode = page.getByRole("textbox", { name: "Delivery postcode" });
+        await postcode.fill("0600");
+        await page.locator("#postcode-form").getByRole("button", { name: "Check" }).click();
+        const dates = page.locator('[data-method="local"] select');
+        if (await dates.count()) await dates.selectOption({ index: 1 });
+        await checkout(page).click();
+        await waitForMessage(page, keptPickup);
+        // Typed key by key and left in the box, as a customer would.
+        await postcode.click();
+        await postcode.press("ControlOrMeta+a");
+        await page.keyboard.type("0610");
+        await checkout(page).scrollIntoViewIfNeeded();
+        const box = await checkout(page).boundingBox();
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await page.mouse.down();
+        await page.mouse.up();
+        await page.waitForURL("**/checkout", { timeout: 5000 });
+      },
+      { seed: tallCart(newLynnPickup) },
+    ));
+}
+
+test("a warning is brought fully into view on a very short screen", () =>
+  shop(
+    viewports[0],
+    async (page, origin) => {
+      await openCart(page, origin);
+      await page.setViewportSize({ width: 320, height: 256 });
+      await checkout(page).click();
+      await waitForMessage(page, keptNewLynn);
+      await assertMessageOnScreen(page);
+    },
+    { seed: tallCart(newLynnPickup) },
+  ));
+
 test("a warning does not take the customer out of the notes box", () =>
   shop(
     viewports[1],
@@ -759,7 +863,7 @@ test("after a warning, choosing the bakery Shopify kept removes it and opens che
         globalThis.addEventListener("pagehide", () =>
           globalThis.sessionStorage.setItem(
             "qa-message",
-            document.querySelector("#cart-quantity-message").textContent,
+            document.querySelector("#checkout-error").textContent,
           ),
         ),
       );
@@ -933,20 +1037,26 @@ test("checkout opens after about 3 seconds when Shopify never answers", () =>
     { seed: (fake) => fake.state.items.set(rewenaVariants[0].id, 1) },
   ));
 
-test("a bakery with no Shopify location sends no bakery and opens checkout without a warning", () =>
+test("a bakery with no Shopify location warns once, sends no bakery, then opens checkout", () =>
   shop(
     viewports[1],
     async (page, origin, fake) => {
       await openCart(page, origin, "Belmont");
       await checkout(page).click();
+      await waitForMessage(
+        page,
+        "Checkout may still show New Lynn. Please choose Belmont there before you pay." + again,
+      );
+      await assertButtonReady(page);
+      await checkout(page).click();
       await page.waitForURL("**/checkout");
-      assert.equal(mutations(fake).length, 1);
+      assert.equal(mutations(fake).length, 2);
       assert.deepEqual(sentDelivery(mutations(fake)[0]), {
         deliveryMethod: ["PICK_UP"],
         pickupHandle: [],
       });
     },
-    // Shopify still holds New Lynn, which would be a mismatch for any set-up bakery.
+    // Shopify still holds New Lynn, so checkout would open on the wrong bakery.
     { seed: stuck(newLynnPickup) },
   ));
 

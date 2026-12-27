@@ -9,6 +9,7 @@
 - The new fonts and brand look tried the same day were undone to keep the existing design.
 - In the Shopify theme, Checkout asks Shopify to open on the chosen delivery method and bakery, and warns once if Shopify kept an earlier choice.
 - The bakery picked on Home or Shop is now filled in on the cart. It never changes a pickup the customer has already saved.
+- In the Shopify theme, Checkout warnings now show just above the button, and the customer is told when their bakery has no matching Shopify location.
 
 ## 2026-12-26 · Seasonal end dates and Shopify cart fixes
 

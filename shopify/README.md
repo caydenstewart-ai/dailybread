@@ -80,10 +80,11 @@ Instead, Checkout sends the choice through the Storefront API (`cartBuyerIdentit
 needed). It is a starting point only:
 
 - The Shopify location must be named exactly `Daily Bread - <bakery>`. If it isn't, that bakery is
-  silently not preselected.
+  not preselected, and the cart asks the customer to choose it at checkout.
 - The customer can still change it at checkout.
 - Shopify ignores changes once checkout has been opened. The cart then warns the customer once.
-- If the request fails or takes 3 seconds, checkout opens anyway.
+- If the request fails or takes 3 seconds, checkout opens anyway. The exception is a bakery already
+  known to have no matching location, which is still warned about once.
 
 ### Fulfilment request on the order
 
