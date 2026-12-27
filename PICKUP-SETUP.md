@@ -5,9 +5,10 @@ store's checkout, then checked again against Shopify's help pages the same day. 
 
 ## What happens today
 
-- Checkout offers one pickup shop for Rēwena: **Daily Bread - New Lynn**, free, "Usually ready in 2-4 days".
-- The bakery and date chosen in our cart are saved for staff, but **Shopify checkout ignores them**.
-  With Ponsonby chosen in the cart, checkout still offered only New Lynn, and showed no date.
+- Checkout offers two pickup shops for Rēwena: **New Lynn** and **Ponsonby**. Both are free and "Usually
+  ready in 2-4 days".
+- The bakery and date chosen in our cart are saved for staff, but **our site doesn't pass them to checkout
+  yet**. A customer who picks one bakery in the cart can end up with the other at checkout.
 - Checkout can open on **Ship**, even when the customer chose pickup in the cart.
 
 So don't sell pickup from other bakeries until each one is set up here.
@@ -47,7 +48,7 @@ Then New Lynn:
 
 ## Step 2: Add a bakery
 
-Do one bakery all the way through step 5 before starting the next. Start with Ponsonby.
+Do one bakery all the way through step 5 before starting the next. Ponsonby and New Lynn are done.
 
 1. **Settings > Locations > Add location**.
 2. Next to **Name**, click the edit (pencil) icon, type the name from the table, click **Done**.
@@ -77,9 +78,10 @@ New locations start with nothing in stock. This matters even though we don't cou
 3. Check all three options (Whole, Sandwich slice, Toast slice) are stocked there. If you can't see
    **Edit locations**, send me a screenshot.
 
-## Step 4: Add the bakery to the shipping profile
+## Step 4: Shipping profile (skip unless pickup doesn't appear)
 
-Shopify puts every new location under **Not fulfilling from**, so this step is always needed.
+Ponsonby appeared at checkout without this step, although Shopify's help pages say it can be needed. Do
+step 5 first. Only come back here if checkout doesn't offer the bakery.
 
 1. **Settings > Shipping and delivery**. Under **Shipping profiles**, click the one that contains Rēwena.
 2. Under **Fulfillment locations**, click **Add location**, select the bakery, click **Add**. This lets it
