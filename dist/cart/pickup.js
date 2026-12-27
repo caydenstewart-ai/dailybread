@@ -154,6 +154,7 @@ export function initPickup() {
   let savedSelection = restorePickup();
   function storePickup() {
     savedSelection = { bakery: bakery.value, date: pickupDay.value };
+    hintBakery = null; // Home and Shop follow the cart again.
     storageNotice = "";
     try {
       if (savedSelection.bakery) {
@@ -241,9 +242,15 @@ export function initPickup() {
     const select = container.querySelector("select");
     select.disabled = false;
     select.addEventListener("change", () => {
-      hintBakery = select.value;
-      analytics.selectBakery(hintBakery, "availability_hint");
-      updatePickupHints();
+      analytics.selectBakery(select.value, "availability_hint");
+      if (savedSelection.date) {
+        // Only checking dates. A saved pickup, even one whose date has passed, changes in the cart.
+        hintBakery = select.value;
+        updatePickupHints();
+      } else {
+        bakery.value = select.value;
+        applyBakery();
+      }
     });
     return { date, select };
   });
@@ -334,14 +341,18 @@ export function initPickup() {
     refreshDates(date);
   }
 
-  function changeBakery() {
-    analytics.selectBakery(bakery.value, "cart");
+  function applyBakery() {
     invalidated = "";
     if (!draft) {
       pickupDay.value = "";
       storePickup();
     }
     refreshDates("");
+  }
+
+  function changeBakery() {
+    analytics.selectBakery(bakery.value, "cart");
+    applyBakery();
   }
 
   editPickup.onclick = () => {
@@ -475,6 +486,7 @@ export function initPickup() {
     const editorHadFocus =
       editor.contains(document.activeElement) || controls.contains(document.activeElement);
     savedSelection = incoming;
+    hintBakery = null;
     draft = null;
     invalidated = "";
     storageNotice = "Pickup changed in another tab. Check the saved bakery and date.";

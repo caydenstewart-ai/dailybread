@@ -199,6 +199,103 @@ for (const viewport of viewports) {
     ));
 }
 
+for (const viewport of viewports) {
+  test(`${viewport.name} carries the bakery picked on Home or Shop into the cart`, () =>
+    shop(viewport, async (page, origin) => {
+      const picker = (view) => page.locator(`#v-${view} .earliest select`);
+      await page.goto(origin + "/#home");
+      await picker("home").selectOption("Ponsonby");
+      await page.goto(origin + "/#p-3");
+      await addProduct(page).click();
+      await page
+        .locator("#pd .add-feedback")
+        .getByText(/added to cart/)
+        .waitFor();
+      await page.goto(origin + "/#cart");
+      // Only the bakery is filled in. The customer still chooses the date.
+      assert.equal(await page.locator("#bakery").inputValue(), "Ponsonby");
+      assert.equal(await page.locator("#pickup-day").inputValue(), "");
+      await firstDate(page);
+
+      await page.goto(origin + "/#shop");
+      await picker("shop").selectOption("Takapuna");
+      await page.goto(origin + "/#cart");
+      await page.reload();
+      await page.locator('[data-cart-line="3_0"]').waitFor();
+      assert.equal(await page.locator("#bakery").inputValue(), "Takapuna");
+
+      // A change in the cart shows on Home too, so the two never disagree.
+      await page.locator("#bakery").selectOption("Belmont");
+      await page.goto(origin + "/#home");
+      assert.equal(await picker("home").inputValue(), "Belmont");
+    }));
+}
+
+test("checking another bakery on Home never changes a saved pickup", () =>
+  shop(viewports[0], async (page, origin) => {
+    await page.goto(origin + "/#p-3");
+    await addProduct(page).click();
+    await page
+      .locator("#pd .add-feedback")
+      .getByText(/added to cart/)
+      .waitFor();
+    await page.goto(origin + "/#cart");
+    const date = await choosePickup(page);
+    await page.goto(origin + "/#home");
+    const hint = page.locator("#v-home .earliest");
+    await hint.locator("select").selectOption("Federal St");
+    assert.equal(await hint.locator("select").inputValue(), "Federal St");
+    await page.goto(origin + "/#cart");
+    await page.reload();
+    await page.getByText(/^Pickup at New Lynn/).waitFor();
+    assert.equal(await page.locator("#bakery").inputValue(), "New Lynn");
+    assert.equal(await page.locator("#pickup-day").inputValue(), date);
+  }));
+
+test("checking another bakery on Home keeps a saved pickup whose date has passed", () =>
+  shop(viewports[0], async (page, origin) => {
+    const key = "dailybread-demo-pickup";
+    const saved = JSON.stringify({ bakery: "New Lynn", date: "2026-12-13" });
+    await page.addInitScript(([name, value]) => localStorage.setItem(name, value), [key, saved]);
+    await page.goto(origin + "/#home");
+    await page.locator("#v-home .earliest select").selectOption("Ponsonby");
+    assert.equal(await page.evaluate((name) => localStorage.getItem(name), key), saved);
+    await page.goto(origin + "/#p-3");
+    await addProduct(page).click();
+    await page
+      .locator("#pd .add-feedback")
+      .getByText(/added to cart/)
+      .waitFor();
+    await page.goto(origin + "/#cart");
+    // The customer is still told why a new date is needed.
+    await page
+      .locator("#pickup-message")
+      .getByText(/Choose another pickup date/)
+      .waitFor();
+    assert.equal(await page.locator("#bakery").inputValue(), "New Lynn");
+  }));
+
+test("Home follows a pickup saved in another tab", () =>
+  shop(viewports[1], async (page, origin) => {
+    await page.goto(origin + "/#p-3");
+    await addProduct(page).click();
+    await page
+      .locator("#pd .add-feedback")
+      .getByText(/added to cart/)
+      .waitFor();
+    await page.goto(origin + "/#cart");
+    const date = await choosePickup(page);
+    await page.goto(origin + "/#home");
+    const picker = page.locator("#v-home .earliest select");
+    await picker.selectOption("Federal St");
+    await page.evaluate((day) => {
+      const key = "dailybread-demo-pickup";
+      localStorage.setItem(key, JSON.stringify({ bakery: "Botany", date: day }));
+      window.dispatchEvent(new window.StorageEvent("storage", { key, storageArea: localStorage }));
+    }, date);
+    assert.equal(await picker.inputValue(), "Botany");
+  }));
+
 test("keeps the existing pickup, delivery and postcode rules, without quoting fees", () =>
   shop(viewports[1], async (page, origin, fake) => {
     await page.goto(origin + "/#p-3");
