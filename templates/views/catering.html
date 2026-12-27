@@ -343,7 +343,12 @@ Made with love in-store, with oat milk, espresso, coconut sugar.</p></li
           >For venue hire or a bespoke catering menu, email
           <a href="mailto:{{contact.general}}" data-catering-link="enquiry">{{contact.general}}</a
           >.</p
-        ><button class="btn" type="button" data-browse-catering>Browse catering menu</button></div
+        ><a
+          class="btn"
+          href="mailto:{{contact.general}}?subject=Event%20enquiry"
+          data-catering-link="enquiry"
+          >Email us about your event</a
+        ></div
       ><img
         class="cph"
         src="{{gallery.cateringPicnic}}"

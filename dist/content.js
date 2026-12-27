@@ -38,7 +38,7 @@ function showMenu() {
           items
             .map(
               ([name, description, price, extras]) =>
-                `<div class="mi"><div><strong>${escapeHtml(name)}</strong>${description ? `<br><span>${escapeHtml(description)}</span>` : ""}${extras ? `<br><span>Add ${escapeHtml(extras)}</span>` : ""}</div><span>${price.startsWith("+") ? price : "$" + price}</span></div>`,
+                `<div class="mi"><div><strong>${escapeHtml(name)}</strong>${description ? `<br><span>${escapeHtml(description)}</span>` : ""}${extras ? `<br><span>Add ${escapeHtml(extras)}</span>` : ""}</div><span>${price.startsWith("+") ? price : "$" + price.replace(/\.\d$/, "$&0")}</span></div>`,
             )
             .join("") +
           "</div>",
