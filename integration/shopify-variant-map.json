@@ -1,5 +1,5 @@
 {
-  "_readme": "Future Shopify mapping. Keys are <productId>:<variantId> from dist/catalogue.js. Values stay null until real variant GIDs are read from an authorised Shopify store. Never invent IDs. Not part of the public build.",
+  "_readme": "Future Shopify mapping. Keys are <productId>:<variantId> from dist/data/catalogue.js. Values stay null until real variant GIDs are read from an authorised Shopify store. Never invent IDs. Not part of the public build.",
   "variants": {
     "0:v1": null,
     "0:v2": null,
