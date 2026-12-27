@@ -14,11 +14,15 @@ for how the theme and the Live product IDs setting work.
   - 2026-12-27, theme "Daily Bread check 2026-12-27" (#191102386285): all three add, quantity up and
     down, slicing change, remove and reload match `/cart.js` at $13.00. Add also works at mobile width.
     Upload reported one error: Shopify would not delete its default `templates/gift_card.liquid`.
+- [x] Undo the 27 December brand look (not wanted); keep its layout fixes
+  - 2026-12-27: `pnpm check` passes (150 tests, axe). The built theme is identical to the unpublished
+    "Daily Bread old look 2026-12-27" (#191103238253); add to cart works there at desktop and mobile
+    width. One 401 "failed to load resource" console error, source not yet traced.
 - [ ] Fix: in the theme, a saved pickup date that is no longer allowed crashes the page ("This page
       couldn't load"). `closeFulfilmentReview` (`dist/shop/review.js`) reads the `#review` popup, which
       the theme removes. Returning customers would hit this. Do before Phase 1.
 - [x] Note any uncommitted work, and which other copies of the project on my Mac are out of date
-  - 2026-12-27: the brand look work is committed (c71fe06), not pushed. Work in this copy
+  - 2026-12-27: the brand look work was committed (c71fe06), later undone, not pushed. Work in this copy
     (`Documents/Daily Bread Site/Codex/Current Project/new-chat/source`). Other copies found were behind
     or older snapshots; some may hold unsaved work, so check before deleting.
 

@@ -19,8 +19,6 @@ imgs={str(p.relative_to(d)):p for p in d.rglob('*') if p.suffix in ['.png','.ico
 assert len(set(p.name for p in imgs.values()))==len(imgs)
 for p in imgs.values():shutil.copy(p,a/p.name)
 shutil.copy(d/'bakery.css',a/'bakery.css')
-# Fonts and the select arrow are referenced by bakery.css with relative URLs, so they sit beside it.
-for p in [*d.glob('*.woff2'),d/'select-arrow.svg']:shutil.copy(p,a/p.name)
 def url(n):return "{{ '"+n+"' | asset_url }}"
 pat=re.compile(r'(?<![\w./-])/?('+'|'.join(map(re.escape,sorted(imgs,key=len,reverse=True)))+r')(?![\w.-])')
 (t/'layout/theme.liquid').write_text('''<!doctype html><html lang="en-NZ" data-theme="light"><head>
