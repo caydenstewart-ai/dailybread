@@ -5,9 +5,18 @@ comes up. Work top to bottom. See AGENTS.md for the rules and `shopify/README.md
 for how the theme and the Live product IDs setting work.
 
 ## Phase 0 — Check where we are
-- [ ] Short status report: what's live in the theme, what's still demo-only, and whether `pnpm check` passes
+- [x] Short status report: what's live in the theme, what's still demo-only, and whether `pnpm check` passes
+  - 2026-12-27: only Rēwena can be ordered in the theme; the static site cart is still a demo. Hosted
+    checkout and orders are unverified. `pnpm check` passes (151 tests, axe) on c71fe06, using installed
+    Chrome through `BAKEHOUSE_CHROMIUM` because Playwright's browser is not installed. Two browser tests
+    timed out once and passed on rerun.
 - [ ] Confirm Rēwena (product 3, SKUs `DB-3-0/1/2`) still adds to the real cart on the unpublished dev theme
-- [ ] Note any uncommitted work, and which other copies of the project on my Mac are out of date
+  - Not verified yet: the store is password protected. Last verified 2026-12-20. Testing current code
+    means installing the Shopify CLI, rebuilding and uploading an unpublished theme (needs my OK).
+- [x] Note any uncommitted work, and which other copies of the project on my Mac are out of date
+  - 2026-12-27: the brand look work is committed (c71fe06), not pushed. Work in this copy
+    (`Documents/Daily Bread Site/Codex/Current Project/new-chat/source`). Other copies found were behind
+    or older snapshots; some may hold unsaved work, so check before deleting.
 
 ## Phase 1 — Prove checkout end to end with one product
 - [ ] Hosted checkout opens with the same lines and prices as the cart (needs the storefront password or an admin preview)
