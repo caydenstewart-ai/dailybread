@@ -28,7 +28,7 @@ for how the theme and the Live product IDs setting work.
     ("theme 3.liquid" and so on), and so does `build-simplified`. A rebuild deletes the ones in
     `build/`. They appeared after an earlier clean rebuild; iCloud sync of Documents is a guess.
 - [x] Note any uncommitted work, and which other copies of the project on my Mac are out of date
-  - 2026-12-27: the brand look work was committed (c71fe06), later undone, not pushed. Work in this copy
+  - 2026-12-27: the brand look work was committed (c71fe06), later undone (204d3be). Work in this copy
     (`Documents/Daily Bread Site/Codex/Current Project/new-chat/source`). Other copies found were behind
     or older snapshots; some may hold unsaved work, so check before deleting.
 

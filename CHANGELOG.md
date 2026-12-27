@@ -4,6 +4,7 @@
 
 - Fixed the invisible postcode field, misaligned pickup expander, crowded award cards, menu column gap, menu price decimals, and the holiday page's cart position and missing count.
 - The catering event button emails the team instead of reopening the menu.
+- The Shopify theme no longer fails to load when a customer's saved pickup date is too late to order.
 - The new fonts and brand look tried the same day were undone to keep the existing design.
 
 ## 2026-12-26 · Seasonal end dates and Shopify cart fixes
