@@ -19,7 +19,7 @@ for how the theme and the Live product IDs setting work.
     "Daily Bread old look 2026-12-27" (#191103238253); add to cart works there at desktop and mobile
     width. One 401 "failed to load resource" console error, traced below.
 - [x] Fix: in the theme, a saved pickup date that is no longer allowed crashes the page ("This page
-      couldn't load"). `closeFulfilmentReview` (`dist/shop/review.js`) reads the `#review` popup, which
+      couldn't load"). `closeFulfilmentReview` (`dist/checkout/review.js`) reads the `#review` popup, which
       the theme removes. Returning customers would hit this. Do before Phase 1.
   - 2026-12-27: fixed in ce44253 with a browser test; `pnpm check` passes (152 tests, axe). Confirmed on
     the unpublished theme "Daily Bread phase 1 2026-12-27" (#191104417901) with the date that crashed
@@ -70,7 +70,7 @@ for how the theme and the Live product IDs setting work.
   - Our cart only offers Federal St dates from 11 January, when it reopens, and weekdays only. Shopify
     checkout can't enforce either.
 - [x] Pass the chosen bakery to checkout (Cayden said yes, 2026-12-27)
-  - Built in `dist/shop/shopify.js` (`setCheckoutDelivery`) and `shopify-checkout.js`. Independent review
+  - Built in `dist/checkout/shopify.js` (`setCheckoutDelivery`) and `shopify-checkout.js`. Independent review
     done; `pnpm check` passes (174 tests, axe). How it works: `shopify/README.md`.
   - Tested on the unpublished theme "Daily Bread bakery checkout 2026-12-27" (#191114149997) with the real
     Checkout button. Each of the nine bakeries opened on itself: Ponsonby at 375 px, the rest at 1280 px.

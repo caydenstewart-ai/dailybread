@@ -2,6 +2,7 @@
 
 ## 2026-12-27 · Layout fixes
 
+- Code files in `dist/` are grouped into `browse`, `cart`, `checkout`, `data`, `dates` and `helpers` folders. Nothing changes for customers.
 - Fixed the invisible postcode field, misaligned pickup expander, crowded award cards, menu column gap, menu price decimals, and the holiday page's cart position and missing count.
 - The catering event button emails the team instead of reopening the menu.
 - The Shopify theme no longer fails to load when a customer's saved pickup date is too late to order.

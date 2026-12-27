@@ -42,9 +42,12 @@ node scripts/metrics.mjs dist
 | Page structure and content | `templates/` and `templates/views/` |
 | Built HTML and static assets | `dist/` |
 | Styles | `dist/bakery.css` and the standalone `dist/pastry-card.css` |
-| Public business data | `dist/data/`, `dist/bakery-schedule.js`, `dist/catalogue.js` |
-| Page behavior | `dist/storefront.js`, `dist/navigation.js`, `dist/content.js`, `dist/home-and-catering.js`, `dist/holiday-hours.js` |
-| Cart and pickup | `dist/shop/` and `dist/pickup.js` |
+| Public business data | `dist/data/`, `dist/dates/bakery-schedule.js`, `dist/data/catalogue.js` |
+| Startup | `dist/storefront.js`, `dist/holiday-hours.js` |
+| Browsing screens | `dist/browse/` |
+| Cart and pickup | `dist/cart/` |
+| Checkout and Shopify | `dist/checkout/` |
+| Dates and helpers | `dist/dates/`, `dist/helpers/` |
 | Tooling and regression checks | `scripts/` and `tests/` |
 
 HTML in `dist` is generated and tracked so the existing hosting setup can use the checked release. Edit templates, then regenerate HTML. Browser modules, CSS and images in `dist` are maintained directly. [Maintenance guide](MAINTENANCE.md)

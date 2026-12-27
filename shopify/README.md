@@ -9,7 +9,7 @@ lives here in `shopify/`. The theme build needs `esbuild`: pass `--esbuild <path
 
 - `snippets/db-shopify-data.liquid` publishes Shopify's products, variants, prices and
   availability as `window.dbShopify`. Without it the site stays the static demo.
-- `dist/shop/shopify.js` maps each Shopify variant to the catalogue by **SKU `DB-<productId>-<slot>`**
+- `dist/checkout/shopify.js` maps each Shopify variant to the catalogue by **SKU `DB-<productId>-<slot>`**
   and requires the Shopify variant title to equal the catalogue label. Anything else is
   unavailable. This is the stable mapping, so no Shopify IDs are copied into the repository and
   `integration/shopify-variant-map.json` stays unused.
@@ -89,6 +89,6 @@ needed). It is a starting point only:
 
 Checkout saves the choice twice for staff: as cart attributes (`Fulfilment`, `Pickup location`,
 `Requested date`, `Delivery postcode`) and as a marked block under the customer's note
-(`composeNote` in `dist/shop/shopify.js`). Neither is shown in Shopify checkout or makes Shopify
+(`composeNote` in `dist/checkout/shopify.js`). Neither is shown in Shopify checkout or makes Shopify
 enforce a date. Showing the date to the customer after checkout needs the
 order confirmation email edited in Admin (`{{ attributes }}` / `{{ note }}`) or a checkout app.

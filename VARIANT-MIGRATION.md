@@ -8,13 +8,13 @@ The catalogue has 47 products, 23 with options, for 92 sellable slots.
 
 | Concern | Today | Where |
 | --- | --- | --- |
-| Product identity | Explicit numeric `id`. Already stable | `dist/catalogue.js`, URLs `#p-<id>` |
-| Variant identity | Position in the `options` array | `dist/catalogue.js`, `variantFor()` in `dist/shop/cart-model.js` |
-| Saved cart | `{ "<productId>_<index>": quantity }` under `dailybread-demo-cart-v2`, with fallback read of `dailybread-demo-cart` | `dist/shop/cart-model.js` |
-| Variant selection and editing | `<option value="<index>">`, index comparisons | `dist/shop/products.js`, `dist/shop/cart-view.js` |
-| Variant photos | `images[index]` when `variantImages` is set | `productPhotos()` in `dist/shop/products.js` |
-| Analytics | Validates by index, reports the display label | `dist/analytics.js` |
-| Saved pickup choice | No variant data. **No migration needed** | `dist/pickup.js` |
+| Product identity | Explicit numeric `id`. Already stable | `dist/data/catalogue.js`, URLs `#p-<id>` |
+| Variant identity | Position in the `options` array | `dist/data/catalogue.js`, `variantFor()` in `dist/cart/cart-model.js` |
+| Saved cart | `{ "<productId>_<index>": quantity }` under `dailybread-demo-cart-v2`, with fallback read of `dailybread-demo-cart` | `dist/cart/cart-model.js` |
+| Variant selection and editing | `<option value="<index>">`, index comparisons | `dist/browse/products.js`, `dist/cart/cart-view.js` |
+| Variant photos | `images[index]` when `variantImages` is set | `productPhotos()` in `dist/browse/products.js` |
+| Analytics | Validates by index, reports the display label | `dist/helpers/analytics.js` |
+| Saved pickup choice | No variant data. **No migration needed** | `dist/cart/pickup.js` |
 
 The risk: inserting, removing or reordering an option silently changes what an existing saved cart contains and which photo is shown.
 

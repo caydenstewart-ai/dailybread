@@ -19,7 +19,7 @@ I'm fairly new to Shopify theme development. When you change something:
 ## How the project works today
 - One codebase, two outputs: the static site in `dist/` (authored HTML in `templates/`), and a Shopify theme generated from it by `shopify/build-theme.py`.
 - Every "page" is a section in one document, switched by `#hash` links.
-- The catalogue lives in `dist/catalogue.js`. Business rules (delivery, hours, closures) live in `dist/data/` and `dist/bakery-schedule.js`.
+- The catalogue lives in `dist/data/catalogue.js`. Business rules (delivery, hours, closures) live in `dist/data/` and `dist/dates/bakery-schedule.js`.
 - On the static site the cart is a demo (localStorage, "Demo checkout").
 - In the Shopify theme the cart is Shopify's real cart. Variants map to the catalogue by SKU `DB-<productId>-<slot>`. Only products in the theme setting **Live product IDs** can be ordered (currently `3`, Rēwena, verified 2026-12-20). See `shopify/README.md`.
 - Other docs worth reading when relevant: `MAINTENANCE.md`, `ROLLBACK.md`, `VARIANT-MIGRATION.md`, `PRODUCTION-READINESS.md`.
@@ -39,7 +39,7 @@ Keep the design, copy and feel exactly as they are, but make the shop real:
 4. **Commit after each working step** with a clear message (e.g. `Product template: real add to cart`).
 5. **Update PLAN.md** when a step is done: tick it off and add anything new you discovered.
 6. **Don't touch Shopify admin.** Don't change products, prices, collections, theme settings (including Live product IDs) or anything else in the store. If something needs creating there, tell me exactly what and I'll do it.
-7. **Protect saved carts.** Never change, reuse or remove a product ID or variant `id`/`slot` in `dist/catalogue.js`; mark withdrawn options `retired: true`. Keep hash routes working.
+7. **Protect saved carts.** Never change, reuse or remove a product ID or variant `id`/`slot` in `dist/data/catalogue.js`; mark withdrawn options `retired: true`. Keep hash routes working.
 8. **No new dependencies or apps** without asking.
 9. **Ask, don't guess.** If something is unclear, stop and ask.
 10. **Git safety.** Work on a `feat/*` or `engineering/*` branch. Never push, merge, deploy, publish a theme or use `--live` without my OK. Never reset, stash or force-push work you didn't start.
