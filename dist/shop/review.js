@@ -78,8 +78,9 @@ export function initReview(pickup) {
 }
 
 export function closeFulfilmentReview(method) {
+  // The Shopify theme removes the popup, so there may be nothing to close.
   const dialog = query("#review");
-  if (!dialog.open || dialog.dataset.method !== method) return false;
+  if (!dialog?.open || dialog.dataset.method !== method) return false;
   dialog.querySelector(".fulfilment").textContent = "";
   dialog.close();
   return true;

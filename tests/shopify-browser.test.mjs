@@ -169,6 +169,34 @@ for (const viewport of viewports) {
     }));
 }
 
+for (const viewport of viewports) {
+  test(`${viewport.name} opens the page when the saved pickup date is too late to order`, () =>
+    shop(
+      viewport,
+      async (page, origin) => {
+        // Saved on an earlier visit. It is now past the cutoff for 13 December.
+        await page.addInitScript(() =>
+          localStorage.setItem(
+            "dailybread-demo-pickup",
+            JSON.stringify({ bakery: "New Lynn", date: "2026-12-13" }),
+          ),
+        );
+        await page.goto(origin + "/#cart");
+        await page.locator('[data-cart-line="3_0"]').waitFor();
+        assert.equal(await page.locator("#bakery").inputValue(), "New Lynn");
+        assert.equal(await page.locator("#pickup-day").inputValue(), "");
+        assert.equal(await page.getByText("This page couldn’t load").isVisible(), false);
+        // The customer is stopped until they choose a new date, and can then check out.
+        await checkout(page).click();
+        assert.equal(await page.evaluate(() => document.activeElement.id), "pickup-day");
+        await page.locator("#pickup-day").selectOption(await firstDate(page));
+        await checkout(page).click();
+        await page.waitForURL("**/checkout");
+      },
+      { seed: ({ state }) => state.items.set(rewenaVariants[0].id, 1) },
+    ));
+}
+
 test("keeps the existing pickup, delivery and postcode rules, without quoting fees", () =>
   shop(viewports[1], async (page, origin, fake) => {
     await page.goto(origin + "/#p-3");
