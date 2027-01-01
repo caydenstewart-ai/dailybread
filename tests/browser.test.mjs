@@ -471,6 +471,22 @@ test("previous and next product share a line on phones", () =>
     }
   }));
 
+test("opening a page focuses its heading without drawing a box around it", () =>
+  journey(viewports[1], async (page, origin) => {
+    const outline = () =>
+      page.evaluate(() => globalThis.getComputedStyle(document.activeElement).outlineStyle);
+    await page.goto(origin);
+    await page.locator("#nav").getByRole("link", { name: "Catering" }).focus();
+    await page.keyboard.press("Enter");
+    const heading = page.locator("#v-catering h1");
+    await heading.waitFor();
+    // Screen readers still need the focus, so only the outline goes.
+    assert.ok(await heading.evaluate((element) => element === document.activeElement));
+    assert.equal(await outline(), "none");
+    await page.keyboard.press("Tab");
+    assert.equal(await outline(), "solid");
+  }));
+
 test("keyboard users can reach the main content and review a pickup order", () =>
   journey(viewports[1], async (page, origin) => {
     await page.goto(origin + "/#p-3");

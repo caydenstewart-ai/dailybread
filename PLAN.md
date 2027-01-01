@@ -116,6 +116,7 @@ Cayden to set up more in Shopify, until Cayden says the pitch is done. Rēwena i
   - Previous and next on one line, search box empties on a new page, Add to cart much higher. Desktop is unchanged.
   - At 390 by 664, 23 of 45 products show all of Add to cart on the first screen (none did before). Long names,
     several photos and the preorder text push it lower on the rest.
+  - The box around page headings is gone. Keyboard outlines on controls stay.
   - Not uploaded yet, so the pitch theme doesn't have these.
 
 For each product, in this order: I make it Active, put it on the Online Store

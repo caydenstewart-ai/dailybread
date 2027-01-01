@@ -3778,8 +3778,11 @@ main:has(> .view):not(:has(> .view.on)) {
 .skip-link:focus {
   transform: none;
 }
+/* Page headings take focus for screen readers, but they are not controls, so no outline. */
+.view :is(h1, h2)[tabindex="-1"]:focus-visible {
+  outline: none;
+}
 main:focus-visible,
-.view :is(h1, h2)[tabindex="-1"]:focus-visible,
 summary:focus-visible,
 .seasonal-track:focus-visible,
 .strip:focus-visible {
