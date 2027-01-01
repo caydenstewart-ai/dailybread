@@ -103,13 +103,14 @@ Cayden to set up more in Shopify, until Cayden says the pitch is done. Rēwena i
   - A saved bakery and date are never changed by it, even if the date has passed. Independent review done and
     both its findings fixed. `pnpm check` passes (179 tests, axe).
   - Tested on the unpublished theme "Daily Bread pitch 2026-12-27" (#191119622253) at 1280 and 375 px, through
-    to checkout. This is also the first upload with the regrouped `dist/` folders. Use this theme for the pitch.
+    to checkout. This is also the first upload with the regrouped `dist/` folders.
 
 - [x] Hide holiday dates that have passed, and the banner link once the season ends (Cayden said yes, 2027-01-01)
-  - Static site only so far: the pitch theme was uploaded before this change.
+  - On the unpublished theme "Daily Bread pitch 2027-01-01" (#191409193069). Use this theme for the pitch, not the
+    27 December one. Checked there: home page dates, search, cart, and checkout opening on Ponsonby.
 
 - [x] Fix the theme's per-bakery "Holiday hours" links on Locations (Cayden said yes, 2027-01-01)
-  - Fixed in the theme build, with a test. Not yet uploaded, so the pitch theme still has the broken links.
+  - Fixed in the theme build, with a test. Links checked on theme #191409193069, at phone size too.
 
 For each product, in this order: I make it Active, put it on the Online Store
 channel and give its variants the right SKUs and titles. Then add its ID to
