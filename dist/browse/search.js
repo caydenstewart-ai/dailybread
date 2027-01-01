@@ -121,5 +121,8 @@ export function initSearch() {
   lookup.addEventListener("focusout", (e) => {
     if (!lookup.contains(e.relatedTarget)) closeLookup();
   });
-  window.addEventListener("hashchange", closeLookup);
+  window.addEventListener("hashchange", () => {
+    query.value = "";
+    closeLookup();
+  });
 }

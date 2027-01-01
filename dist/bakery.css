@@ -2551,6 +2551,9 @@ nav a:hover,
 .product-navigation {
   margin-bottom: 24px;
 }
+.product-steps {
+  display: contents;
+}
 #pd .pdg {
   grid-template-columns: minmax(0, 1.1fr) minmax(330px, 0.9fr);
   gap: clamp(24px, 5vw, 72px);
@@ -3440,22 +3443,80 @@ main:has(> .view):not(:has(> .view.on)) {
   white-space: pre-wrap;
 }
 @media (max-width: 760px) {
+  #v-product > section#pd {
+    padding-top: 4px;
+  }
   #pd .product-navigation {
-    gap: 8px 14px;
-    margin-bottom: 12px;
+    gap: 0 14px;
+    margin-bottom: 4px;
+  }
+  /* Previous and next stay together, whatever the width. */
+  #pd .product-steps {
+    display: flex;
+    gap: 14px;
+    white-space: nowrap;
+  }
+  #pd .product-navigation .back {
+    margin-bottom: 0;
+    padding-block: 13px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
   }
   #pd .pim {
-    height: min(27svh, 216px);
+    height: min(24svh, 216px);
   }
   #pd .pdg {
     gap: 12px;
   }
+  #pd .pdg h1 {
+    margin: 0 0 4px;
+  }
+  #pd .pp {
+    margin-top: 4px;
+  }
+  /* Each label sits beside its control, so Add to cart is on the first screen. */
+  #pd .product-choices {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 8px;
+    margin-bottom: 8px;
+  }
+  #pd .product-choices .eyebrow {
+    margin: 0;
+  }
+  #pd .product-choices .qty {
+    justify-self: start;
+    gap: 8px;
+    padding: 0 4px;
+    margin: 0;
+  }
+  #pd .product-choices .quantity-feedback {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  #pd .product-choices .variant-label {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: inherit;
+    align-items: center;
+    column-gap: inherit;
+    margin-top: 8px;
+  }
   #pd .tx {
-    margin-bottom: 10px;
+    margin-bottom: 6px;
   }
   #pd .variant-label select {
-    min-height: 44px;
-    margin-bottom: 8px;
+    height: 46px;
+    padding-block: 0;
+    padding-left: 10px;
+    margin: 0;
+  }
+}
+/* Long options need the full width on the narrowest phones. */
+@media (max-width: 359px) {
+  #pd .product-choices .variant-label {
+    display: block;
   }
 }
 

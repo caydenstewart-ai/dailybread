@@ -112,6 +112,12 @@ Cayden to set up more in Shopify, until Cayden says the pitch is done. Rēwena i
 - [x] Fix the theme's per-bakery "Holiday hours" links on Locations (Cayden said yes, 2027-01-01)
   - Fixed in the theme build, with a test. Links checked on theme #191409193069, at phone size too.
 
+- [x] Phone product page and search polish (asked for by Cayden, 2027-01-01)
+  - Previous and next on one line, search box empties on a new page, Add to cart much higher. Desktop is unchanged.
+  - At 390 by 664, 23 of 45 products show all of Add to cart on the first screen (none did before). Long names,
+    several photos and the preorder text push it lower on the rest.
+  - Not uploaded yet, so the pitch theme doesn't have these.
+
 For each product, in this order: I make it Active, put it on the Online Store
 channel and give its variants the right SKUs and titles. Then add its ID to
 Live product IDs on the dev theme and test add, change, remove, reload and totals.

@@ -266,12 +266,14 @@ function browseLinks(product) {
   const links = [
     `<a class="back" href="#${escapeHtml(back)}">${search ? "Search results" : collection === "All" ? "All products" : escapeHtml(collection)}</a>`,
   ];
+  const steps = [];
   if (position > 0)
-    links.push(
+    steps.push(
       `<a class="back" href="${productUrl(results[position - 1].id)}">Previous product</a>`,
     );
   if (position >= 0 && position + 1 < results.length)
-    links.push(`<a class="back" href="${productUrl(results[position + 1].id)}">Next product</a>`);
+    steps.push(`<a class="back" href="${productUrl(results[position + 1].id)}">Next product</a>`);
+  if (steps.length) links.push(`<span class="product-steps">${steps.join("")}</span>`);
   return links.join("");
 }
 
@@ -309,7 +311,7 @@ function productPhotos(product, variant, photo) {
       : "";
   const [width, height] = photoSources[image] ?? [1, 1];
   const ratio = width / height;
-  const mobile = `min(calc(100vw - 36px), ${(27 * ratio).toFixed(2)}svh, ${Math.ceil(216 * ratio)}px)`;
+  const mobile = `min(calc(100vw - 36px), ${(24 * ratio).toFixed(2)}svh, ${Math.ceil(216 * ratio)}px)`;
   const sizes = `(max-width: 760px) ${mobile}, min(48vw, ${(70 * ratio).toFixed(2)}vh, 680px)`;
   return `<div class="product-photo"><img class="pim" ${photoAttributes(image, sizes)} fetchpriority="high" alt="${escapeHtml(label)}"></div>${thumbnails}`;
 }
@@ -371,7 +373,7 @@ function renderSelection() {
     ? "<small>Sandwich slices are thinner. Toast slices are thicker.</small>"
     : "";
   query("#pd").innerHTML =
-    `<div class="product-navigation">${browseLinks(product)}</div><div class="cols pdg"><div>${productPhotos(product, variant, photo)}</div><div><h1 tabindex="-1">${escapeHtml(product.name)}</h1><p class="pp">${priceLabel(product, price)}</p><p class="tx">Tax included${isShopify() ? "" : " · preview catalogue"}</p>${preorder ? preorderDetails(preorder) : ""}${quantityControls}${canChooseOption ? productOptions(product, variant) + slicingNote : ""}${purchase}${award}${pickup}${productCopy(product)}</div></div>`;
+    `<div class="product-navigation">${browseLinks(product)}</div><div class="cols pdg"><div>${productPhotos(product, variant, photo)}</div><div><h1 tabindex="-1">${escapeHtml(product.name)}</h1><p class="pp">${priceLabel(product, price)}</p><p class="tx">Tax included${isShopify() ? "" : " · preview catalogue"}</p>${preorder ? preorderDetails(preorder) : ""}${canChooseOption ? `<div class="product-choices">${quantityControls}${productOptions(product, variant)}</div>${slicingNote}` : ""}${purchase}${award}${pickup}${productCopy(product)}</div></div>`;
   afterProductRender();
   if (focusSelector) {
     const control = query("#pd " + focusSelector);

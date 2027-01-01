@@ -1,5 +1,11 @@
 # Bakehouse changelog
 
+## 2027-01-01 · Phone product page and search
+
+- On phones, Add to cart is much higher on product pages, and on the first screen for about half of them, including Rēwena. Quantity and options sit beside their labels.
+- Previous product and Next product stay on one line on phones.
+- The search box empties when another page opens.
+
 ## 2027-01-01 · Holiday dates that have passed
 
 - The holiday hours page now lists only dates that have not passed.

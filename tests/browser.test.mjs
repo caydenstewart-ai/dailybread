@@ -433,6 +433,44 @@ test("a preorder cannot silently turn an existing delivery cart into pickup", ()
     assert.equal(await page.locator("#tot").innerText(), "$26.00");
   }));
 
+test("the search box empties when another page opens", () =>
+  journey(viewports[1], async (page, origin) => {
+    await page.goto(origin);
+    const searchbox = page.getByRole("searchbox", { name: "Search products" });
+    await searchbox.fill("rewena");
+    await page.locator("#suggestions").getByText("Rēwena sourdough").waitFor();
+    await page.locator("#nav").getByRole("link", { name: "Catering" }).click();
+    await page.getByRole("heading", { level: 1, name: /catering/i }).waitFor();
+    assert.equal(await searchbox.inputValue(), "");
+    assert.ok(!(await page.locator("#suggestions").isVisible()));
+  }));
+
+// The height a phone browser leaves between its own bars, and a small older phone.
+for (const [width, height] of [
+  [390, 664],
+  [375, 667],
+]) {
+  test(`Add to cart is on the first screen of a ${width} by ${height} phone`, () =>
+    journey({ width, height, hasTouch: true }, async (page, origin) => {
+      await page.goto(origin + "/#p-3");
+      const button = await page.locator("#pd [data-add-selection]").boundingBox();
+      assert.ok(button.y + button.height <= height, `ends at ${button.y + button.height}`);
+    }));
+}
+
+test("previous and next product share a line on phones", () =>
+  journey({ width: 320, height: 568, hasTouch: true }, async (page, origin) => {
+    for (const width of [320, 375, 390]) {
+      await page.setViewportSize({ width, height: 700 });
+      await page.goto(origin + "/#p-3");
+      const links = page.locator("#pd .product-navigation");
+      const previous = await links.getByRole("link", { name: "Previous product" }).boundingBox();
+      const next = await links.getByRole("link", { name: "Next product" }).boundingBox();
+      assert.equal(previous.y, next.y, `${width} wide`);
+      assert.ok(next.x + next.width <= width, `${width} wide`);
+    }
+  }));
+
 test("keyboard users can reach the main content and review a pickup order", () =>
   journey(viewports[1], async (page, origin) => {
     await page.goto(origin + "/#p-3");
