@@ -106,8 +106,8 @@ Cayden to set up more in Shopify, until Cayden says the pitch is done. Rēwena i
     to checkout. This is also the first upload with the regrouped `dist/` folders.
 
 - [x] Hide holiday dates that have passed, and the banner link once the season ends (Cayden said yes, 2027-01-01)
-  - On the unpublished theme "Daily Bread pitch 2027-01-01" (#191409193069). Use this theme for the pitch, not the
-    27 December one. Checked there: home page dates, search, cart, and checkout opening on Ponsonby.
+  - On the unpublished theme "Daily Bread pitch 2027-01-01" (#191409193069), since replaced by v2
+    below. Checked there: home page dates, search, cart, and checkout opening on Ponsonby.
 
 - [x] Fix the theme's per-bakery "Holiday hours" links on Locations (Cayden said yes, 2027-01-01)
   - Fixed in the theme build, with a test. Links checked on theme #191409193069, at phone size too.
@@ -117,7 +117,8 @@ Cayden to set up more in Shopify, until Cayden says the pitch is done. Rēwena i
   - At 390 by 664, 23 of 45 products show all of Add to cart on the first screen (none did before). Long names,
     several photos and the preorder text push it lower on the rest.
   - The box around page headings is gone. Keyboard outlines on controls stay.
-  - Not uploaded yet, so the pitch theme doesn't have these.
+  - On the unpublished theme "Daily Bread pitch 2027-01-01 v2" (#191410274413). **Use this theme for the pitch.**
+    Checked there at phone size, through to checkout on Ponsonby. No order placed.
 
 For each product, in this order: I make it Active, put it on the Online Store
 channel and give its variants the right SKUs and titles. Then add its ID to
