@@ -4,6 +4,7 @@
 
 - The holiday hours page now lists only dates that have not passed.
 - After the last holiday date, the banner link to it is hidden and the page says no holiday dates are listed.
+- In the Shopify theme, each bakery's "Holiday hours" link on Locations now opens the holiday page.
 
 ## 2026-12-27 · Layout fixes
 

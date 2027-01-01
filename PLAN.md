@@ -108,6 +108,9 @@ Cayden to set up more in Shopify, until Cayden says the pitch is done. Rēwena i
 - [x] Hide holiday dates that have passed, and the banner link once the season ends (Cayden said yes, 2027-01-01)
   - Static site only so far: the pitch theme was uploaded before this change.
 
+- [x] Fix the theme's per-bakery "Holiday hours" links on Locations (Cayden said yes, 2027-01-01)
+  - Fixed in the theme build, with a test. Not yet uploaded, so the pitch theme still has the broken links.
+
 For each product, in this order: I make it Active, put it on the Online Store
 channel and give its variants the right SKUs and titles. Then add its ID to
 Live product IDs on the dev theme and test add, change, remove, reload and totals.
