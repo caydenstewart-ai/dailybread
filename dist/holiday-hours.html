@@ -91,17 +91,17 @@
       <section class="cat-page holiday-page">
         <h1>Holiday hours</h1>
         <p class="lead" id="holiday-season">Christmas 2026 and New Year 2027</p>
-        <p
+        <p data-holiday-only
           >Walk-in hours and online pickup are listed separately. Pickup is paused on unconfirmed
           dates.</p
         >
-        <p
+        <p data-holiday-only id="holiday-confirmation"
           >New Lynn’s holiday hours and exact opening times at the Kings Plant Barn cafés on limited-selection days are unconfirmed.
           <a href="mailto:hello@dailybread.co.nz">Email Daily Bread to confirm.</a></p
         >
         <p id="holiday-cutoff">For pickup on Thu, 24 Dec 2026, order before 12pm on Mon, 21 Dec 2026 (Auckland time), where pickup is confirmed.</p>
         <a class="btn ghost" href="/#locations">See regular bakery hours</a>
-        <label class="holiday-jump"
+        <label class="holiday-jump" data-holiday-only
           >Jump to a bakery
           <select id="holiday-jump"
             ><option value="">Choose a bakery</option
@@ -117,7 +117,8 @@
 <option value="takapuna">Takapuna</option></select
           ></label
         >
-        <div class="holiday-grid" id="holiday-grid"><section class="holiday-bakery" id="point-chevalier" tabindex="-1"><h2>Point Chevalier</h2><dl><div><dt><time datetime="2026-12-24">Thu, 24 Dec 2026</time>, <time datetime="2026-12-28">Mon, 28 Dec 2026</time>, <time datetime="2026-12-31">Thu, 31 Dec 2026</time>, <time datetime="2027-01-04">Mon, 4 Jan 2027</time></dt><dd>
+        <div class="holiday-grid" id="holiday-grid" data-holiday-only
+          ><section class="holiday-bakery" id="point-chevalier" tabindex="-1"><h2>Point Chevalier</h2><dl><div><dt><time datetime="2026-12-24">Thu, 24 Dec 2026</time>, <time datetime="2026-12-28">Mon, 28 Dec 2026</time>, <time datetime="2026-12-31">Thu, 31 Dec 2026</time>, <time datetime="2027-01-04">Mon, 4 Jan 2027</time></dt><dd>
     <p><strong>Walk-in</strong><span>Hours unconfirmed</span></p>
     <p><strong>Online pickup</strong><span>Unconfirmed · booking paused</span></p>
   </dd></div>
@@ -157,7 +158,7 @@
     <p><strong>Walk-in</strong><span>Hours unconfirmed</span></p>
     <p><strong>Online pickup</strong><span>Unconfirmed · booking paused</span></p>
   </dd></div></dl></section>
-<section class="holiday-bakery" id="federal-st" tabindex="-1"><h2>Federal St</h2><dl><div><dt><time datetime="2026-12-18">Fri, 18 Dec 2026</time> to <time datetime="2027-01-10">Sun, 10 Jan 2027</time></dt><dd>
+<section class="holiday-bakery" id="federal-st" tabindex="-1"><h2>Federal St</h2><dl><div data-range><dt><time datetime="2026-12-18">Fri, 18 Dec 2026</time> to <time datetime="2027-01-10">Sun, 10 Jan 2027</time></dt><dd>
     <p><strong>Walk-in</strong><span>Closed</span></p>
     <p><strong>Online pickup</strong><span>Unavailable</span></p>
   </dd></div>
@@ -208,7 +209,8 @@
 <div><dt><time datetime="2026-12-26">Sat, 26 Dec 2026</time>, <time datetime="2027-01-02">Sat, 2 Jan 2027</time></dt><dd>
     <p><strong>Walk-in</strong><span>Open · exact hours unconfirmed · Limited selection</span></p>
     <p><strong>Online pickup</strong><span>Unconfirmed · booking paused</span></p>
-  </dd></div></dl></section></div>
+  </dd></div></dl></section></div
+        >
         <p class="holiday-source"
           ><a id="holiday-source" href="https://dailybread.co.nz/pages/christmas-hours"
             >Daily Bread’s published holiday notice</a

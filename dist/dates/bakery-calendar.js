@@ -275,6 +275,11 @@ export function createBakeryCalendar(schedule) {
       });
   }
 
+  // True once every date in the holiday notice is in the past.
+  function holidaySeasonOver(today) {
+    return schedule.exceptions.every((row) => expandDates(row).every((date) => date < today));
+  }
+
   return {
     schedule,
     validateSchedule,
@@ -288,6 +293,7 @@ export function createBakeryCalendar(schedule) {
     pickupDates,
     pickupDeadlineLabels,
     holidayRows,
+    holidaySeasonOver,
     formatTime,
     validDate,
     formatDate: (key) => dateLabel.format(dateOnly(key)),

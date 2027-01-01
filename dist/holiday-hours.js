@@ -25,11 +25,46 @@ async function showCartCount() {
 }
 showCartCount();
 
-// The page is built once for the season, so drop order deadlines for pickup dates that have passed.
+// The page is built once for the season, so drop holiday dates that have passed.
+const today = bakeryCalendar.aucklandNow().date;
+for (const row of document.querySelectorAll(".holiday-bakery dl > div")) {
+  const times = [...row.querySelectorAll("time")];
+  // A range stays whole until its last day. A list of dates loses each one as it passes.
+  const upcoming = row.hasAttribute("data-range")
+    ? times.filter(() => times.at(-1).dateTime >= today)
+    : times.filter((time) => time.dateTime >= today);
+  if (!upcoming.length) row.remove();
+  else if (upcoming.length < times.length)
+    row
+      .querySelector("dt")
+      .replaceChildren(...upcoming.flatMap((time, index) => (index ? [", ", time] : [time])));
+}
+const firstDate = (row) => row.querySelector("time").dateTime;
+for (const list of document.querySelectorAll(".holiday-bakery dl")) {
+  if (list.children.length) {
+    // A row that lost its earlier dates may now belong further down.
+    list.append(...[...list.children].sort((a, b) => firstDate(a).localeCompare(firstDate(b))));
+    continue;
+  }
+  const none = document.createElement("p");
+  none.textContent = "No more holiday dates listed.";
+  list.replaceWith(none);
+}
+// The note about unconfirmed hours only makes sense while some are still listed.
+const unconfirmed = [...document.querySelectorAll(".holiday-bakery dd")].some((status) =>
+  /unconfirmed/i.test(status.textContent),
+);
+document.querySelector("#holiday-confirmation").hidden = !unconfirmed;
+if (bakeryCalendar.holidaySeasonOver(today)) {
+  document.querySelector("#holiday-season").textContent =
+    "No holiday dates are listed at the moment.";
+  for (const part of document.querySelectorAll("[data-holiday-only]")) part.hidden = true;
+}
+
+// Order deadlines for pickup dates that have passed are dropped too.
 const cutoff = document.querySelector("#holiday-cutoff");
 if (cutoff) {
-  const { aucklandNow, pickupDeadlineLabels } = bakeryCalendar;
-  cutoff.textContent = pickupDeadlineLabels(aucklandNow().date).join(" ");
+  cutoff.textContent = bakeryCalendar.pickupDeadlineLabels(today).join(" ");
   cutoff.hidden = !cutoff.textContent;
 }
 

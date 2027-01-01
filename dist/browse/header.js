@@ -1,4 +1,9 @@
+import { bakeryCalendar } from "../dates/bakery-calendar.js";
+
 export function initHeader() {
+  // The holiday page is dated, so stop advertising it once its last date has passed.
+  const banner = document.querySelector(".holiday-banner-link");
+  if (banner) banner.hidden = bakeryCalendar.holidaySeasonOver(bakeryCalendar.aucklandNow().date);
   const header = document.querySelector("header");
   const toggle = header.querySelector(".menu-toggle");
   const nav = header.querySelector("#nav");

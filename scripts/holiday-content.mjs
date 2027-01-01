@@ -11,7 +11,7 @@ function renderRow({ status, dates, range }) {
   const dateList = (range ? [dates[0], dates.at(-1)] : dates)
     .map((date) => `<time datetime="${date}">${escapeHtml(formatDate(date))}</time>`)
     .join(range ? " to " : ", ");
-  return `<div><dt>${dateList}</dt><dd>
+  return `<div${range ? " data-range" : ""}><dt>${dateList}</dt><dd>
     <p><strong>Walk-in</strong><span>${escapeHtml(walkInLabel(status))}</span></p>
     <p><strong>Online pickup</strong><span>${escapeHtml(pickupLabel(status))}</span></p>
   </dd></div>`;

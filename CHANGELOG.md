@@ -1,5 +1,10 @@
 # Bakehouse changelog
 
+## 2027-01-01 · Holiday dates that have passed
+
+- The holiday hours page now lists only dates that have not passed.
+- After the last holiday date, the banner link to it is hidden and the page says no holiday dates are listed.
+
 ## 2026-12-27 · Layout fixes
 
 - Code files in `dist/` are grouped into `browse`, `cart`, `checkout`, `data`, `dates` and `helpers` folders. Nothing changes for customers.

@@ -3602,6 +3602,9 @@ main:has(> .view):not(:has(> .view.on)) {
   margin: 0;
   font-size: inherit;
 }
+.holiday-page [data-holiday-only][hidden] {
+  display: none;
+}
 .holiday-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3797,6 +3800,9 @@ summary:focus-visible,
   display: grid;
   align-items: center;
   min-height: 24px;
+}
+.bar a[hidden] {
+  display: none;
 }
 .bar a:focus-visible {
   outline-color: #fff;

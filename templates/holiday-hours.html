@@ -52,24 +52,26 @@
       <section class="cat-page holiday-page">
         <h1>Holiday hours</h1>
         <p class="lead" id="holiday-season">{{schedule.season}}</p>
-        <p
+        <p data-holiday-only
           >Walk-in hours and online pickup are listed separately. Pickup is paused on unconfirmed
           dates.</p
         >
-        <p
+        <p data-holiday-only id="holiday-confirmation"
           >{{schedule.confirmationNote}}
           <a href="mailto:{{contact.general}}">Email Daily Bread to confirm.</a></p
         >
         <p id="holiday-cutoff">{{pickupDeadline}}</p>
         <a class="btn ghost" href="/#locations">See regular bakery hours</a>
-        <label class="holiday-jump"
+        <label class="holiday-jump" data-holiday-only
           >Jump to a bakery
           <select id="holiday-jump"
             ><option value="">Choose a bakery</option
             ><!-- holiday:options --></select
           ></label
         >
-        <div class="holiday-grid" id="holiday-grid"><!-- holiday:schedules --></div>
+        <div class="holiday-grid" id="holiday-grid" data-holiday-only
+          ><!-- holiday:schedules --></div
+        >
         <p class="holiday-source"
           ><a id="holiday-source" href="{{schedule.source}}"
             >Daily Bread’s published holiday notice</a

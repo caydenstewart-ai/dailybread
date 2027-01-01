@@ -105,6 +105,9 @@ Cayden to set up more in Shopify, until Cayden says the pitch is done. Rēwena i
   - Tested on the unpublished theme "Daily Bread pitch 2026-12-27" (#191119622253) at 1280 and 375 px, through
     to checkout. This is also the first upload with the regrouped `dist/` folders. Use this theme for the pitch.
 
+- [x] Hide holiday dates that have passed, and the banner link once the season ends (Cayden said yes, 2027-01-01)
+  - Static site only so far: the pitch theme was uploaded before this change.
+
 For each product, in this order: I make it Active, put it on the Online Store
 channel and give its variants the right SKUs and titles. Then add its ID to
 Live product IDs on the dev theme and test add, change, remove, reload and totals.
